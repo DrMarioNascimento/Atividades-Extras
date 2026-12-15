@@ -88,3 +88,49 @@
  }
  #app.immersive .scene-caption{position:static;transform:none;flex-wrap:nowrap;flex:none}
 }
+
+/* 1.6.2 — Imersão em navegadores móveis: preservar a obra, usar as margens.
+   As variáveis permitem verificar os recortes de área segura sem forçar zoom. */
+#app.immersive{
+ --room-safe-left:env(safe-area-inset-left,0px);
+ --room-safe-right:env(safe-area-inset-right,0px);
+ --room-safe-top:env(safe-area-inset-top,0px);
+ --room-safe-bottom:env(safe-area-inset-bottom,0px);
+}
+#app.immersive>.top{
+ top:calc(var(--room-safe-top) + 6px);
+ right:calc(var(--room-safe-right) + 8px);
+}
+#app.immersive .scene{isolation:isolate}
+#app.immersive .scene:not(.explore-zoom)::before{
+ content:"";position:absolute;inset:-36px;z-index:-1;pointer-events:none;
+ background:linear-gradient(180deg,rgba(8,23,32,.86),rgba(13,34,40,.71) 50%,rgba(7,21,29,.91)),
+   url("assets/sala-prisma-v1.4.webp") center/cover no-repeat;
+ filter:blur(30px);transform:scale(1.06);opacity:.78;
+}
+@media(orientation:landscape) and (max-height:600px) and (min-aspect-ratio:2/1){
+ #app.immersive .scene{
+  --room-rail:max(76px,calc(var(--room-safe-left) + 72px),calc(var(--room-safe-right) + 60px));
+  padding:2px var(--room-rail);
+ }
+ #app.immersive .stage-viewport .stage{width:min(100%,calc((100dvh - 4px)*1.7798));max-width:100%}
+ @supports(height:1cqh){
+  #app.immersive .stage-viewport .stage{width:min(100%,calc(100cqh * 1.7798))}
+ }
+ #app.immersive .scene-caption{
+  top:50%;left:calc(var(--room-safe-left) + 6px);right:auto;bottom:auto;
+  transform:translateY(-50%);padding:0;width:64px;max-width:64px;
+ }
+ #app.immersive .scene-caption #objectsButton{
+  width:64px;white-space:normal;line-height:1.25;font-size:12px;padding:9px 5px;min-height:48px;
+ }
+ #app.immersive .scene-caption #zoomRoom{display:none}
+}
+@media(max-width:480px) and (orientation:portrait){
+ #app.immersive .scene:not(.explore-zoom)::before{
+  background:linear-gradient(180deg,rgba(7,20,29,.83),rgba(11,35,40,.65) 44%,rgba(7,20,29,.88)),
+   url("assets/sala-prisma-v1.4.webp") center/cover no-repeat;
+ }
+ #app.immersive .scene-caption{padding:3px 8px}
+ #app.immersive .scene:not(.explore-zoom) .stage{box-shadow:0 12px 28px #0008,0 -6px 22px #0004}
+}

@@ -110,28 +110,45 @@ def verify_mobile_zoom_and_fullscreen(browser):
  finally:ctx.close()
 
 def verify_fullscreen_geometry(browser):
- # Compare the native/fullscreen-fallback layout without forcing a panorama.
- for width,height in [(320,640),(390,844),(430,932),(844,390),(1366,768),(1920,1080)]:
-  ctx=browser.new_context(viewport={'width':width,'height':height},reduced_motion='reduce')
+ # Native/fallback geometry, including the reduced usable viewport observed in
+ # the professor's real Edge/iPhone screenshots and simulated safe area insets.
+ cases=[(320,640,0),(390,844,0),(430,932,0),(377,644,0),(844,390,0),
+        (820,288,0),(820,288,59),(730,285,42),(1366,768,0),(1920,1080,0)]
+ for width,height,safe in cases:
+  ctx=browser.new_context(viewport={'width':width,'height':height},reduced_motion='reduce',has_touch=width<1000)
   route(ctx);p=ctx.new_page();p.set_default_timeout(8000)
+  p.add_init_script("Object.defineProperty(Element.prototype,'requestFullscreen',{value:undefined,configurable:true});Object.defineProperty(Element.prototype,'webkitRequestFullscreen',{value:undefined,configurable:true});")
   try:
-   p.goto(BASE);p.locator('#fullscreen').click()
+   p.goto(BASE)
+   if safe:p.add_style_tag(content=f"#app.immersive{{--room-safe-left:{safe}px;--room-safe-right:{safe}px;--room-safe-bottom:21px}}")
+   p.locator('#fullscreen').click()
    p.wait_for_function("document.querySelector('#app').classList.contains('immersive')")
    geom=p.evaluate("""()=>{let r=id=>{let b=document.getElementById(id).getBoundingClientRect();return {x:b.x,y:b.y,w:b.width,h:b.height,bottom:b.bottom,right:b.right}};return {stage:r('stage'),viewport:r('stageViewport'),exit:r('fullscreen'),access:r('objectsButton'),zoom:document.querySelector('#scene').classList.contains('explore-zoom')}}""")
    stage=geom['stage'];viewport=geom['viewport']
+   def clear(a,b):return a['bottom']<=b['y']+1 or b['bottom']<=a['y']+1 or a['right']<=b['x']+1 or b['right']<=a['x']+1
    verify(not geom['zoom'],'fullscreen must preserve whole scene')
-   verify(stage['y']>=geom['exit']['bottom']-1,'exit must not cover art')
-   verify(stage['bottom']<=geom['access']['y']+1 or stage['y']>=geom['access']['bottom']-1,'access must not cover art')
-   verify(abs(stage['w']-min(width,viewport['h']*1673/940))<3,'art must fill maximum useful area')
+   verify(clear(stage,geom['exit']),'exit must not cover art')
+   verify(clear(stage,geom['access']),'access must not cover art')
+   verify(abs(stage['w']-min(viewport['w'],viewport['h']*1673/940))<3,'art must fill maximum useful area')
    verify(stage['x']>=viewport['x']-1 and stage['right']<=viewport['right']+1 and stage['bottom']<=viewport['bottom']+1,'whole art within useful area')
    verify(abs(stage['w']/stage['h']-1673/940)<.02,'native image aspect ratio')
    verify(no_horiz(p),'fullscreen document overflow')
-   if width in (390,844,1366):p.screenshot(path=str(out/f'fullscreen-{width}x{height}.png'))
+   if width/height>=2 and height<=600:
+    verify(geom['access']['right']<=stage['x']+1 and geom['exit']['x']>=stage['right']-1,'side controls must stay outside art')
+    verify(stage['h']>=height*.81,'wide landscape should use most of browser height')
+    if safe:
+     verify(geom['access']['x']>=safe and geom['exit']['right']<=width-safe,'notch-safe buttons')
+   if width<480:
+    verify(abs(stage['w']-width)<3,'portrait should use full width')
+   if width in (377,390,820,844,1366):p.screenshot(path=str(out/f'fullscreen-{width}x{height}-safe{safe}.png'))
+   p.locator('#objectsButton').click();p.locator('#panelTitle').wait_for()
+   verify(p.locator('.object-choice').count()==13,'object menu still reachable')
+   close(p)
    p.locator('#fullscreen').click()
    p.wait_for_function("!document.querySelector('#app').classList.contains('immersive')")
    verify(p.locator('#fullscreen').get_attribute('aria-pressed')=='false','exit restores control')
   finally:ctx.close()
- print('FULLSCREEN: portrait, landscape and desktop; no forced zoom, proportional scene, controls clear',flush=True)
+ print('FULLSCREEN: portrait, wide landscape, simulated Edge viewport and notch; controls clear',flush=True)
 
 
 records=[]
