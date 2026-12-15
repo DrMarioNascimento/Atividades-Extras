@@ -95,14 +95,42 @@ def verify_mobile_zoom_and_fullscreen(browser):
   p.locator('#fullscreen').click();verify(p.locator('#app').evaluate("e=>e.classList.contains('immersive')"),'fullscreen fallback layout')
   verify(p.locator('#fullscreen').get_attribute('aria-pressed')=='true','fullscreen icon pressed');verify(not p.locator('#catalogButton').is_visible(),'focus mode hides toolbar')
   verify(p.locator('#fullscreen [data-full-icon]').get_attribute('d').startswith('M4 9'),'exit fullscreen icon')
-  verify(p.locator('#scene').evaluate("e=>e.classList.contains('explore-zoom')"),'fullscreen portrait enlarges room')
+  verify(not p.locator('#scene').evaluate("e=>e.classList.contains('explore-zoom')"),'fullscreen must not enlarge room automatically')
+  verify(p.locator('#stageViewport').evaluate('e=>e.scrollWidth<=e.clientWidth+1'),'panorama must fit whole room')
+  p.locator('#zoomRoom').click();verify(p.locator('#scene').evaluate("e=>e.classList.contains('explore-zoom')"),'explicit zoom while fullscreen')
+  verify(p.locator('#stageViewport').evaluate('e=>e.scrollWidth>e.clientWidth'),'fullscreen zoom must scroll')
   p.locator('#objectsButton').click();p.locator('#panelTitle').wait_for();verify(p.locator('.object-group').count()==4,'subject groups')
   verify(p.locator('.object-choice').count()==13,'all objects available in menu')
   p.locator('#panelFullscreen').click();verify(not p.locator('#app').evaluate("e=>e.classList.contains('immersive')"),'exit full from panel');close(p)
+  verify(p.locator('#scene').evaluate("e=>e.classList.contains('explore-zoom')"),'exit must preserve explicit zoom')
+  p.locator('#zoomRoom').click()
   p.locator('#fullscreen').click();p.keyboard.press('Escape');verify(not p.locator('#app').evaluate("e=>e.classList.contains('immersive')"),'Escape releases non-native fullscreen')
   verify(p.locator('#fullscreen').get_attribute('aria-pressed')=='false','default fullscreen icon')
   print('MOBILE: direct taps, zoom/pan, fullscreen fallback, group palette verified',flush=True)
  finally:ctx.close()
+
+def verify_fullscreen_geometry(browser):
+ # Compare the native/fullscreen-fallback layout without forcing a panorama.
+ for width,height in [(320,640),(390,844),(430,932),(844,390),(1366,768),(1920,1080)]:
+  ctx=browser.new_context(viewport={'width':width,'height':height},reduced_motion='reduce')
+  route(ctx);p=ctx.new_page();p.set_default_timeout(8000)
+  try:
+   p.goto(BASE);p.locator('#fullscreen').click()
+   p.wait_for_function("document.querySelector('#app').classList.contains('immersive')")
+   geom=p.evaluate("""()=>{let r=id=>{let b=document.getElementById(id).getBoundingClientRect();return {x:b.x,y:b.y,w:b.width,h:b.height,bottom:b.bottom,right:b.right}};return {stage:r('stage'),viewport:r('stageViewport'),exit:r('fullscreen'),access:r('objectsButton'),zoom:document.querySelector('#scene').classList.contains('explore-zoom')}}""")
+   stage=geom['stage'];viewport=geom['viewport']
+   verify(not geom['zoom'],'fullscreen must preserve whole scene')
+   verify(stage['y']>=geom['exit']['bottom']-1 and stage['bottom']<=geom['access']['y']+1,'controls must not cover art')
+   verify(stage['x']>=viewport['x']-1 and stage['right']<=viewport['right']+1 and stage['bottom']<=viewport['bottom']+1,'whole art within useful area')
+   verify(abs(stage['w']/stage['h']-1673/940)<.02,'native image aspect ratio')
+   verify(no_horiz(p),'fullscreen document overflow')
+   if width in (390,844,1366):p.screenshot(path=str(out/f'fullscreen-{width}x{height}.png'))
+   p.locator('#fullscreen').click()
+   p.wait_for_function("!document.querySelector('#app').classList.contains('immersive')")
+   verify(p.locator('#fullscreen').get_attribute('aria-pressed')=='false','exit restores control')
+  finally:ctx.close()
+ print('FULLSCREEN: portrait, landscape and desktop; no forced zoom, proportional scene, controls clear',flush=True)
+
 
 records=[]
 def run_guest(browser,i,round):
@@ -160,6 +188,7 @@ if __name__=='__main__':
   browser=pw.chromium.launch(headless=True,args=['--no-sandbox'])
   verify_scene_portals(browser)
   verify_mobile_zoom_and_fullscreen(browser)
+  verify_fullscreen_geometry(browser)
   for i in range(10):
    for fn in [run_guest,run_teacher]:
     r=fn(browser,i,round);records.append(r);print(r['role'],i,r['technical'],r['errors'],flush=True)

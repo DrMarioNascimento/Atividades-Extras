@@ -2,7 +2,7 @@
 
 **© Prof. Mário César Nascimento, PhD**
 
-Central docente e instalação artística digital — v1.5, edição revisada de navegação espacial em 2.5D. A imagem autoral foi iterada com o professor. A câmera aproxima um recorte da composição e revela o catálogo correspondente; não é uma malha 3D, nem RA já funcional. 
+Central docente e instalação artística digital — v1.6, edição revisada de navegação espacial em 2.5D. A imagem autoral foi iterada com o professor. A câmera aproxima um recorte da composição e revela o catálogo correspondente; não é uma malha 3D, nem RA já funcional. 
 
 ## Função de cada elemento
 
@@ -50,6 +50,10 @@ Cofre: os quatro rótulos ativos mantêm o formato, geometria e seleção origin
 Tela cheia: ícone de quatro cantos de entrada e saída e pedido nativo equivalente ao `Etica/dilema-bonde-mobile/index.html` (Fullscreen API e prefixo WebKit), com adaptação de foco imediato do `fisiologia-interativa/biofeedback-respiratorio-smartphone.html` (prefixos, eventos, Escape, estado e fallback visual). O modo imersivo maximiza a área da cena, oculta a barra do aplicativo e mantém visível o comando para sair. Há o mesmo botão nas janelas do catálogo. No navegador iOS, barras do sistema podem permanecer se Fullscreen API for indisponível. Em retrato, a tela cheia aproxima o cenário com deslizamento horizontal, mantendo todos os acessos; o botão “Ver sala inteira” restaura a vista global. No modo normal, o clique direto também funciona, com opção de aproximação e lista acessível.
 
 Paleta: fisiologia celular em verde-água, cardiovascular em coral, respiratório em azul, muscular/nervoso em violeta, osteoarticular em areia, ética em violetas e tons âmbar, ferramentas e integração em dourado/ardósia. Os grupos por área, cabeçalhos de assunto, filtros e cartões usam gradientes, bordas e sombras 3D, preservando os nomes, ordem das disciplinas e acesso protegido. Nenhuma alteração em catálogo, Firebase ou jogos. A arte de fundo v1.4 permanece enquanto se avalia o ajuste da altura da mesa.
+
+## Revisão de tela cheia v1.6
+
+A aproximação horizontal permanece um comando independente (“Aproximar sala” / “Ver sala inteira”). A tela cheia não ativa nem desativa essa aproximação; o enquadramento escolhido é preservado na entrada e na saída. O modo focado ajusta a sala proporcionalmente à área útil, com o botão de saída e os acessos fora da arte, respeitando as áreas seguras do dispositivo. A imagem, os pontos clicáveis, a paleta, o catálogo e a autenticação seguem inalterados. No iPhone, a disponibilidade da tela cheia nativa depende do navegador; o fallback visual continua disponível.
 
 ## Catálogo e status
 
