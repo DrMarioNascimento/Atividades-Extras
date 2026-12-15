@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#132c35">
 <title>PRISMA · Ciência, Arte e Tecnologia</title>
 <meta name="description" content="Espaço científico-artístico e central de atividades docentes do Prof. Mário César Nascimento, PhD.">
-<link rel="preload" as="image" href="assets/sala-prisma-v1.4.webp"><link rel="stylesheet" href="prisma.css?v=1.4">
+<link rel="preload" as="image" href="assets/sala-prisma-v1.4.webp"><link rel="stylesheet" href="prisma.css?v=1.5">
 </head>
 <body>
 <main id="app">
@@ -14,29 +14,29 @@
 <nav class="top-controls" aria-label="Controles">
 <button id="catalogButton" class="tool primary" type="button"><span aria-hidden="true">▤</span><span>Catálogo docente</span></button>
 <button id="presentation" class="tool" type="button" aria-pressed="false" title="Modo apresentação"><span aria-hidden="true">◉</span><span class="desktop-label">Apresentação</span></button>
-<button id="fullscreen" class="tool icon-tool" type="button" aria-label="Tela cheia" title="Tela cheia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg></button>
+<button id="fullscreen" class="tool icon-tool full-toggle" type="button" aria-label="Tela cheia" title="Tela cheia" aria-pressed="false"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path data-full-icon d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></button>
 <button id="authButton" class="tool" type="button"><span aria-hidden="true">🔒</span><span id="authLabel">Google</span></button>
 </nav>
 </header>
 <section id="scene" class="scene" aria-label="Sala interativa PRISMA">
-<div id="stage" class="stage">
+<div id="stageViewport" class="stage-viewport"><div id="stage" class="stage">
 <div id="world" class="world"><img id="roomImage" src="assets/sala-prisma-v1.4.webp" alt="Sala científica contemporânea com mar verde à esquerda, relógio-cofre central na parede, estante à direita e objetos científicos distribuídos sobre a mesa" draggable="false" fetchpriority="high"><div id="cofreMount" class="cofre-mount" aria-hidden="true"></div><div id="monitorScreen" class="monitor-screen" aria-hidden="true">
 <div class="monitor-tile monitor-fisio"><img src="assets/monitor/fisiologia.jpg" alt="" draggable="false"><span>Fisiologia<br>Interativa</span></div>
 <div class="monitor-tile monitor-etica"><img src="assets/monitor/etica.jpg" alt="" draggable="false"><span>Ética<br>Interativa</span></div>
 <div class="monitor-tile monitor-dragon"><img src="assets/monitor/dragon.webp" alt="" draggable="false"><span>Dragon<br>Games</span></div>
 <div class="monitor-tile monitor-mosaico"><img src="assets/monitor/mosaico.webp" alt="" draggable="false"><span>Universo<br>Mosaico</span></div>
 </div><div id="hotspots" class="hotspots"></div></div>
-</div>
-<div id="sceneCaption" class="scene-caption"><span>Explore os objetos da sala</span><button id="objectsButton" type="button" class="tiny">Acessos da sala</button></div>
+</div></div>
+<div id="sceneCaption" class="scene-caption"><span id="sceneHint">Explore os objetos da sala</span><button id="zoomRoom" type="button" class="tiny zoom-room" aria-pressed="false">Aproximar sala</button><button id="objectsButton" type="button" class="tiny">Acessos da sala</button></div>
 </section>
-<div class="bottom"><span>© Prof. Mário César Nascimento, PhD</span><span><button id="helpButton" class="text-button">Como navegar</button> · v1.4</span></div>
+<div class="bottom"><span>© Prof. Mário César Nascimento, PhD</span><span><button id="helpButton" class="text-button">Como navegar</button> · v1.5</span></div>
 <div id="focusToast" class="focus-toast" hidden role="status"></div>
 <dialog id="panel" class="panel" aria-labelledby="panelTitle">
-<div class="panel-shell"><header class="panel-head"><div><p class="eyebrow" id="panelKicker">PRISMA</p><h1 id="panelTitle" tabindex="-1">Catálogo docente</h1></div><button id="closePanel" class="close" type="button" aria-label="Voltar à sala">×</button></header>
+<div class="panel-shell"><header class="panel-head"><div><p class="eyebrow" id="panelKicker">PRISMA</p><h1 id="panelTitle" tabindex="-1">Catálogo docente</h1></div><div class="panel-tools"><button id="panelFullscreen" class="tool icon-tool full-toggle" type="button" aria-label="Tela cheia" title="Tela cheia" aria-pressed="false"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path data-full-icon d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></button><button id="closePanel" class="close" type="button" aria-label="Voltar à sala">×</button></div></header>
 <div id="panelContent" class="panel-content"></div></div>
 </dialog>
 <div id="status" class="sr-only" role="status" aria-live="polite"></div>
 </main>
-<script type="module" src="prisma.js?v=1.4"></script>
+<script type="module" src="prisma.js?v=1.5"></script>
 </body></html>
 

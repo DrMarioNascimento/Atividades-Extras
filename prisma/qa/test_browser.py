@@ -42,7 +42,7 @@ def setup(browser,i,deny=False):
  return ctx,p,errors
 def verify_scene_portals(browser):
  # Verify every painted object's click center, not just a subset of catalog routes.
- for width,height in [(1366,768),(768,1024)]:
+ for width,height in [(1366,768),(768,1024),(390,844)]:
   ctx=browser.new_context(viewport={'width':width,'height':height},reduced_motion='reduce')
   route(ctx);p=ctx.new_page();p.set_default_timeout(8000)
   try:
@@ -58,7 +58,11 @@ def verify_scene_portals(browser):
    verify(clock.locator('[data-gear-plane]').count()==41,'original 41 wheels')
    verify(all(clock.locator(f'#ring{i}').count()==1 for i in range(4)),'original four rings')
    verify(all(clock.locator('#'+id).count()==1 for id in ('arm','hourHand','minuteHand','secondHand')),'original lever and three hands')
-   verify(clock.evaluate("e=>e.getBoundingClientRect().width>100"),'clock dimensions')
+   verify(clock.evaluate("e=>e.getBoundingClientRect().width>50"),'clock dimensions')
+   verify(clock.locator('text.selected-label').count()==4,'four selected labels')
+   verify(clock.locator('text.selected-label').evaluate_all("a=>a.every(e=>getComputedStyle(e).filter==='none'&&getComputedStyle(e).stroke==='none')"),'selected clock text must stay sharp with no filter/stroke')
+   verify(clock.locator('#ring0 text.selected-label').text_content()=='Fisiologia','Fisiologia label')
+   verify(clock.locator('#ring1 text.selected-label').text_content()=='Sala de Aula','Sala de Aula label')
    objects=p.locator('.hotspot')
    verify(objects.count()==13,'scene must preserve all 13 portals')
    amp=p.locator('[data-object="ampulheta"]')
@@ -74,6 +78,31 @@ def verify_scene_portals(browser):
     close(p)
    print(f'SCENE {width}x{height}: 13/13 hotspot centers and portals verified',flush=True)
   finally:ctx.close()
+
+def verify_mobile_zoom_and_fullscreen(browser):
+ ctx=browser.new_context(viewport={'width':390,'height':844},reduced_motion='reduce',is_mobile=True,has_touch=True)
+ route(ctx);p=ctx.new_page();p.set_default_timeout(8000)
+ # Simulates WebKit/browser restrictions: never alter production code or browser permissions.
+ p.add_init_script("Object.defineProperty(Element.prototype,'requestFullscreen',{value:undefined,configurable:true});Object.defineProperty(Element.prototype,'webkitRequestFullscreen',{value:undefined,configurable:true});")
+ try:
+  p.goto(BASE);p.locator('#zoomRoom').wait_for();p.wait_for_function("document.querySelector('#roomImage').naturalWidth>0")
+  verify(p.locator('.hotspot').count()==13 and p.locator('[data-object="cofre"]').is_visible(),'mobile direct taps')
+  p.locator('#zoomRoom').click();verify(p.locator('#scene').evaluate("e=>e.classList.contains('explore-zoom')"),'mobile zoom')
+  verify(p.locator('#stageViewport').evaluate('e=>e.scrollWidth>e.clientWidth'),'mobile panorama must scroll')
+  p.locator('[data-object="ampulheta"]').scroll_into_view_if_needed();p.locator('[data-object="ampulheta"]').tap();p.locator('#panelTitle').wait_for()
+  verify(p.locator('#panelTitle').inner_text()=='DERIVA Fisiológico','tap enlarged object');close(p)
+  p.locator('#zoomRoom').click();verify(not p.locator('#scene').evaluate("e=>e.classList.contains('explore-zoom')"),'full scene restored')
+  p.locator('#fullscreen').click();verify(p.locator('#app').evaluate("e=>e.classList.contains('immersive')"),'fullscreen fallback layout')
+  verify(p.locator('#fullscreen').get_attribute('aria-pressed')=='true','fullscreen icon pressed');verify(not p.locator('#catalogButton').is_visible(),'focus mode hides toolbar')
+  verify(p.locator('#fullscreen [data-full-icon]').get_attribute('d').startswith('M4 9'),'exit fullscreen icon')
+  verify(p.locator('#scene').evaluate("e=>e.classList.contains('explore-zoom')"),'fullscreen portrait enlarges room')
+  p.locator('#objectsButton').click();p.locator('#panelTitle').wait_for();verify(p.locator('.object-group').count()==4,'subject groups')
+  verify(p.locator('.object-choice').count()==13,'all objects available in menu')
+  p.locator('#panelFullscreen').click();verify(not p.locator('#app').evaluate("e=>e.classList.contains('immersive')"),'exit full from panel');close(p)
+  p.locator('#fullscreen').click();p.keyboard.press('Escape');verify(not p.locator('#app').evaluate("e=>e.classList.contains('immersive')"),'Escape releases non-native fullscreen')
+  verify(p.locator('#fullscreen').get_attribute('aria-pressed')=='false','default fullscreen icon')
+  print('MOBILE: direct taps, zoom/pan, fullscreen fallback, group palette verified',flush=True)
+ finally:ctx.close()
 
 records=[]
 def run_guest(browser,i,round):
@@ -100,7 +129,7 @@ def run_teacher(browser,i,round):
  ctx,p,errors=setup(browser,i);steps=[]
  try:
   open_catalog(p);enter(p);verify(visible(p,'#resultCount'),'teacher loaded');steps.append('teacher auth mock')
-  check_view(p);steps.append('viewport and target sizes')
+  check_view(p);verify(p.locator('.filter-group').count()==3,'semantic filter groups');verify(p.locator('.subject[data-tone]').count()>0,'thematic subject palettes');steps.append('viewport and target sizes')
   course=['ef','fisio','etica','fisio','ef','etica','ef','fisio','etica','ef'][i]
   choose_course(p,course);verify(p.locator('#courseSelect').input_value()==course,'course')
   expected=[x['id'] for x in catalog['courses'][course]]
@@ -130,6 +159,7 @@ if __name__=='__main__':
  with sync_playwright() as pw:
   browser=pw.chromium.launch(headless=True,args=['--no-sandbox'])
   verify_scene_portals(browser)
+  verify_mobile_zoom_and_fullscreen(browser)
   for i in range(10):
    for fn in [run_guest,run_teacher]:
     r=fn(browser,i,round);records.append(r);print(r['role'],i,r['technical'],r['errors'],flush=True)

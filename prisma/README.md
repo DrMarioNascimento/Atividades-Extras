@@ -2,7 +2,7 @@
 
 **© Prof. Mário César Nascimento, PhD**
 
-Central docente e instalação artística digital — v1.4, edição revisada de navegação espacial em 2.5D. A imagem autoral foi iterada com o professor. A câmera aproxima um recorte da composição e revela o catálogo correspondente; não é uma malha 3D, nem RA já funcional. 
+Central docente e instalação artística digital — v1.5, edição revisada de navegação espacial em 2.5D. A imagem autoral foi iterada com o professor. A câmera aproxima um recorte da composição e revela o catálogo correspondente; não é uma malha 3D, nem RA já funcional. 
 
 ## Função de cada elemento
 
@@ -18,7 +18,7 @@ Central docente e instalação artística digital — v1.4, edição revisada de
 - Barco colorido (referência original DERIVA Ética): versões Solo e Tripulação.
 - Café e cortina: somente atmosfera visual, sem função fictícia.
 
-Em celular vertical, o botão **Acessos da sala** garante alvos amplos; em telas maiores os pontos sobre a obra são clicáveis. Teclado navega por todos os controles. Movimentos respeitam a preferência por redução de animação. Tela cheia usa API quando disponível e modo visual imersivo como alternativa; não remove barras de sistema quando o navegador não oferece suporte.
+Todos os pontos sobre a obra são clicáveis, inclusive no celular vertical. Em retrato, **Aproximar sala** amplia o cenário e permite deslizamento horizontal; **Acessos da sala** mantém botões amplos organizados por área. Teclado navega por todos os controles. Movimentos respeitam a preferência por redução de animação. Tela cheia usa API quando disponível e modo visual imersivo como alternativa; não remove barras de sistema quando o navegador não oferece suporte.
 
 ## Composição visual v1.1
 
@@ -42,6 +42,14 @@ O livro verde da extremidade direita repousa diretamente na pilha adjacente, com
 - `assets/monitor/mosaico.webp`: `DrMarioNascimento/mosaico-sala/assets/mosaico.webp` — peças coloridas originais, representativas do Universo Mosaico.
 
 A tela é ilustração da central docente, não quatro novos botões: o monitor inteiro continua abrindo o mesmo catálogo protegido. O retrato do portal do computador usa a mesma composição. O fundo `assets/sala-prisma-v1.4.webp` preserva a geometria e deixa a tela vazia para a camada real, assim como o relógio-cofre usa seu SVG original. As versões anteriores, 13 portais e autenticação foram preservados.
+
+## Interface e revisão visual v1.5
+
+Cofre: os quatro rótulos ativos mantêm o formato, geometria e seleção original, mas o realce agora é um contorno discreto e fundo opaco escuro com letras claras, sem filtro de desfoque no texto. O brilho continua nos LEDs, não nos caracteres. O relógio original, quatro aros, 41 engrenagens e ponteiros permanecem intactos.
+
+Tela cheia: ícone de quatro cantos de entrada e saída e pedido nativo equivalente ao `Etica/dilema-bonde-mobile/index.html` (Fullscreen API e prefixo WebKit), com adaptação de foco imediato do `fisiologia-interativa/biofeedback-respiratorio-smartphone.html` (prefixos, eventos, Escape, estado e fallback visual). O modo imersivo maximiza a área da cena, oculta a barra do aplicativo e mantém visível o comando para sair. Há o mesmo botão nas janelas do catálogo. No navegador iOS, barras do sistema podem permanecer se Fullscreen API for indisponível. Em retrato, a tela cheia aproxima o cenário com deslizamento horizontal, mantendo todos os acessos; o botão “Ver sala inteira” restaura a vista global. No modo normal, o clique direto também funciona, com opção de aproximação e lista acessível.
+
+Paleta: fisiologia celular em verde-água, cardiovascular em coral, respiratório em azul, muscular/nervoso em violeta, osteoarticular em areia, ética em violetas e tons âmbar, ferramentas e integração em dourado/ardósia. Os grupos por área, cabeçalhos de assunto, filtros e cartões usam gradientes, bordas e sombras 3D, preservando os nomes, ordem das disciplinas e acesso protegido. Nenhuma alteração em catálogo, Firebase ou jogos. A arte de fundo v1.4 permanece enquanto se avalia o ajuste da altura da mesa.
 
 ## Catálogo e status
 
