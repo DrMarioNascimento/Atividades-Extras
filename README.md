@@ -1,3 +1,17 @@
+# PRISMA — Ciência · Arte · Tecnologia | Atividades Extras
+
+## Central docente — edição inicial
+
+**[Abrir PRISMA](https://atividades-extras.drmarionascimento.com.br/prisma/)** · [Guia da implementação](prisma/README.md) · [Critérios de avaliação](prisma/QA-CRITERIOS.md)
+
+A central integra os catálogos de Fisiologia (Educação Física e Fisioterapia) e Ética, com navegação espacial por uma sala artística, busca, favoritos, recentes e abertura das atividades em seus repositórios originais. O catálogo inicial tem **135 entradas** (inclui variações de curso, 16 laboratórios docentes e os recursos públicos/experimentais distinguidos pelo estado de publicação). O portal utiliza autenticação Google e verificação de autorização em `config/mestres` no Firebase existente. Não cria outro projeto nem altera regras de acesso dos jogos.
+
+A [vitrine anterior](https://atividades-extras.drmarionascimento.com.br/entrada-anterior.html) e os 16 laboratórios em `fisiologia/` são preservados enquanto a conta docente real é homologada. Os comentários históricos abaixo sobre sete laboratórios descrevem o estado anterior, não o catálogo atual. A nova central não contém senha simples nem gabaritos. A senha antiga, já exposta historicamente, não é uma proteção confiável; recomenda-se migrar a vitrine após a validação real e preservar gabaritos exclusivamente em local privado. As permissões de sala e os direitos autorais não foram modificados.
+
+**© Prof. Mário César Nascimento, PhD.**
+
+---
+
 # Atividades Extras
 
 > **ÁREA DE CONDUÇÃO DOCENTE:** acesso Google para professores autorizados; alunos participam por código/QR de sala, sem login Google docente. **Não confundir com [Fisiologia em Fuga](https://github.com/DrMarioNascimento/fisiologia-em-fuga)**, cujo acesso é público sem Google para EF, Fisioterapia e Percursos de Fisiologia. Agentes de IA: ler [AGENTS.md](AGENTS.md) antes de alterar controles.

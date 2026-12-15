@@ -37,7 +37,7 @@ def click_object(p,id):
    p.get_by_role('button',name=labels[id],exact=False).first.click()
 def setup(browser,i,deny=False):
  ctx=browser.new_context(viewport={'width':widths[i],'height':heights[i]},device_scale_factor=1, reduced_motion='reduce')
- route(ctx);p=ctx.new_page();errors=[];p.on('pageerror',lambda e:errors.append(str(e)));p.add_init_script("window.qaOpened=[]; window.open=(url)=>{window.qaOpened.push(url);return null};"+("window.qaDeny=true;" if deny else ""))
+ route(ctx);p=ctx.new_page();p.set_default_timeout(8000);errors=[];p.on('pageerror',lambda e:errors.append(str(e)));p.add_init_script("window.qaOpened=[]; window.open=(url)=>{window.qaOpened.push(url);return null};"+("window.qaDeny=true;" if deny else ""))
  p.goto(BASE);p.locator('#roomImage').wait_for();p.wait_for_function("document.getElementById('roomImage').naturalWidth>0")
  return ctx,p,errors
 records=[]

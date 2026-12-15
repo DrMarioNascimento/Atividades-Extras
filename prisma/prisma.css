@@ -7,3 +7,8 @@
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 .immersive .top{padding-block:4px}.immersive .bottom{padding-block:0}.immersive .stage{width:min(100vw,calc((100dvh - 99px)*1.7798))}.immersive .scene-caption{opacity:.65}
 @media(max-width:480px) and (orientation:portrait){.immersive .stage{width:100%}}
+/* Tablet: allow the toolbar to wrap rather than expanding the document. */
+#app,.top,.top-controls,.scene{min-width:0;max-width:100%}
+#app{width:100%}
+@media(max-width:920px){.top{flex-wrap:wrap;gap:8px}.top-controls{flex-wrap:wrap;min-width:0;gap:6px}.brand{flex:1}.tool{padding-inline:10px}.desktop-label{display:none}}
+@media(max-width:480px) and (orientation:portrait){.top-controls{width:100%}.tool{padding-inline:8px}}
