@@ -47,7 +47,7 @@ def verify_scene_portals(browser):
   route(ctx);p=ctx.new_page();p.set_default_timeout(8000)
   try:
    p.goto(BASE);p.wait_for_function("document.getElementById('roomImage').naturalWidth>0")
-   verify(p.locator('#roomImage').get_attribute('src')=='assets/sala-prisma-v1.2.webp','wrong scene revision')
+   verify(p.locator('#roomImage').get_attribute('src')=='assets/sala-prisma-v1.3.webp','wrong scene revision')
    clock=p.locator('#cofreVisual')
    verify(clock.is_visible(),'original clock must be visible')
    verify(clock.locator('#ring0 text[data-label-index="1"]').evaluate('e=>getComputedStyle(e).stroke')=='none','original label must not inherit icon stroke')
@@ -57,6 +57,8 @@ def verify_scene_portals(browser):
    verify(clock.evaluate("e=>e.getBoundingClientRect().width>100"),'clock dimensions')
    objects=p.locator('.hotspot')
    verify(objects.count()==13,'scene must preserve all 13 portals')
+   amp=p.locator('[data-object="ampulheta"]')
+   verify(amp.evaluate("e=>parseFloat(e.style.left)>75 && parseFloat(e.style.left)<80"),'hourglass hotspot relocated to center of lower shelf')
    for h in objects.all():
     label=h.get_attribute('aria-label')
     verify(h.evaluate('e=>{const r=e.getBoundingClientRect();return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===e}'),'hotspot center obstructed: '+label)

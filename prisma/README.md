@@ -2,7 +2,7 @@
 
 **© Prof. Mário César Nascimento, PhD**
 
-Central docente e instalação artística digital — v1.2, edição revisada de navegação espacial em 2.5D. A imagem autoral foi iterada com o professor. A câmera aproxima um recorte da composição e revela o catálogo correspondente; não é uma malha 3D, nem RA já funcional. 
+Central docente e instalação artística digital — v1.3, edição revisada de navegação espacial em 2.5D. A imagem autoral foi iterada com o professor. A câmera aproxima um recorte da composição e revela o catálogo correspondente; não é uma malha 3D, nem RA já funcional. 
 
 ## Função de cada elemento
 
@@ -27,6 +27,10 @@ Janela à esquerda, mar verde-esmeralda e céu azul, relógio-cofre ampliado na 
 ## Composição visual v1.2
 
 Monitor discretamente ampliado. Livros claros com títulos horizontais, volumes inclinados e diferentes alturas, preservando a tríade vertical de Ética. A biblioteca representada mantém Fisiologia 1 e 2, Ética, Bioética, Deontologia, Filosofia, Game Design, Psicologia Comportamental e Teoria dos Jogos. O cronógrafo é a geometria SVG original do Acervo — O Cofre v1.2 (arquivo do autor `Acervo_Cofre_1_2_Completo.zip`, `assets/cofre-modelo.html`), extraída para `cofre-visual.js`: quatro aros, 41 engrenagens, manivela, escalas, cristal, gradientes e ponteiros de hora local. A sala usa apenas o componente visual, com estado de demonstração; o clique mantém a entrada protegida do Cofre. Nenhum dado, autenticação, credencial ou lógica de seleção do acervo privado foi copiado. A imagem de fundo `assets/sala-prisma-v1.2.webp` deixa a parede livre para o SVG. Os 13 portais e a versão anterior foram preservados.
+
+## Composição visual v1.3
+
+Refinamento localizado: balança dourada de dois pratos nivelados e sem aro externo, preservada na divisão de Ética; ampulheta de vidro curvo e areia ocre deslocada para o centro da última prateleira, entre as pilhas horizontais; o livro verde inclinado trocou de lugar e agora se inclina à esquerda, na extremidade direita. Imagem `assets/sala-prisma-v1.3.webp`; área clicável do DERIVA Fisiológico relocada, área da balança ajustada. Acervo/Cofre original, catálogo, autenticação, funções e imagens anteriores preservados.
 
 ## Catálogo e status
 
