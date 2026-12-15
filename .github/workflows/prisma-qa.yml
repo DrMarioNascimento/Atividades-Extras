@@ -1,0 +1,27 @@
+name: PRISMA · validação de interface
+on:
+  push:
+    branches: [main, prisma-preview]
+    paths: ['prisma/**', '.github/workflows/prisma-qa.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright==1.51.0
+      - run: python -m playwright install --with-deps chromium
+      - run: python -m http.server 8765 --bind 127.0.0.1 & echo $! > /tmp/prisma-http.pid
+      - run: python prisma/qa/test_browser.py diagnostic
+      - run: python prisma/qa/test_browser.py confirmation
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: prisma-evidencias
+          path: prisma/qa-results/

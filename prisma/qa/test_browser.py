@@ -1,0 +1,101 @@
+from playwright.sync_api import sync_playwright
+import json,sys,time,pathlib,os
+BASE=os.environ.get('PRISMA_URL','http://127.0.0.1:8765/prisma/')
+root=pathlib.Path(__file__).resolve().parents[1];out=root/'qa-results';out.mkdir(exist_ok=True)
+widths=[320,390,430,768,1024,1280,1440,1920,390,1366]
+heights=[640,844,932,1024,768,720,900,1080,720,768]
+catalog=json.loads((root/'catalog.json').read_text())
+entries={e['id']:e for e in catalog['entries']}
+mock="""
+let cb=()=>{}; export function subscribe(f){cb=f; queueMicrotask(()=>f({state:localStorage.testAuth==='teacher'?'teacher':'guest',uid:localStorage.testAuth==='teacher'?'teacher-qa':undefined}));}
+export async function enter(){if(window.qaDeny){cb({state:'denied',message:'Conta não autorizada (teste).'});return;}localStorage.testAuth='teacher';cb({state:'teacher',uid:'teacher-qa'});}
+export async function leave(){delete localStorage.testAuth;cb({state:'guest'})}
+"""
+def verify(a,msg):assert a,msg
+def visible(p,sel):return p.locator(sel).is_visible()
+def no_horiz(p):return p.evaluate("document.documentElement.scrollWidth<=innerWidth && document.body.scrollWidth<=innerWidth")
+def control_sizes(p):return p.evaluate("""() => [...document.querySelectorAll('button:not(.hotspot),select,input')].filter(e=>e.getClientRects().length&&!e.closest('[hidden]')&&(!e.closest('dialog')||e.closest('dialog').open)).every(e=>e.getBoundingClientRect().height>=43.5)""")
+def enter(p):p.locator('#signInGoogle').click();p.locator('#courseSelect').wait_for()
+def route(ctx):ctx.route('**/prisma/auth.js',lambda route:route.fulfill(status=200,content_type='text/javascript',body=mock))
+def open_catalog(p):p.locator('#catalogButton').click()
+def close(p):p.locator('#closePanel').click()
+def filter_(p,key,val):p.locator(f'[data-filter="{key}"][data-value="{val}"]').click()
+def choose_course(p,c):p.locator('#courseSelect').select_option(c)
+def select_topic(p,t):p.locator('#subjectSelect').select_option(t)
+def entry(p,id):return p.locator(f'[data-entry="{id}"]')
+def search(p,txt):p.locator('#search').fill(txt)
+def check_open(p,id):
+ e=entry(p,id);verify(e.count()==1,'entry missing '+id);e.locator('.action').click();verify(p.evaluate('window.qaOpened.at(-1)')==entries[id]['url'],'wrong link')
+def check_view(p):
+ verify(no_horiz(p),'horizontal overflow');verify(control_sizes(p),'control small');
+def click_object(p,id):
+  if p.locator(f'[data-object="{id}"]').is_visible():
+   p.locator(f'[data-object="{id}"]').click();p.locator('#panel').wait_for()
+  else:
+   p.locator('#objectsButton').click()
+   labels={'cofre':'O Cofre','barco':'DERIVA Ética','ampulheta':'DERIVA Fisiológico','microscopio':'Microscópio · Fisiologia Celular','pulmoes':'Sistema Respiratório','balanca':'Ética','computador':'Computador · Central docente'}
+   p.get_by_role('button',name=labels[id],exact=False).first.click()
+def setup(browser,i,deny=False):
+ ctx=browser.new_context(viewport={'width':widths[i],'height':heights[i]},device_scale_factor=1, reduced_motion='reduce')
+ route(ctx);p=ctx.new_page();errors=[];p.on('pageerror',lambda e:errors.append(str(e)));p.add_init_script("window.qaOpened=[]; window.open=(url)=>{window.qaOpened.push(url);return null};"+("window.qaDeny=true;" if deny else ""))
+ p.goto(BASE);p.locator('#roomImage').wait_for();p.wait_for_function("document.getElementById('roomImage').naturalWidth>0")
+ return ctx,p,errors
+records=[]
+def run_guest(browser,i,round):
+ ctx,p,errors=setup(browser,i,deny=True);steps=[]
+ try:
+  verify(no_horiz(p),'page overflow');check_view(p);steps.append('layout')
+  verify(p.locator('#roomImage').evaluate('e=>e.complete&&e.naturalWidth>0'),'image');steps.append('art')
+  p.locator('#presentation').click();verify(p.locator('#app').evaluate("e=>e.classList.contains('presentation')"),'presentation');p.locator('#presentation').click();steps.append('presentation')
+  open_catalog(p);verify(visible(p,'#signInGoogle'),'gate');verify(p.locator('[data-entry]').count()==0,'unauth entries');steps.append('gate')
+  p.locator('#signInGoogle').click();p.get_by_text('Conta não autorizada (teste).').wait_for();verify(p.locator('[data-entry]').count()==0,'deny');steps.append('deny')
+  check_view(p);steps.append('dialog sizes')
+  close(p);click_object(p,['cofre','barco','ampulheta','microscopio','pulmoes','balanca','computador','cofre','barco','microscopio'][i]);verify(visible(p,'#signInGoogle'),'portal protected');steps.append('object')
+  p.keyboard.press('Escape');verify(not p.locator('#panel').is_visible(),'escape');steps.append('escape')
+  p.reload();p.locator('#catalogButton').wait_for();open_catalog(p);verify(visible(p,'#signInGoogle'),'reload gate');verify(p.locator('[data-entry]').count()==0,'reload exposed');steps.append('reload')
+  verify(not errors,errors);steps.append('no errors')
+  check_view(p)
+  if i==1 and round=='diagnostic':p.screenshot(path=str(out/'guest-mobile.png'))
+  if i==6 and round=='diagnostic':close(p);p.screenshot(path=str(out/'scene-desktop.png'))
+  return dict(role='visitante/apresentação',round=round,profile=i+1,width=widths[i],height=heights[i],steps=steps,technical=len(steps),navigation=5,errors=[])
+ except Exception as e:
+  p.screenshot(path=str(out/f'guest-fail-{round}-{i}.png'));return dict(role='visitante/apresentação',round=round,profile=i+1,width=widths[i],height=heights[i],steps=steps,technical=len(steps),navigation=min(5,len(steps)/2),errors=[str(e)]+errors)
+ finally:ctx.close()
+def run_teacher(browser,i,round):
+ ctx,p,errors=setup(browser,i);steps=[]
+ try:
+  open_catalog(p);enter(p);verify(visible(p,'#resultCount'),'teacher loaded');steps.append('teacher auth mock')
+  check_view(p);steps.append('viewport and target sizes')
+  course=['ef','fisio','etica','fisio','ef','etica','ef','fisio','etica','ef'][i]
+  choose_course(p,course);verify(p.locator('#courseSelect').input_value()==course,'course')
+  expected=[x['id'] for x in catalog['courses'][course]]
+  actual=p.locator('#subjectSelect option').evaluate_all("a=>a.map(x=>x.value)")
+  verify(actual==['all']+expected,'order');steps.append('curriculum sorting')
+  ids={'ef':'ion-race','fisio':'op-4','etica':'deriva-etica'}; id=ids[course]; e=entries[id];select_topic(p,e['topic']);search(p,e['title']);verify(entry(p,id).count()==1,'search');steps.append('topic + search')
+  entry(p,id).locator('.star').click();verify(entry(p,id).locator('.star').get_attribute('aria-pressed')=='true','favorite');steps.append('favorite')
+  check_open(p,id);steps.append('destination')
+  p.reload();p.locator('#catalogButton').wait_for();open_catalog(p);p.locator('#courseSelect').wait_for();choose_course(p,course);filter_(p,'view','favorites');verify(entry(p,id).count()==1,'favorite reload');filter_(p,'view','recent');verify(entry(p,id).count()==1,'recent reload');steps.append('persistence')
+  filter_(p,'view','all');filter_(p,'status','planned');verify(p.locator('[data-entry="sistemas"] .action').count()==0,'planned launch')
+  if course!='etica':verify(entry(p,'sistemas').count()==1,'planned missing')
+  filter_(p,'status','experimental');verify(p.locator('[data-entry] .status-ready').count()==0,'experimental mixing');steps.append('status separation')
+  close(p);click_object(p,['cofre','barco','ampulheta','microscopio','pulmoes','balanca','computador','cofre','barco','microscopio'][i]);p.locator('#courseSelect').wait_for();verify(visible(p,'#resultCount'),'object catalog');check_view(p);steps.append('object routes')
+  close(p);p.locator('#authButton').click();p.get_by_role('button',name='Sair da conta',exact=True).click();verify(visible(p,'#signInGoogle'),'logout');verify(p.locator('[data-entry]').count()==0,'leak');verify(not errors,errors);steps.append('isolation + logout')
+  if i==1 and round=='diagnostic':p.screenshot(path=str(out/'teacher-mobile.png'))
+  if i==6 and round=='diagnostic':
+   close(p);open_catalog(p);enter(p);p.screenshot(path=str(out/'catalog-desktop.png'))
+  return dict(role='docente',round=round,profile=i+1,width=widths[i],height=heights[i],steps=steps,technical=len(steps),navigation=5,errors=[])
+ except Exception as e:
+  p.screenshot(path=str(out/f'teacher-fail-{round}-{i}.png'));return dict(role='docente',round=round,profile=i+1,width=widths[i],height=heights[i],steps=steps,technical=len(steps),navigation=min(5,len(steps)/2),errors=[str(e)]+errors)
+ finally:ctx.close()
+if __name__=='__main__':
+ round=sys.argv[1] if len(sys.argv)>1 else 'diagnostic'
+ with sync_playwright() as pw:
+  browser=pw.chromium.launch(headless=True,args=['--no-sandbox'])
+  for i in range(10):
+   for fn in [run_guest,run_teacher]:
+    r=fn(browser,i,round);records.append(r);print(r['role'],i,r['technical'],r['errors'],flush=True)
+  browser.close()
+ (out/f'qa-{round}.json').write_text(json.dumps(records,ensure_ascii=False,indent=2))
+ print('MEANS',[(role,sum(r['navigation'] for r in records if r['role']==role)/10,sum(r['technical'] for r in records if r['role']==role)/10) for role in ['docente','visitante/apresentação']])
+
+ if any(r['errors'] for r in records):sys.exit(1)
