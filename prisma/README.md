@@ -2,7 +2,7 @@
 
 **© Prof. Mário César Nascimento, PhD**
 
-Central docente e instalação artística digital — v1.6, edição revisada de navegação espacial em 2.5D. A imagem autoral foi iterada com o professor. A câmera aproxima um recorte da composição e revela o catálogo correspondente; não é uma malha 3D, nem RA já funcional. 
+Central docente e instalação artística digital — v1.6.1, edição revisada de navegação espacial em 2.5D. A imagem autoral foi iterada com o professor. A câmera aproxima um recorte da composição e revela o catálogo correspondente; não é uma malha 3D, nem RA já funcional. 
 
 ## Função de cada elemento
 
@@ -51,9 +51,9 @@ Tela cheia: ícone de quatro cantos de entrada e saída e pedido nativo equivale
 
 Paleta: fisiologia celular em verde-água, cardiovascular em coral, respiratório em azul, muscular/nervoso em violeta, osteoarticular em areia, ética em violetas e tons âmbar, ferramentas e integração em dourado/ardósia. Os grupos por área, cabeçalhos de assunto, filtros e cartões usam gradientes, bordas e sombras 3D, preservando os nomes, ordem das disciplinas e acesso protegido. Nenhuma alteração em catálogo, Firebase ou jogos. A arte de fundo v1.4 permanece enquanto se avalia o ajuste da altura da mesa.
 
-## Revisão de tela cheia v1.6
+## Revisão de tela cheia v1.6.1
 
-A aproximação horizontal permanece um comando independente (“Aproximar sala” / “Ver sala inteira”). A tela cheia não ativa nem desativa essa aproximação; o enquadramento escolhido é preservado na entrada e na saída. O modo focado ajusta a sala proporcionalmente à área útil, com o botão de saída e os acessos fora da arte, respeitando as áreas seguras do dispositivo. A imagem, os pontos clicáveis, a paleta, o catálogo e a autenticação seguem inalterados. No iPhone, a disponibilidade da tela cheia nativa depende do navegador; o fallback visual continua disponível.
+A aproximação horizontal permanece um comando independente (“Aproximar sala” / “Ver sala inteira”). A tela cheia não ativa nem desativa essa aproximação; o enquadramento escolhido é preservado na entrada e na saída. O modo focado ajusta a sala proporcionalmente à área útil, com o botão de saída e os acessos fora da arte, respeitando as áreas seguras do dispositivo. Em retrato, a obra ocupa toda a largura útil e os controles ficam imediatamente abaixo; em desktop e paisagem, os acessos compartilham a faixa superior com o botão de saída, maximizando a altura da obra. A imagem, os pontos clicáveis, a paleta, o catálogo e a autenticação seguem inalterados. No iPhone, a disponibilidade da tela cheia nativa depende do navegador; o fallback visual continua disponível.
 
 ## Catálogo e status
 

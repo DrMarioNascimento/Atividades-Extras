@@ -59,24 +59,32 @@
 @media(max-width:760px){.filter-groups{grid-template-columns:1fr}.filter-group:nth-child(3){grid-column:auto}.catalog-controls{padding:10px}.object-group{padding:10px 10px 14px}.subject{padding:10px 10px 14px}.subject h2{font-size:19px}.entry-list{gap:12px}}
 @media(max-width:480px) and (orientation:portrait){.object-group h2{font-size:19px}.object-choice{min-height:68px}.filter-group .chip{flex:1 1 auto}.panel-head h1{font-size:clamp(20px,5.7vw,29px)}.entry{padding:12px}.catalog-controls{gap:9px}.panel-content{padding:10px}}
 
-/* 1.6 — Tela cheia independente: preserva o enquadramento escolhido.
-   Os comandos permanecem fora da arte, inclusive na proporção 16:9. */
+
+/* 1.6.1 — Tela cheia independente; comandos fora da obra e dimensão máxima. */
 #app.immersive{background:radial-gradient(ellipse at 50% 40%,#284850,#0a151b 74%)}
 #app.immersive>.top{top:calc(env(safe-area-inset-top,0px) + 6px);right:calc(env(safe-area-inset-right,0px) + 8px)}
 #app.immersive .scene{
- display:grid;grid-template-rows:minmax(0,1fr) auto;place-items:center;
+ display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);place-items:center;justify-content:stretch;
  padding:calc(env(safe-area-inset-top,0px) + 54px) env(safe-area-inset-right,0px) calc(env(safe-area-inset-bottom,0px) + 4px) env(safe-area-inset-left,0px);
- gap:4px;
 }
 #app.immersive .stage-viewport{height:100%;container-type:size;display:grid;place-items:center;overflow:hidden}
-#app.immersive .stage-viewport .stage{width:min(100%,calc((100dvh - 118px)*1.7798));max-width:100%}
+#app.immersive .stage-viewport .stage{width:min(100%,calc((100dvh - 60px)*1.7798));max-width:100%}
 @supports (height:1cqh){
  #app.immersive .stage-viewport .stage{width:min(100%,calc(100cqh * 1.7798))}
 }
-#app.immersive .scene-caption{position:static;transform:none;max-width:96%;background:transparent;border:0;backdrop-filter:none;padding:0 6px;gap:8px}
+#app.immersive .scene-caption{
+ position:absolute;top:calc(env(safe-area-inset-top,0px) + 6px);bottom:auto;left:50%;transform:translateX(-50%);
+ max-width:96%;background:transparent;border:0;backdrop-filter:none;padding:0 6px;gap:8px;
+}
 #app.immersive .scene-caption #sceneHint{display:none}
 @media(max-width:480px) and (orientation:portrait){
- #app.immersive .scene.explore-zoom .stage-viewport{display:grid;grid-template-columns:max-content;justify-content:start;align-content:center;overflow-x:auto;overflow-y:hidden}
- #app.immersive .scene.explore-zoom .stage{width:max(720px,calc((100dvh - 230px)*1.7798));max-width:none;margin:0}
- #app.immersive .scene-caption{flex-wrap:nowrap}
+ #app.immersive .scene{display:flex;flex-direction:column;justify-content:center;gap:10px}
+ #app.immersive .stage-viewport{display:block;height:auto;container-type:normal;flex:none}
+ #app.immersive .stage-viewport .stage{width:100%;max-width:100%;margin:0 auto}
+ #app.immersive .scene.explore-zoom .stage-viewport{overflow-x:auto;overflow-y:hidden}
+ #app.immersive .scene.explore-zoom .stage{
+  width:min(max(720px,calc((100dvh - 230px)*1.7798)),calc((100dvh - 120px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))*1.7798));
+  max-width:none;margin:0;
+ }
+ #app.immersive .scene-caption{position:static;transform:none;flex-wrap:nowrap;flex:none}
 }

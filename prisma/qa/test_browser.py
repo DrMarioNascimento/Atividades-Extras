@@ -120,7 +120,9 @@ def verify_fullscreen_geometry(browser):
    geom=p.evaluate("""()=>{let r=id=>{let b=document.getElementById(id).getBoundingClientRect();return {x:b.x,y:b.y,w:b.width,h:b.height,bottom:b.bottom,right:b.right}};return {stage:r('stage'),viewport:r('stageViewport'),exit:r('fullscreen'),access:r('objectsButton'),zoom:document.querySelector('#scene').classList.contains('explore-zoom')}}""")
    stage=geom['stage'];viewport=geom['viewport']
    verify(not geom['zoom'],'fullscreen must preserve whole scene')
-   verify(stage['y']>=geom['exit']['bottom']-1 and stage['bottom']<=geom['access']['y']+1,'controls must not cover art')
+   verify(stage['y']>=geom['exit']['bottom']-1,'exit must not cover art')
+   verify(stage['bottom']<=geom['access']['y']+1 or stage['y']>=geom['access']['bottom']-1,'access must not cover art')
+   verify(abs(stage['w']-min(width,viewport['h']*1673/940))<3,'art must fill maximum useful area')
    verify(stage['x']>=viewport['x']-1 and stage['right']<=viewport['right']+1 and stage['bottom']<=viewport['bottom']+1,'whole art within useful area')
    verify(abs(stage['w']/stage['h']-1673/940)<.02,'native image aspect ratio')
    verify(no_horiz(p),'fullscreen document overflow')
