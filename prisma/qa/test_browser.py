@@ -47,7 +47,13 @@ def verify_scene_portals(browser):
   route(ctx);p=ctx.new_page();p.set_default_timeout(8000)
   try:
    p.goto(BASE);p.wait_for_function("document.getElementById('roomImage').naturalWidth>0")
-   verify(p.locator('#roomImage').get_attribute('src')=='assets/sala-prisma-v1.1.webp','wrong scene revision')
+   verify(p.locator('#roomImage').get_attribute('src')=='assets/sala-prisma-v1.2.webp','wrong scene revision')
+   clock=p.locator('#cofreVisual')
+   verify(clock.is_visible(),'original clock must be visible')
+   verify(clock.locator('[data-gear-plane]').count()==41,'original 41 wheels')
+   verify(all(clock.locator(f'#ring{i}').count()==1 for i in range(4)),'original four rings')
+   verify(all(clock.locator('#'+id).count()==1 for id in ('arm','hourHand','minuteHand','secondHand')),'original lever and three hands')
+   verify(clock.evaluate("e=>e.getBoundingClientRect().width>100"),'clock dimensions')
    objects=p.locator('.hotspot')
    verify(objects.count()==13,'scene must preserve all 13 portals')
    for h in objects.all():
@@ -56,6 +62,7 @@ def verify_scene_portals(browser):
     h.click();p.locator('#panelTitle').wait_for()
     verify(p.locator('#panelTitle').inner_text()==label,'wrong portal: '+label)
     verify(visible(p,'#signInGoogle'),'portal authorization: '+label)
+    if label=='O Cofre':verify(p.locator('.cofre-shot img').count()==1,'original clock portrait')
     close(p)
    print(f'SCENE {width}x{height}: 13/13 hotspot centers and portals verified',flush=True)
   finally:ctx.close()

@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#132c35">
 <title>PRISMA · Ciência, Arte e Tecnologia</title>
 <meta name="description" content="Espaço científico-artístico e central de atividades docentes do Prof. Mário César Nascimento, PhD.">
-<link rel="preload" as="image" href="assets/sala-prisma-v1.1.webp"><link rel="stylesheet" href="prisma.css">
+<link rel="preload" as="image" href="assets/sala-prisma-v1.2.webp"><link rel="stylesheet" href="prisma.css?v=1.2">
 </head>
 <body>
 <main id="app">
@@ -20,11 +20,11 @@
 </header>
 <section id="scene" class="scene" aria-label="Sala interativa PRISMA">
 <div id="stage" class="stage">
-<div id="world" class="world"><img id="roomImage" src="assets/sala-prisma-v1.1.webp" alt="Sala científica contemporânea com mar verde à esquerda, relógio-cofre central na parede, estante à direita e objetos científicos distribuídos sobre a mesa" draggable="false" fetchpriority="high"><div id="hotspots" class="hotspots"></div></div>
+<div id="world" class="world"><img id="roomImage" src="assets/sala-prisma-v1.2.webp" alt="Sala científica contemporânea com mar verde à esquerda, relógio-cofre central na parede, estante à direita e objetos científicos distribuídos sobre a mesa" draggable="false" fetchpriority="high"><div id="cofreMount" class="cofre-mount" aria-hidden="true"></div><div id="hotspots" class="hotspots"></div></div>
 </div>
 <div id="sceneCaption" class="scene-caption"><span>Explore os objetos da sala</span><button id="objectsButton" type="button" class="tiny">Acessos da sala</button></div>
 </section>
-<div class="bottom"><span>© Prof. Mário César Nascimento, PhD</span><span><button id="helpButton" class="text-button">Como navegar</button> · v1.1</span></div>
+<div class="bottom"><span>© Prof. Mário César Nascimento, PhD</span><span><button id="helpButton" class="text-button">Como navegar</button> · v1.2</span></div>
 <div id="focusToast" class="focus-toast" hidden role="status"></div>
 <dialog id="panel" class="panel" aria-labelledby="panelTitle">
 <div class="panel-shell"><header class="panel-head"><div><p class="eyebrow" id="panelKicker">PRISMA</p><h1 id="panelTitle" tabindex="-1">Catálogo docente</h1></div><button id="closePanel" class="close" type="button" aria-label="Voltar à sala">×</button></header>
@@ -32,6 +32,6 @@
 </dialog>
 <div id="status" class="sr-only" role="status" aria-live="polite"></div>
 </main>
-<script type="module" src="prisma.js?v=1.1"></script>
+<script type="module" src="prisma.js?v=1.2"></script>
 </body></html>
 

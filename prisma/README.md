@@ -2,7 +2,7 @@
 
 **© Prof. Mário César Nascimento, PhD**
 
-Central docente e instalação artística digital — v1.1, edição revisada de navegação espacial em 2.5D. A imagem autoral foi iterada com o professor. A câmera aproxima um recorte da composição e revela o catálogo correspondente; não é uma malha 3D, nem RA já funcional. 
+Central docente e instalação artística digital — v1.2, edição revisada de navegação espacial em 2.5D. A imagem autoral foi iterada com o professor. A câmera aproxima um recorte da composição e revela o catálogo correspondente; não é uma malha 3D, nem RA já funcional. 
 
 ## Função de cada elemento
 
@@ -23,6 +23,10 @@ Em celular vertical, o botão **Acessos da sala** garante alvos amplos; em telas
 ## Composição visual v1.1
 
 Janela à esquerda, mar verde-esmeralda e céu azul, relógio-cofre ampliado na parede central e estante mais compacta à direita. A mesa preserva a perspectiva e abriga astrolábio armilar, café, prisma, monitor, pulmões e microscópio em posições separadas. A biblioteca temática contém 18 volumes ilustrativos: 9 de Fisiologia, 3 de Ética, 2 de Filosofia, 2 de Game Design, 1 de Psicologia Comportamental e 1 de Teoria dos Jogos. Não são links para edições de livros. A imagem anterior fica preservada em `assets/sala-prisma.webp`; a nova composição produzida com geração de imagem está em `assets/sala-prisma-v1.1.webp`. Os treze hotspots e suas aproximações foram reposicionados; funções do catálogo e autenticação permanecem inalteradas.
+
+## Composição visual v1.2
+
+Monitor discretamente ampliado. Livros claros com títulos horizontais, volumes inclinados e diferentes alturas, preservando a tríade vertical de Ética. A biblioteca representada mantém Fisiologia 1 e 2, Ética, Bioética, Deontologia, Filosofia, Game Design, Psicologia Comportamental e Teoria dos Jogos. O cronógrafo é a geometria SVG original do Acervo — O Cofre v1.2 (arquivo do autor `Acervo_Cofre_1_2_Completo.zip`, `assets/cofre-modelo.html`), extraída para `cofre-visual.js`: quatro aros, 41 engrenagens, manivela, escalas, cristal, gradientes e ponteiros de hora local. A sala usa apenas o componente visual, com estado de demonstração; o clique mantém a entrada protegida do Cofre. Nenhum dado, autenticação, credencial ou lógica de seleção do acervo privado foi copiado. A imagem de fundo `assets/sala-prisma-v1.2.webp` deixa a parede livre para o SVG. Os 13 portais e a versão anterior foram preservados.
 
 ## Catálogo e status
 
