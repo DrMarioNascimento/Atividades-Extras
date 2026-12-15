@@ -50,6 +50,7 @@ def verify_scene_portals(browser):
    verify(p.locator('#roomImage').get_attribute('src')=='assets/sala-prisma-v1.2.webp','wrong scene revision')
    clock=p.locator('#cofreVisual')
    verify(clock.is_visible(),'original clock must be visible')
+   verify(clock.locator('#ring0 text[data-label-index="1"]').evaluate('e=>getComputedStyle(e).stroke')=='none','original label must not inherit icon stroke')
    verify(clock.locator('[data-gear-plane]').count()==41,'original 41 wheels')
    verify(all(clock.locator(f'#ring{i}').count()==1 for i in range(4)),'original four rings')
    verify(all(clock.locator('#'+id).count()==1 for id in ('arm','hourHand','minuteHand','secondHand')),'original lever and three hands')
