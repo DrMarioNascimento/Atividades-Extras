@@ -2,7 +2,7 @@
 
 **© Prof. Mário César Nascimento, PhD**
 
-Central docente e instalação artística digital — v1.6.1, edição revisada de navegação espacial em 2.5D. A imagem autoral foi iterada com o professor. A câmera aproxima um recorte da composição e revela o catálogo correspondente; não é uma malha 3D, nem RA já funcional. 
+Central docente e instalação artística digital — v1.6.2, edição revisada de navegação espacial em 2.5D. A imagem autoral foi iterada com o professor. A câmera aproxima um recorte da composição e revela o catálogo correspondente; não é uma malha 3D, nem RA já funcional. 
 
 ## Função de cada elemento
 
@@ -54,6 +54,10 @@ Paleta: fisiologia celular em verde-água, cardiovascular em coral, respiratóri
 ## Revisão de tela cheia v1.6.1
 
 A aproximação horizontal permanece um comando independente (“Aproximar sala” / “Ver sala inteira”). A tela cheia não ativa nem desativa essa aproximação; o enquadramento escolhido é preservado na entrada e na saída. O modo focado ajusta a sala proporcionalmente à área útil, com o botão de saída e os acessos fora da arte, respeitando as áreas seguras do dispositivo. Em retrato, a obra ocupa toda a largura útil e os controles ficam imediatamente abaixo; em desktop e paisagem, os acessos compartilham a faixa superior com o botão de saída, maximizando a altura da obra. A imagem, os pontos clicáveis, a paleta, o catálogo e a autenticação seguem inalterados. No iPhone, a disponibilidade da tela cheia nativa depende do navegador; o fallback visual continua disponível.
+
+## Revisão de tela cheia v1.6.2
+
+Em paisagem, os comandos “Sair da tela cheia” e “Acessos da sala” ocupam uma coluna compacta à direita; a área reservada acima da imagem foi eliminada. A arte mantém sua proporção (1673 × 940), fica contida na área útil restante e cresce até a maior dimensão possível, sem recorte, alteração de escala relativa dos objetos ou sobreposição de controles. Em retrato, o enquadramento v1.6.1 permanece: toda a largura disponível e comandos abaixo da sala; a aproximação continua independente. A versão de fundo, as sobreposições originais, os 13 acessos, o catálogo e a autenticação não foram modificados. A suíte de validação contempla a ausência de interseção entre imagem e comandos nos dois eixos, proporção, área útil, rotação e acesso aos portais.
 
 ## Catálogo e status
 

@@ -111,7 +111,7 @@ def verify_mobile_zoom_and_fullscreen(browser):
 
 def verify_fullscreen_geometry(browser):
  # Compare the native/fullscreen-fallback layout without forcing a panorama.
- for width,height in [(320,640),(390,844),(430,932),(844,390),(1366,768),(1920,1080)]:
+ for width,height in [(320,640),(390,844),(430,932),(768,1024),(844,300),(844,390),(915,412),(1024,768),(1366,768),(1920,1080)]:
   ctx=browser.new_context(viewport={'width':width,'height':height},reduced_motion='reduce')
   route(ctx);p=ctx.new_page();p.set_default_timeout(8000)
   try:
@@ -120,18 +120,44 @@ def verify_fullscreen_geometry(browser):
    geom=p.evaluate("""()=>{let r=id=>{let b=document.getElementById(id).getBoundingClientRect();return {x:b.x,y:b.y,w:b.width,h:b.height,bottom:b.bottom,right:b.right}};return {stage:r('stage'),viewport:r('stageViewport'),exit:r('fullscreen'),access:r('objectsButton'),zoom:document.querySelector('#scene').classList.contains('explore-zoom')}}""")
    stage=geom['stage'];viewport=geom['viewport']
    verify(not geom['zoom'],'fullscreen must preserve whole scene')
-   verify(stage['y']>=geom['exit']['bottom']-1,'exit must not cover art')
-   verify(stage['bottom']<=geom['access']['y']+1 or stage['y']>=geom['access']['bottom']-1,'access must not cover art')
-   verify(abs(stage['w']-min(width,viewport['h']*1673/940))<3,'art must fill maximum useful area')
+   def separate(a,b):
+    return a['right']<=b['x']+1 or a['x']>=b['right']-1 or a['bottom']<=b['y']+1 or a['y']>=b['bottom']-1
+   verify(separate(stage,geom['exit']),'exit must not cover art')
+   verify(separate(stage,geom['access']),'access must not cover art')
+   verify(separate(geom['exit'],geom['access']),'controls must not overlap')
+   verify(abs(stage['w']-min(viewport['w'],viewport['h']*1673/940))<3,'art must fill maximum useful area')
+   if width>height:
+    verify(geom['exit']['x']>=viewport['right']-1 and geom['access']['x']>=viewport['right']-1,'landscape controls belong on side rail')
+    verify(viewport['h']>=height-1,'landscape must not reserve a horizontal toolbar')
+   for key in ('exit','access'):
+    b=geom[key]
+    verify(b['x']>=0 and b['y']>=0 and b['right']<=width+1 and b['bottom']<=height+1 and b['w']>=43.5 and b['h']>=43.5,key+' reachable')
+   verify(p.locator('.hotspot').count()==13,'thirteen original portals')
+   verify(p.locator('.hotspot').evaluate_all("hs=>hs.every(e=>{const r=e.getBoundingClientRect();return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===e})"),'fullscreen hotspot centers unobstructed')
    verify(stage['x']>=viewport['x']-1 and stage['right']<=viewport['right']+1 and stage['bottom']<=viewport['bottom']+1,'whole art within useful area')
    verify(abs(stage['w']/stage['h']-1673/940)<.02,'native image aspect ratio')
    verify(no_horiz(p),'fullscreen document overflow')
    if width in (390,844,1366):p.screenshot(path=str(out/f'fullscreen-{width}x{height}.png'))
+   p.locator('#objectsButton').click();p.locator('#panelTitle').wait_for();verify(p.locator('.object-choice').count()==13,'fullscreen menu preserves all accesses');close(p)
    p.locator('#fullscreen').click()
    p.wait_for_function("!document.querySelector('#app').classList.contains('immersive')")
    verify(p.locator('#fullscreen').get_attribute('aria-pressed')=='false','exit restores control')
   finally:ctx.close()
- print('FULLSCREEN: portrait, landscape and desktop; no forced zoom, proportional scene, controls clear',flush=True)
+ ctx=browser.new_context(viewport={'width':390,'height':844},reduced_motion='reduce')
+ route(ctx);p=ctx.new_page()
+ p.add_init_script("Object.defineProperty(Element.prototype,'requestFullscreen',{value:undefined,configurable:true});Object.defineProperty(Element.prototype,'webkitRequestFullscreen',{value:undefined,configurable:true});")
+ try:
+  p.goto(BASE);p.locator('#fullscreen').click()
+  for w,h in [(844,390),(390,844)]:
+   p.set_viewport_size({'width':w,'height':h})
+   p.wait_for_function("document.querySelector('#app').classList.contains('immersive')")
+   verify(p.locator('#fullscreen').get_attribute('aria-pressed')=='true','rotation preserves fullscreen')
+   verify(not p.locator('#scene').evaluate("e=>e.classList.contains('explore-zoom')"),'rotation does not force zoom')
+   verify(no_horiz(p),'rotation has no document overflow')
+   p.locator('#objectsButton').click();verify(p.locator('.object-choice').count()==13,'access list after rotation');close(p)
+  p.locator('#fullscreen').click();verify(p.locator('#fullscreen').get_attribute('aria-pressed')=='false','exit after rotation')
+ finally:ctx.close()
+ print('FULLSCREEN: portrait, landscape and desktop; no forced zoom, proportional scene, controls clear; rotation verified',flush=True)
 
 
 records=[]

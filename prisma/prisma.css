@@ -88,3 +88,29 @@
  }
  #app.immersive .scene-caption{position:static;transform:none;flex-wrap:nowrap;flex:none}
 }
+
+/* 1.6.2 — Em paisagem, a lateral abriga os comandos. A obra usa toda a altura útil. */
+@media (orientation:landscape){
+ #app.immersive{--room-rail:clamp(68px,9vw,84px)}
+ #app.immersive .scene{
+  padding:env(safe-area-inset-top,0px) calc(env(safe-area-inset-right,0px) + var(--room-rail)) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);
+ }
+ #app.immersive>.top{
+  top:calc(env(safe-area-inset-top,0px) + 8px);
+  right:calc(env(safe-area-inset-right,0px) + (var(--room-rail) - 44px)/2);
+ }
+ #app.immersive>.top #fullscreen{width:44px;padding:0}
+ #app.immersive .stage-viewport .stage{
+  width:min(100%,calc((100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))*1.7798));
+ }
+ @supports (height:1cqh){
+  #app.immersive .stage-viewport .stage{width:min(100%,calc(100cqh * 1.7798))}
+ }
+ #app.immersive .scene-caption{
+  top:calc(env(safe-area-inset-top,0px) + 62px);right:env(safe-area-inset-right,0px);
+  left:auto;transform:none;width:var(--room-rail);max-width:none;padding:0 6px;
+ }
+ #app.immersive .scene-caption .tiny{
+  width:100%;min-height:52px;padding:6px 3px;white-space:normal;text-align:center;line-height:1.15;
+ }
+}
