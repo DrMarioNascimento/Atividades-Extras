@@ -89,6 +89,9 @@ def run_teacher(browser,i,round):
  finally:ctx.close()
 if __name__=='__main__':
  round=sys.argv[1] if len(sys.argv)>1 else 'diagnostic'
+ if round=='confirmation':
+  widths[:]=[375,414,360,820,1024,1536,1600,1920,430,1280]
+  heights[:]=[812,896,780,1180,600,864,900,1080,932,800]
  with sync_playwright() as pw:
   browser=pw.chromium.launch(headless=True,args=['--no-sandbox'])
   for i in range(10):
