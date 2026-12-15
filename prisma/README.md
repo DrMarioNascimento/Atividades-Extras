@@ -2,7 +2,7 @@
 
 **© Prof. Mário César Nascimento, PhD**
 
-Central docente e instalação artística digital — v1.0, primeira edição de navegação espacial em 2.5D. A imagem autoral foi iterada com o professor. A câmera aproxima um recorte da composição e revela o catálogo correspondente; não é uma malha 3D, nem RA já funcional. 
+Central docente e instalação artística digital — v1.1, edição revisada de navegação espacial em 2.5D. A imagem autoral foi iterada com o professor. A câmera aproxima um recorte da composição e revela o catálogo correspondente; não é uma malha 3D, nem RA já funcional. 
 
 ## Função de cada elemento
 
@@ -13,12 +13,16 @@ Central docente e instalação artística digital — v1.0, primeira edição de
 - Pulmões: sistema respiratório.
 - Balança: Ética.
 - Prisma: atividades integrativas; astrolábio: ferramentas transversais.
-- Cronógrafo ao lado esquerdo da estante: O Cofre (acesso protegido original, Learning-lab).
+- Cronógrafo central na parede, entre janela e estante: O Cofre (acesso protegido original, Learning-lab).
 - Ampulheta: DERIVA Fisiológico, caravana; o estado experimental/solo é preservado.
 - Barco colorido (referência original DERIVA Ética): versões Solo e Tripulação.
 - Café e cortina: somente atmosfera visual, sem função fictícia.
 
 Em celular vertical, o botão **Acessos da sala** garante alvos amplos; em telas maiores os pontos sobre a obra são clicáveis. Teclado navega por todos os controles. Movimentos respeitam a preferência por redução de animação. Tela cheia usa API quando disponível e modo visual imersivo como alternativa; não remove barras de sistema quando o navegador não oferece suporte.
+
+## Composição visual v1.1
+
+Janela à esquerda, mar verde-esmeralda e céu azul, relógio-cofre ampliado na parede central e estante mais compacta à direita. A mesa preserva a perspectiva e abriga astrolábio armilar, café, prisma, monitor, pulmões e microscópio em posições separadas. A biblioteca temática contém 18 volumes ilustrativos: 9 de Fisiologia, 3 de Ética, 2 de Filosofia, 2 de Game Design, 1 de Psicologia Comportamental e 1 de Teoria dos Jogos. Não são links para edições de livros. A imagem anterior fica preservada em `assets/sala-prisma.webp`; a nova composição produzida com geração de imagem está em `assets/sala-prisma-v1.1.webp`. Os treze hotspots e suas aproximações foram reposicionados; funções do catálogo e autenticação permanecem inalteradas.
 
 ## Catálogo e status
 
@@ -43,3 +47,4 @@ A separação entre composição, coordenadas semânticas (objetos) e catálogo 
 A suíte `qa/test_browser.py` é executada em navegador Chromium com adaptador de autenticação interceptado **somente na infraestrutura de testes**; não simula conexão real nem mede satisfação de pessoas. O workflow fornece notas e capturas por sessão; os resultados ficam no artefato GitHub Actions. Testar autorização real, publicação e Safari/iPhone físico separadamente. 
 
 O endereço antigo `/fisiologia/` segue preservado. O PRISMA é adicionado em `/prisma/`; uma entrada no portal geral pode ser desfeita revertendo o commit sem alterar qualquer jogo ou conteúdo. Caso o login real falhe, mantenha a página antiga e corrija antes da migração definitiva.
+
