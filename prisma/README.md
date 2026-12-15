@@ -2,7 +2,7 @@
 
 **© Prof. Mário César Nascimento, PhD**
 
-Central docente e instalação artística digital — v1.3, edição revisada de navegação espacial em 2.5D. A imagem autoral foi iterada com o professor. A câmera aproxima um recorte da composição e revela o catálogo correspondente; não é uma malha 3D, nem RA já funcional. 
+Central docente e instalação artística digital — v1.4, edição revisada de navegação espacial em 2.5D. A imagem autoral foi iterada com o professor. A câmera aproxima um recorte da composição e revela o catálogo correspondente; não é uma malha 3D, nem RA já funcional. 
 
 ## Função de cada elemento
 
@@ -31,6 +31,17 @@ Monitor discretamente ampliado. Livros claros com títulos horizontais, volumes 
 ## Composição visual v1.3
 
 Refinamento localizado: balança dourada de dois pratos nivelados e sem aro externo, preservada na divisão de Ética; ampulheta de vidro curvo e areia ocre deslocada para o centro da última prateleira, entre as pilhas horizontais; o livro verde inclinado trocou de lugar e agora se inclina à esquerda, na extremidade direita. Imagem `assets/sala-prisma-v1.3.webp`; área clicável do DERIVA Fisiológico relocada, área da balança ajustada. Acervo/Cofre original, catálogo, autenticação, funções e imagens anteriores preservados.
+
+## Composição visual v1.4
+
+O livro verde da extremidade direita repousa diretamente na pilha adjacente, com inclinação natural. O monitor usa quatro painéis de marca ilustrados por arquivos originais do professor, em uma camada HTML/CSS escalável, no lugar dos ícones genéricos. As imagens são cópias dos ativos publicados (não recriações por IA):
+
+- `assets/monitor/fisiologia.jpg`: `DrMarioNascimento/fisiologia-interativa/assets/social/fisiologia-interativa-social-20261104.jpg` — figura fisiológica, recorte visual pelo CSS.
+- `assets/monitor/etica.jpg`: `DrMarioNascimento/Etica/assets/social/etica-interativa-social-20261104.jpg` — bússola das escolhas, recorte visual pelo CSS.
+- `assets/monitor/dragon.webp`: `DrMarioNascimento/Dragon/brand/dragon-busto.webp` — avatar original.
+- `assets/monitor/mosaico.webp`: `DrMarioNascimento/mosaico-sala/assets/mosaico.webp` — peças coloridas originais, representativas do Universo Mosaico.
+
+A tela é ilustração da central docente, não quatro novos botões: o monitor inteiro continua abrindo o mesmo catálogo protegido. O retrato do portal do computador usa a mesma composição. O fundo `assets/sala-prisma-v1.4.webp` preserva a geometria e deixa a tela vazia para a camada real, assim como o relógio-cofre usa seu SVG original. As versões anteriores, 13 portais e autenticação foram preservados.
 
 ## Catálogo e status
 
