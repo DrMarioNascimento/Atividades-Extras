@@ -13,3 +13,6 @@
 @keyframes fx-boat{0%,100%{transform:translateY(0) rotate(-.8deg)}50%{transform:translateY(.25%) rotate(.8deg)}}
 @media(prefers-reduced-motion:reduce){.world .fx-boat{animation:none}}
 .world .fx-clean{left:17.57%;top:40.96%;width:6.4%;height:12.23%;overflow:visible}
+/* Mar da janela: a própria pintura, ondulada devagar por um filtro de deslocamento */
+.world .fx-sea{left:17%;top:51%;width:24%;height:13.8%;overflow:hidden;background:url(assets/sala-prisma-v1.4.webp) no-repeat;background-size:416.67% 724.6%;background-position:22.37% 59.16%;filter:url(#fx-ripple);-webkit-mask-image:linear-gradient(90deg,#0000,#000 14%,#000 86%,#0000),linear-gradient(#0000,#000 18%,#000 82%,#0000);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,#0000,#000 14%,#000 86%,#0000),linear-gradient(#0000,#000 18%,#000 82%,#0000);mask-composite:intersect}
+@media(prefers-reduced-motion:reduce){.fx-sea{display:none}}
