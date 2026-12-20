@@ -88,6 +88,11 @@ service cloud.firestore {
         allow read, delete: if donoJogo(c);
       }
 
+      match /respostas/{p} {
+        allow get: if signedIn() && minhaVisao(resource);
+        allow write: if donoJogo(c);
+      }
+
       match /presenca/{x} {
         allow get: if donoJogo(c);
         allow create, update: if signedIn() && exists(jogoPath(c))
