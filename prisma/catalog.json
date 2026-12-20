@@ -1,5 +1,5 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "courses": {
     "ef": [
       {
@@ -1418,7 +1418,7 @@
       "url": "https://atividades-extras.drmarionascimento.com.br/fisiologia/Operacao-Fisiologia-Celular-Fase-1.html",
       "description": "Membrana, transporte e osmolaridade.",
       "source": "Atividades Extras",
-      "mode": "turma · Google / QR"
+      "mode": "sala"
     },
     {
       "id": "op-2",
@@ -1433,7 +1433,7 @@
       "url": "https://atividades-extras.drmarionascimento.com.br/fisiologia/Operacao-Fisiologia-Celular-Fase-2.html",
       "description": "Estímulo, limiar, canais e potencial de ação.",
       "source": "Atividades Extras",
-      "mode": "turma · Google / QR"
+      "mode": "sala"
     },
     {
       "id": "op-3",
@@ -1448,7 +1448,7 @@
       "url": "https://atividades-extras.drmarionascimento.com.br/fisiologia/Operacao-Sistema-Muscular.html",
       "description": "Recrutamento, fibras e frequência.",
       "source": "Atividades Extras",
-      "mode": "turma · Google / QR"
+      "mode": "sala"
     },
     {
       "id": "op-4",
@@ -1463,7 +1463,7 @@
       "url": "https://atividades-extras.drmarionascimento.com.br/fisiologia/Operacao-Matriz-Ossea-Lab.html",
       "description": "Casos e cronômetro opcional.",
       "source": "Atividades Extras",
-      "mode": "turma · Google / QR"
+      "mode": "sala"
     },
     {
       "id": "op-5",
@@ -1478,7 +1478,7 @@
       "url": "https://atividades-extras.drmarionascimento.com.br/fisiologia/Operacao-Circuito-Fechado-Lab.html",
       "description": "Pressão, fluxo e regulação cardiovascular.",
       "source": "Atividades Extras",
-      "mode": "turma · Google / QR"
+      "mode": "sala"
     },
     {
       "id": "op-6",
@@ -1493,7 +1493,7 @@
       "url": "https://atividades-extras.drmarionascimento.com.br/fisiologia/Operacao-Alveolo-Seguro-Lab.html",
       "description": "Casos de fisiologia respiratória.",
       "source": "Atividades Extras",
-      "mode": "turma · Google / QR"
+      "mode": "sala"
     },
     {
       "id": "op-7",
@@ -1508,7 +1508,7 @@
       "url": "https://atividades-extras.drmarionascimento.com.br/fisiologia/Operacao-Fick-em-Campo-Lab.html",
       "description": "Integração cardiorrespiratória.",
       "source": "Atividades Extras",
-      "mode": "turma · Google / QR"
+      "mode": "sala"
     },
     {
       "id": "op-8",
@@ -1522,7 +1522,7 @@
       "url": "https://atividades-extras.drmarionascimento.com.br/fisiologia/Operacao-eixos-Lab.html",
       "description": "Eixos endócrinos e disponibilidade de energia.",
       "source": "Atividades Extras",
-      "mode": "turma · Google / QR"
+      "mode": "sala"
     },
     {
       "id": "op-9",
@@ -1537,7 +1537,7 @@
       "url": "https://atividades-extras.drmarionascimento.com.br/fisiologia/Operacao-linfa-Lab.html",
       "description": "Filtração, transporte e defesa.",
       "source": "Atividades Extras",
-      "mode": "turma · Google / QR"
+      "mode": "sala"
     },
     {
       "id": "op-10",
@@ -1552,7 +1552,7 @@
       "url": "https://atividades-extras.drmarionascimento.com.br/fisiologia/Operacao-rim-Lab.html",
       "description": "Compartimentos, tonicidade e urina.",
       "source": "Atividades Extras",
-      "mode": "turma · Google / QR"
+      "mode": "sala"
     },
     {
       "id": "op-11",
@@ -1567,7 +1567,7 @@
       "url": "https://atividades-extras.drmarionascimento.com.br/fisiologia/Operacao-digestao-Lab.html",
       "description": "Motilidade, secreções e absorção.",
       "source": "Atividades Extras",
-      "mode": "turma · Google / QR"
+      "mode": "sala"
     },
     {
       "id": "op-12",
@@ -1581,7 +1581,7 @@
       "url": "https://atividades-extras.drmarionascimento.com.br/fisiologia/Operacao-repro-Lab.html",
       "description": "Eixos, ciclos e prevenção.",
       "source": "Atividades Extras",
-      "mode": "turma · Google / QR"
+      "mode": "sala"
     },
     {
       "id": "op-13",
@@ -1595,7 +1595,7 @@
       "url": "https://atividades-extras.drmarionascimento.com.br/fisiologia/Operacao-snp-Lab.html",
       "description": "Sentidos, propriocepção e vias periféricas.",
       "source": "Atividades Extras",
-      "mode": "turma · Google / QR"
+      "mode": "sala"
     },
     {
       "id": "op-14",
@@ -1609,7 +1609,7 @@
       "url": "https://atividades-extras.drmarionascimento.com.br/fisiologia/Operacao-snc-Lab.html",
       "description": "Planejamento, coordenação e aprendizagem.",
       "source": "Atividades Extras",
-      "mode": "turma · Google / QR"
+      "mode": "sala"
     },
     {
       "id": "op-15",
@@ -1623,7 +1623,7 @@
       "url": "https://atividades-extras.drmarionascimento.com.br/fisiologia/Operacao-pele-Lab.html",
       "description": "Barreira, perfusão e reparo.",
       "source": "Atividades Extras",
-      "mode": "turma · Google / QR"
+      "mode": "sala"
     },
     {
       "id": "op-16",
@@ -1637,7 +1637,7 @@
       "url": "https://atividades-extras.drmarionascimento.com.br/fisiologia/Operacao-temperatura-Lab.html",
       "description": "Produção e perda de calor.",
       "source": "Atividades Extras",
-      "mode": "turma · Google / QR"
+      "mode": "sala"
     },
     {
       "id": "ion-race",
@@ -1652,7 +1652,7 @@
       "url": "https://atividades-extras.drmarionascimento.com.br/fisiologia/ion-race/",
       "description": "Competição por acertos e tempo em estímulos de excitabilidade.",
       "source": "Lab-RA",
-      "mode": "turma · Google / QR"
+      "mode": "sala"
     },
     {
       "id": "chaveamento",
@@ -1667,7 +1667,7 @@
       "url": "https://atividades-extras.drmarionascimento.com.br/fisiologia/chaveamento-muscular/",
       "description": "Competição por equipes com repescagem e limite de tempo.",
       "source": "Lab-RA",
-      "mode": "turma · Google / QR"
+      "mode": "sala"
     },
     {
       "id": "osteon",
@@ -1682,7 +1682,7 @@
       "url": "https://atividades-extras.drmarionascimento.com.br/fisiologia/construa-o-osso/",
       "description": "Construção e preservação do osso; modos Construtor e Arena.",
       "source": "Lab-RA",
-      "mode": "turma · Google / QR"
+      "mode": "sala"
     },
     {
       "id": "tr-lab",
@@ -1955,7 +1955,7 @@
       "url": "https://etica.drmarionascimento.com.br/deriva-jornada/?professor=1",
       "description": "Travessia e decisões em equipe.",
       "source": "Ética Interativa",
-      "mode": "turma · Google / QR"
+      "mode": "sala"
     },
     {
       "id": "deriva-etica-solo",

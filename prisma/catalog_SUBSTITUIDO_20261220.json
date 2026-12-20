@@ -1,0 +1,2069 @@
+{
+  "version": "1.0.0",
+  "courses": {
+    "ef": [
+      {
+        "id": "celular",
+        "title": "Fisiologia celular, transporte de substâncias e potenciais de ação"
+      },
+      {
+        "id": "muscular",
+        "title": "Excitabilidade e Sistema Muscular"
+      },
+      {
+        "id": "osteoarticular",
+        "title": "Sistema Osteoarticular"
+      },
+      {
+        "id": "cardiovascular",
+        "title": "Sistema cardiovascular"
+      },
+      {
+        "id": "respiratorio",
+        "title": "Sistema respiratório"
+      },
+      {
+        "id": "integracao",
+        "title": "Integração cardiorrespiratória"
+      },
+      {
+        "id": "endocrino",
+        "title": "Sistema Endócrino"
+      },
+      {
+        "id": "linfatico",
+        "title": "Sistema linfático e defesa do organismo"
+      },
+      {
+        "id": "urinario",
+        "title": "Sistema urinário e líquidos corporais"
+      },
+      {
+        "id": "digestorio",
+        "title": "Sistema digestório"
+      },
+      {
+        "id": "reprodutor",
+        "title": "Sistema reprodutor e regulação hormonal"
+      },
+      {
+        "id": "snp",
+        "title": "Sistema nervoso periférico"
+      },
+      {
+        "id": "snc",
+        "title": "Sistema nervoso central"
+      },
+      {
+        "id": "integrativas",
+        "title": "Atividades integrativas"
+      },
+      {
+        "id": "transversal",
+        "title": "Ferramentas de aula"
+      }
+    ],
+    "fisio": [
+      {
+        "id": "celular",
+        "title": "Fisiologia celular, transporte de substâncias e potenciais de ação"
+      },
+      {
+        "id": "muscular",
+        "title": "Excitabilidade e Sistema Muscular"
+      },
+      {
+        "id": "cardiovascular",
+        "title": "Sistema cardiovascular"
+      },
+      {
+        "id": "respiratorio",
+        "title": "Sistema respiratório"
+      },
+      {
+        "id": "osteoarticular",
+        "title": "Sistema osteoarticular"
+      },
+      {
+        "id": "linfatico",
+        "title": "Sistema linfático e equilíbrio dos líquidos"
+      },
+      {
+        "id": "urinario",
+        "title": "Sistema dos líquidos corporais e sistema urinário"
+      },
+      {
+        "id": "digestorio",
+        "title": "Sistema digestório"
+      },
+      {
+        "id": "tegumentar",
+        "title": "Sistema tegumentar"
+      },
+      {
+        "id": "termorregulacao",
+        "title": "Regulação da temperatura corporal"
+      },
+      {
+        "id": "integracao",
+        "title": "Integração cardiorrespiratória"
+      },
+      {
+        "id": "integrativas",
+        "title": "Atividades integrativas"
+      },
+      {
+        "id": "transversal",
+        "title": "Ferramentas de aula"
+      }
+    ],
+    "etica": [
+      {
+        "id": "fundamentos",
+        "title": "Fundamentos e teorias éticas"
+      },
+      {
+        "id": "dilemas",
+        "title": "Dilemas morais e tomada de decisão"
+      },
+      {
+        "id": "profissional",
+        "title": "Ética e Deontologia Profissional"
+      },
+      {
+        "id": "deliberacao",
+        "title": "Deliberação coletiva"
+      },
+      {
+        "id": "integrativas",
+        "title": "Atividades integrativas"
+      },
+      {
+        "id": "transversal",
+        "title": "Ferramentas de aula"
+      }
+    ]
+  },
+  "entries": [
+    {
+      "id": "ef-celular-sim-0",
+      "title": "Osmose e equilíbrio hidroeletrolítico",
+      "topic": "celular",
+      "courses": [
+        "ef"
+      ],
+      "kind": "simulador",
+      "status": "ready",
+      "url": "https://fisiologia.drmarionascimento.com.br/osmose-equilibrio-hidroeletrolitico.html",
+      "description": "Comparar osmolalidade e tonicidade entre LIC e LEC, a ureia como osmol ineficaz, distúrbios do sódio e da água e os efeitos de NaCl 0,9%, NaCl 3% e SG 5%.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "ef-celular-sim-1",
+      "title": "Homeostase integrada tricompartimentada",
+      "topic": "celular",
+      "courses": [
+        "ef"
+      ],
+      "kind": "simulador",
+      "status": "ready",
+      "url": "https://fisiologia.drmarionascimento.com.br/homeostase-integrada-tricompartimental.html",
+      "description": "Relacionar plasma, interstício e célula — osmose, forças de Starling, potencial de membrana e regulação por rim, ADH e sede — nas respostas a sal, água, K⁺, perdas e hemorragia.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "ef-celular-sim-2",
+      "title": "Potencial de ação na membrana",
+      "topic": "celular",
+      "courses": [
+        "ef"
+      ],
+      "kind": "simulador",
+      "status": "ready",
+      "url": "https://fisiologia.drmarionascimento.com.br/potencial-acao-membrana.html",
+      "description": "Acompanhar em sete etapas as mudanças de permeabilidade, os fluxos de Na⁺ e K⁺ e a variação do potencial de membrana.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "ef-celular-sim-3",
+      "title": "Potencial de ação do neurônio",
+      "topic": "celular",
+      "courses": [
+        "ef"
+      ],
+      "kind": "simulador",
+      "status": "ready",
+      "url": "https://fisiologia.drmarionascimento.com.br/neuronio-interativo.html",
+      "description": "Visualizar o impulso nervoso, a membrana ampliada e a abertura sequencial dos canais dependentes de voltagem.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "ef-celular-sim-4",
+      "title": "Transporte ativo secundário — SGLT",
+      "topic": "celular",
+      "courses": [
+        "ef"
+      ],
+      "kind": "simulador",
+      "status": "ready",
+      "url": "https://fisiologia.drmarionascimento.com.br/transporte-ativo-secundario-sglt.html",
+      "description": "Relacionar o gradiente de Na⁺, a Na⁺/K⁺ ATPase e o cotransporte de glicose através da membrana.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "ef-celular-sim-5",
+      "title": "Potencial de ação cardíaco",
+      "topic": "celular",
+      "courses": [
+        "ef"
+      ],
+      "kind": "simulador",
+      "status": "ready",
+      "url": "https://fisiologia.drmarionascimento.com.br/potencial-acao-cardiaco.html",
+      "description": "Reconhecer as fases do potencial de ação do cardiomiócito e relacioná-las aos fluxos iônicos e ao período refratário.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "ef-celular-escape",
+      "title": "A Célula Sitiada",
+      "topic": "celular",
+      "courses": [
+        "ef"
+      ],
+      "kind": "escape público",
+      "status": "ready",
+      "url": "https://fisiologia-em-fuga.drmarionascimento.com.br/#/escape/ef/celular?origem=site",
+      "description": "Sala pública de estudo individual.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "ef-muscular-sim-0",
+      "title": "Contração muscular esquelética",
+      "topic": "muscular",
+      "courses": [
+        "ef"
+      ],
+      "kind": "simulador",
+      "status": "ready",
+      "url": "https://fisiologia.drmarionascimento.com.br/contracao-muscular-esqueletica.html",
+      "description": "Do potencial de ação no sarcolema ao relaxamento pela SERCA: DHPR–RyR1, Ca²⁺ na troponina C, ciclo das pontes cruzadas (Pi e ATP) e sarcômero em escala com zona H e banda I; compara abalo, tétano, rigor e bloqueios.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "ef-muscular-sim-1",
+      "title": "Acoplamento excitação–contração",
+      "topic": "muscular",
+      "courses": [
+        "ef"
+      ],
+      "kind": "simulador",
+      "status": "ready",
+      "url": "https://fisiologia.drmarionascimento.com.br/acoplamento-excitacao-contracao.html",
+      "description": "Conectar a chegada do impulso nervoso à liberação de Ca²⁺ e à exposição dos sítios de ligação da actina.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "ef-muscular-sim-2",
+      "title": "Contração muscular e sarcômero",
+      "topic": "muscular",
+      "courses": [
+        "ef"
+      ],
+      "kind": "simulador",
+      "status": "ready",
+      "url": "https://fisiologia.drmarionascimento.com.br/contracao-muscular-sarcomero.html",
+      "description": "Do músculo aos filamentos em sete etapas: motoneurônio α, ACh na placa motora, túbulos T (DHPR–RyR1), Ca²⁺ na troponina C, pontes cruzadas e relaxamento pela SERCA.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "ef-muscular-sim-3",
+      "title": "Contrações musculares interativas",
+      "topic": "muscular",
+      "courses": [
+        "ef"
+      ],
+      "kind": "simulador",
+      "status": "ready",
+      "url": "https://fisiologia.drmarionascimento.com.br/contracoes-musculares-interativas.html",
+      "description": "Comparar contrações estática, dinâmica e isocinética, relacionando carga, movimento e produção de força.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "ef-muscular-sim-4",
+      "title": "Hill × Isocinético",
+      "topic": "muscular",
+      "courses": [
+        "ef"
+      ],
+      "kind": "simulador",
+      "status": "ready",
+      "url": "https://fisiologia.drmarionascimento.com.br/modelos-hill-isocinetico.html",
+      "description": "Integrar força, velocidade, ativação neural, torque e potência em diferentes condições de contração.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "ef-muscular-sim-5",
+      "title": "Recrutamento de unidades motoras",
+      "topic": "muscular",
+      "courses": [
+        "ef"
+      ],
+      "kind": "simulador",
+      "status": "ready",
+      "url": "https://fisiologia.drmarionascimento.com.br/recrutamento-unidades-motoras.html",
+      "description": "Relacionar recrutamento progressivo, frequência de disparo e tipos de fibras ao desenvolvimento da força muscular.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "ef-muscular-sim-6",
+      "title": "Da intenção ao movimento",
+      "topic": "muscular",
+      "courses": [
+        "ef"
+      ],
+      "kind": "simulador",
+      "status": "ready",
+      "url": "https://fisiologia.drmarionascimento.com.br/da-intencao-ao-movimento.html",
+      "description": "Integrar drive motivacional e atenção, giro do cíngulo, relé talâmico, vias motoras, recrutamento, frequência de disparo e acoplamento excitação–contração.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "ef-muscular-escape",
+      "title": "O Músculo em Silêncio",
+      "topic": "muscular",
+      "courses": [
+        "ef"
+      ],
+      "kind": "escape público",
+      "status": "ready",
+      "url": "https://fisiologia-em-fuga.drmarionascimento.com.br/#/escape/ef/muscular?origem=site",
+      "description": "Sala pública de estudo individual.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "ef-osteoarticular-sim-0",
+      "title": "Homeostase do cálcio",
+      "topic": "osteoarticular",
+      "courses": [
+        "ef"
+      ],
+      "kind": "simulador",
+      "status": "ready",
+      "url": "https://fisiologia.drmarionascimento.com.br/homeostase-do-calcio.html",
+      "description": "Integrar vitamina D, PTH, calcitonina, intestino, rim, osso e concentração plasmática de cálcio.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "ef-osteoarticular-sim-1",
+      "title": "Mecanotransdução Óssea e Lei de Wolff",
+      "topic": "osteoarticular",
+      "courses": [
+        "ef"
+      ],
+      "kind": "simulador",
+      "status": "ready",
+      "url": "https://fisiologia.drmarionascimento.com.br/mecanotransducao-lei-de-wolff.html",
+      "description": "Relacionar carga mecânica, resposta celular, remodelação óssea e adaptação estrutural segundo a Lei de Wolff.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "ef-osteoarticular-escape",
+      "title": "O Osso que Se Reconstrói",
+      "topic": "osteoarticular",
+      "courses": [
+        "ef"
+      ],
+      "kind": "escape público",
+      "status": "ready",
+      "url": "https://fisiologia-em-fuga.drmarionascimento.com.br/#/escape/ef/osteoarticular?origem=site",
+      "description": "Sala pública de estudo individual.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "ef-cardiovascular-sim-0",
+      "title": "Pressão arterial, DC e RPT",
+      "topic": "cardiovascular",
+      "courses": [
+        "ef"
+      ],
+      "kind": "simulador",
+      "status": "ready",
+      "url": "https://fisiologia.drmarionascimento.com.br/hemodinamica-pa-dc-rpt.html",
+      "description": "Relacionar pressão arterial, débito cardíaco, resistência periférica total, PAM e pressão de pulso.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "ef-cardiovascular-sim-1",
+      "title": "Retorno venoso",
+      "topic": "cardiovascular",
+      "courses": [
+        "ef"
+      ],
+      "kind": "simulador",
+      "status": "ready",
+      "url": "https://fisiologia.drmarionascimento.com.br/retorno-venoso.html",
+      "description": "Compreender como pressão atrial direita, volume, tônus, complacência, resistência e bombas periféricas determinam o retorno venoso.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "ef-cardiovascular-sim-2",
+      "title": "Loop cardíaco funcional",
+      "topic": "cardiovascular",
+      "courses": [
+        "ef"
+      ],
+      "kind": "simulador",
+      "status": "ready",
+      "url": "https://fisiologia.drmarionascimento.com.br/loop-cardiaco-funcional.html",
+      "description": "Acompanhar sístole e diástole do ventrículo esquerdo, a abertura e o fechamento das valvas mitral e aórtica e o loop pressão-volume, relacionando FC, pré-carga, contratilidade e pós-carga a VDF, VSF, VS, FE e DC.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "ef-cardiovascular-sim-3",
+      "title": "Lei de Poiseuille",
+      "topic": "cardiovascular",
+      "courses": [
+        "ef"
+      ],
+      "kind": "simulador",
+      "status": "ready",
+      "url": "https://fisiologia.drmarionascimento.com.br/lei-de-poiseuille.html",
+      "description": "Relacionar fluxo, gradiente de pressão, raio, viscosidade e comprimento do vaso.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "ef-cardiovascular-sim-4",
+      "title": "Sangue",
+      "topic": "cardiovascular",
+      "courses": [
+        "ef"
+      ],
+      "kind": "simulador",
+      "status": "ready",
+      "url": "https://fisiologia.drmarionascimento.com.br/sangue.html",
+      "description": "Integrar hematopoiese, transporte de oxigênio, viscosidade, débito cardíaco e respostas fisiológicas em cenários clínicos e de exercício.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "ef-cardiovascular-escape",
+      "title": "A Prova do Débito",
+      "topic": "cardiovascular",
+      "courses": [
+        "ef"
+      ],
+      "kind": "escape público",
+      "status": "ready",
+      "url": "https://fisiologia-em-fuga.drmarionascimento.com.br/#/escape/ef/cardiovascular?origem=site",
+      "description": "Sala pública de estudo individual.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "ef-respiratorio-sim-0",
+      "title": "Mecânica ventilatória",
+      "topic": "respiratorio",
+      "courses": [
+        "ef"
+      ],
+      "kind": "simulador",
+      "status": "ready",
+      "url": "https://fisiologia.drmarionascimento.com.br/ventilacao-pulmonar.html",
+      "description": "Visualizar as relações entre pressão pleural, pressão alveolar, volume, complacência, resistência e ventilação minuto.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "ef-respiratorio-sim-1",
+      "title": "Biofeedback respiratório — PC",
+      "topic": "respiratorio",
+      "courses": [
+        "ef"
+      ],
+      "kind": "simulador",
+      "status": "ready",
+      "url": "https://fisiologia.drmarionascimento.com.br/biofeedback-respiratorio.html",
+      "description": "Guiar ciclos respiratórios no computador com tempos ajustáveis de inspiração, expiração e pausa, favorecendo percepção e autorregulação.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "ef-respiratorio-sim-2",
+      "title": "Biofeedback respiratório — Smartphone",
+      "topic": "respiratorio",
+      "courses": [
+        "ef"
+      ],
+      "kind": "simulador",
+      "status": "ready",
+      "url": "https://fisiologia.drmarionascimento.com.br/biofeedback-respiratorio-smartphone.html",
+      "description": "Guiar ciclos respiratórios em uma interface adaptada ao smartphone, com tempos ajustáveis de inspiração, expiração e pausa.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "ef-respiratorio-sim-3",
+      "title": "Curva de dissociação da hemoglobina",
+      "topic": "respiratorio",
+      "courses": [
+        "ef"
+      ],
+      "kind": "simulador",
+      "status": "ready",
+      "url": "https://fisiologia.drmarionascimento.com.br/curva-dissociacao-hemoglobina.html",
+      "description": "Relacionar PO₂, saturação da hemoglobina e deslocamentos da curva provocados por pH, temperatura e 2,3-BPG.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "ef-respiratorio-escape",
+      "title": "O Fôlego Perdido",
+      "topic": "respiratorio",
+      "courses": [
+        "ef"
+      ],
+      "kind": "escape público",
+      "status": "ready",
+      "url": "https://fisiologia-em-fuga.drmarionascimento.com.br/#/escape/ef/respiratorio?origem=site",
+      "description": "Sala pública de estudo individual.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "ef-integracao-sim-0",
+      "title": "Cardiopulmonar integrado",
+      "topic": "integracao",
+      "courses": [
+        "ef"
+      ],
+      "kind": "simulador",
+      "status": "ready",
+      "url": "https://fisiologia.drmarionascimento.com.br/cardiopulmonar-integrado.html",
+      "description": "Relacionar retorno venoso, débito cardíaco, consumo de oxigênio, pressões e saturações em diferentes estados fisiológicos.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "ef-integracao-sim-1",
+      "title": "Fick integrado",
+      "topic": "integracao",
+      "courses": [
+        "ef"
+      ],
+      "kind": "simulador",
+      "status": "ready",
+      "url": "https://fisiologia.drmarionascimento.com.br/fick-integrado-cardiorrespiratorio.html",
+      "description": "Conectar débito cardíaco, conteúdos arterial e venoso de oxigênio, extração tecidual e consumo de O₂.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "ef-integracao-sim-2",
+      "title": "Viagem do Oxigênio",
+      "topic": "integracao",
+      "courses": [
+        "ef"
+      ],
+      "kind": "atividade",
+      "status": "ready",
+      "url": "https://fisiologia.drmarionascimento.com.br/viagem-o2/cabine/?curso=educacao-fisica",
+      "description": "Acompanhe o oxigênio do ar aos tecidos, compare repouso e exercício e use as evidências para explicar o consumo de O₂.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "ef-integracao-sim-3",
+      "title": "Consumo de O₂ e diferença a–vO₂",
+      "topic": "integracao",
+      "courses": [
+        "ef"
+      ],
+      "kind": "simulador",
+      "status": "ready",
+      "url": "https://fisiologia.drmarionascimento.com.br/consumo-o2-debito-cardiaco-diferenca-av.html",
+      "description": "Integrar consumo de oxigênio, débito cardíaco, diferença arteriovenosa e valor relativo por massa corporal.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "ef-integracao-sim-4",
+      "title": "Box do Atleta",
+      "topic": "integracao",
+      "courses": [
+        "ef"
+      ],
+      "kind": "atividade",
+      "status": "ready",
+      "url": "https://fisiologia.drmarionascimento.com.br/atleta-box.html?percurso=educacao-fisica",
+      "description": "Provas longas: ritmo, água, sódio, calor, glicogênio e intestino no mesmo atleta. O box mostra o estado; o aluno decide o plano.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "ef-integracao-escape",
+      "title": "A Marcha do Oxigênio",
+      "topic": "integracao",
+      "courses": [
+        "ef"
+      ],
+      "kind": "escape público",
+      "status": "ready",
+      "url": "https://fisiologia-em-fuga.drmarionascimento.com.br/#/escape/ef/integracao?origem=site",
+      "description": "Sala pública de estudo individual.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "ef-endocrino-sim-0",
+      "title": "Hipotálamo, hipófise e eixos endócrinos",
+      "topic": "endocrino",
+      "courses": [
+        "ef"
+      ],
+      "kind": "simulador",
+      "status": "ready",
+      "url": "https://fisiologia.drmarionascimento.com.br/endocrino/index.html",
+      "description": "Manipular estímulos e respostas hormonais, acompanhar ACTH e cortisol, ADH e balanço hídrico, ocitocina e reflexos do parto e da ejeção do leite; comparar retroalimentação negativa e positiva.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "ef-endocrino-sim-1",
+      "title": "Ciclo menstrual e controle hormonal",
+      "topic": "endocrino",
+      "courses": [
+        "ef"
+      ],
+      "kind": "simulador",
+      "status": "ready",
+      "url": "https://fisiologia.drmarionascimento.com.br/endocrino/ciclo/index.html?modo=ciclo",
+      "description": "Relacionar GnRH, FSH, LH, estradiol e progesterona às fases ovarianas e endometriais; comparar os momentos dos picos e explorar uma hipótese de exercício agudo.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "ef-endocrino-sim-2",
+      "title": "Gestação, parto e puerpério",
+      "topic": "endocrino",
+      "courses": [
+        "ef"
+      ],
+      "kind": "simulador",
+      "status": "ready",
+      "url": "https://fisiologia.drmarionascimento.com.br/endocrino/ciclo/index.html?modo=gestacao",
+      "description": "Acompanhar hCG, transição lúteo-placentária, prolactina e ocitocina; comparar o puerpério com e sem amamentação.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "ef-endocrino-sim-3",
+      "title": "Perimenopausa, menopausa e pós-menopausa",
+      "topic": "endocrino",
+      "courses": [
+        "ef"
+      ],
+      "kind": "simulador",
+      "status": "ready",
+      "url": "https://fisiologia.drmarionascimento.com.br/endocrino/menopausa/index.html",
+      "description": "Comparar a fase reprodutiva e a transição menopausal; manipular estradiol, progesterona, FSH e LH e observar retroalimentação, ovulação e resposta endometrial em um modelo didático.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "ef-endocrino-sim-4",
+      "title": "Tireoide: hormônios, tempo e feedback",
+      "topic": "endocrino",
+      "courses": [
+        "ef"
+      ],
+      "kind": "simulador",
+      "status": "ready",
+      "url": "https://fisiologia.drmarionascimento.com.br/endocrino/thyroid.html",
+      "description": "Explorar feedback, Hashimoto, hipotireoidismo primário e central, Graves e reposição de T4.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "ef-endocrino-sim-5",
+      "title": "Cortisol: estresse, sono e exercício",
+      "topic": "endocrino",
+      "courses": [
+        "ef"
+      ],
+      "kind": "simulador",
+      "status": "ready",
+      "url": "https://fisiologia.drmarionascimento.com.br/endocrino/cortisol.html",
+      "description": "Integrar eixo HHA, vias autonômicas, ritmo circadiano, sono, estresse e exercício; comparar respostas agudas e exposição prolongada em um modelo qualitativo.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "ef-linfatico-sim-0",
+      "title": "Da água à linfa",
+      "topic": "linfatico",
+      "courses": [
+        "ef"
+      ],
+      "kind": "simulador",
+      "status": "ready",
+      "url": "https://fisiologia.drmarionascimento.com.br/da-agua-a-linfa/?percurso=educacao-fisica",
+      "description": "Explore como o líquido do tecido vira linfa e como o movimento e as válvulas favorecem seu transporte.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "ef-linfatico-escape",
+      "title": "O Caminho da Linfa",
+      "topic": "linfatico",
+      "courses": [
+        "ef"
+      ],
+      "kind": "escape público",
+      "status": "ready",
+      "url": "https://fisiologia-em-fuga.drmarionascimento.com.br/#/escape/ef/linfatico?origem=site",
+      "description": "Sala pública de estudo individual.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "ef-urinario-escape",
+      "title": "O Balanço da Água",
+      "topic": "urinario",
+      "courses": [
+        "ef"
+      ],
+      "kind": "escape público",
+      "status": "ready",
+      "url": "https://fisiologia-em-fuga.drmarionascimento.com.br/#/escape/ef/urinario?origem=site",
+      "description": "Sala pública de estudo individual.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "ef-digestorio-escape",
+      "title": "O Percurso do Alimento",
+      "topic": "digestorio",
+      "courses": [
+        "ef"
+      ],
+      "kind": "escape público",
+      "status": "ready",
+      "url": "https://fisiologia-em-fuga.drmarionascimento.com.br/#/escape/ef/digestorio?origem=site",
+      "description": "Sala pública de estudo individual.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "ef-reprodutor-escape",
+      "title": "As Pistas da Reprodução",
+      "topic": "reprodutor",
+      "courses": [
+        "ef"
+      ],
+      "kind": "escape público",
+      "status": "ready",
+      "url": "https://fisiologia-em-fuga.drmarionascimento.com.br/#/escape/ef/reprodutor?origem=site",
+      "description": "Sala pública de estudo individual.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "ef-snp-escape",
+      "title": "Os Caminhos da Sensação",
+      "topic": "snp",
+      "courses": [
+        "ef"
+      ],
+      "kind": "escape público",
+      "status": "ready",
+      "url": "https://fisiologia-em-fuga.drmarionascimento.com.br/#/escape/ef/snp?origem=site",
+      "description": "Sala pública de estudo individual.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "ef-snc-escape",
+      "title": "O Movimento em Construção",
+      "topic": "snc",
+      "courses": [
+        "ef"
+      ],
+      "kind": "escape público",
+      "status": "ready",
+      "url": "https://fisiologia-em-fuga.drmarionascimento.com.br/#/escape/ef/snc?origem=site",
+      "description": "Sala pública de estudo individual.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "ef-operacao-secreta",
+      "title": "Operação Secreta",
+      "topic": "integrativas",
+      "courses": [
+        "ef"
+      ],
+      "kind": "escape público",
+      "status": "ready",
+      "url": "https://fisiologia-em-fuga.drmarionascimento.com.br/#/escape/ef/protocolo-eferente?origem=site",
+      "description": "Protocolo Eferente; seleção de assuntos.",
+      "source": "Fisiologia em Fuga",
+      "mode": "individual"
+    },
+    {
+      "id": "fisio-celular-sim-0",
+      "title": "Osmose e equilíbrio hidroeletrolítico",
+      "topic": "celular",
+      "courses": [
+        "fisio"
+      ],
+      "kind": "simulador",
+      "status": "ready",
+      "url": "https://fisiologia.drmarionascimento.com.br/osmose-equilibrio-hidroeletrolitico.html?percurso=fisioterapia",
+      "description": "Comparar osmolalidade e tonicidade entre LIC e LEC, a ureia como osmol ineficaz, distúrbios do sódio e da água e os efeitos de NaCl 0,9%, NaCl 3% e SG 5%.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "fisio-celular-sim-1",
+      "title": "Homeostase integrada tricompartimentada",
+      "topic": "celular",
+      "courses": [
+        "fisio"
+      ],
+      "kind": "simulador",
+      "status": "ready",
+      "url": "https://fisiologia.drmarionascimento.com.br/homeostase-integrada-tricompartimental.html?percurso=fisioterapia",
+      "description": "Relacionar plasma, interstício e célula — osmose, forças de Starling, potencial de membrana e regulação por rim, ADH e sede — nas respostas a sal, água, K⁺, perdas e hemorragia.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "fisio-celular-sim-2",
+      "title": "Potencial de ação na membrana",
+      "topic": "celular",
+      "courses": [
+        "fisio"
+      ],
+      "kind": "simulador",
+      "status": "ready",
+      "url": "https://fisiologia.drmarionascimento.com.br/potencial-acao-membrana.html?percurso=fisioterapia",
+      "description": "Acompanhar em sete etapas as mudanças de permeabilidade, os fluxos de Na⁺ e K⁺ e a variação do potencial de membrana.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "fisio-celular-sim-3",
+      "title": "Potencial de ação do neurônio",
+      "topic": "celular",
+      "courses": [
+        "fisio"
+      ],
+      "kind": "simulador",
+      "status": "ready",
+      "url": "https://fisiologia.drmarionascimento.com.br/neuronio-interativo.html?percurso=fisioterapia",
+      "description": "Visualizar o impulso nervoso, a membrana ampliada e a abertura sequencial dos canais dependentes de voltagem.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "fisio-celular-sim-4",
+      "title": "Transporte ativo secundário — SGLT",
+      "topic": "celular",
+      "courses": [
+        "fisio"
+      ],
+      "kind": "simulador",
+      "status": "ready",
+      "url": "https://fisiologia.drmarionascimento.com.br/transporte-ativo-secundario-sglt.html?percurso=fisioterapia",
+      "description": "Relacionar o gradiente de Na⁺, a Na⁺/K⁺ ATPase e o cotransporte de glicose através da membrana.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "fisio-celular-sim-5",
+      "title": "Potencial de ação cardíaco",
+      "topic": "celular",
+      "courses": [
+        "fisio"
+      ],
+      "kind": "simulador",
+      "status": "ready",
+      "url": "https://fisiologia.drmarionascimento.com.br/potencial-acao-cardiaco.html?percurso=fisioterapia",
+      "description": "Reconhecer as fases do potencial de ação do cardiomiócito e relacioná-las aos fluxos iônicos e ao período refratário.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "fisio-celular-escape",
+      "title": "A Célula Sitiada",
+      "topic": "celular",
+      "courses": [
+        "fisio"
+      ],
+      "kind": "escape público",
+      "status": "ready",
+      "url": "https://fisiologia-em-fuga.drmarionascimento.com.br/#/escape/fisio/celular?origem=site",
+      "description": "Sala pública de estudo individual.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "fisio-muscular-sim-0",
+      "title": "Contração muscular esquelética",
+      "topic": "muscular",
+      "courses": [
+        "fisio"
+      ],
+      "kind": "simulador",
+      "status": "ready",
+      "url": "https://fisiologia.drmarionascimento.com.br/contracao-muscular-esqueletica.html?percurso=fisioterapia",
+      "description": "Do potencial de ação no sarcolema ao relaxamento pela SERCA: DHPR–RyR1, Ca²⁺ na troponina C, ciclo das pontes cruzadas (Pi e ATP) e sarcômero em escala com zona H e banda I; compara abalo, tétano, rigor e bloqueios.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "fisio-muscular-sim-1",
+      "title": "Acoplamento excitação–contração",
+      "topic": "muscular",
+      "courses": [
+        "fisio"
+      ],
+      "kind": "simulador",
+      "status": "ready",
+      "url": "https://fisiologia.drmarionascimento.com.br/acoplamento-excitacao-contracao.html?percurso=fisioterapia",
+      "description": "Conectar a chegada do impulso nervoso à liberação de Ca²⁺ e à exposição dos sítios de ligação da actina.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "fisio-muscular-sim-2",
+      "title": "Contração muscular e sarcômero",
+      "topic": "muscular",
+      "courses": [
+        "fisio"
+      ],
+      "kind": "simulador",
+      "status": "ready",
+      "url": "https://fisiologia.drmarionascimento.com.br/contracao-muscular-sarcomero.html?percurso=fisioterapia",
+      "description": "Do músculo aos filamentos em sete etapas: motoneurônio α, ACh na placa motora, túbulos T (DHPR–RyR1), Ca²⁺ na troponina C, pontes cruzadas e relaxamento pela SERCA.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "fisio-muscular-sim-3",
+      "title": "Contrações musculares interativas",
+      "topic": "muscular",
+      "courses": [
+        "fisio"
+      ],
+      "kind": "simulador",
+      "status": "ready",
+      "url": "https://fisiologia.drmarionascimento.com.br/contracoes-musculares-interativas.html?percurso=fisioterapia",
+      "description": "Comparar contrações estática, dinâmica e isocinética, relacionando carga, movimento e produção de força.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "fisio-muscular-sim-4",
+      "title": "Hill × Isocinético",
+      "topic": "muscular",
+      "courses": [
+        "fisio"
+      ],
+      "kind": "simulador",
+      "status": "ready",
+      "url": "https://fisiologia.drmarionascimento.com.br/modelos-hill-isocinetico.html?percurso=fisioterapia",
+      "description": "Integrar força, velocidade, ativação neural, torque e potência em diferentes condições de contração.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "fisio-muscular-sim-5",
+      "title": "Recrutamento de unidades motoras",
+      "topic": "muscular",
+      "courses": [
+        "fisio"
+      ],
+      "kind": "simulador",
+      "status": "ready",
+      "url": "https://fisiologia.drmarionascimento.com.br/recrutamento-unidades-motoras.html?percurso=fisioterapia",
+      "description": "Relacionar recrutamento progressivo, frequência de disparo e tipos de fibras ao desenvolvimento da força muscular.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "fisio-muscular-sim-6",
+      "title": "Da intenção ao movimento",
+      "topic": "muscular",
+      "courses": [
+        "fisio"
+      ],
+      "kind": "simulador",
+      "status": "ready",
+      "url": "https://fisiologia.drmarionascimento.com.br/da-intencao-ao-movimento.html?percurso=fisioterapia",
+      "description": "Integrar drive motivacional e atenção, giro do cíngulo, relé talâmico, vias motoras, recrutamento, frequência de disparo e acoplamento excitação–contração.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "fisio-muscular-escape",
+      "title": "O Músculo em Silêncio",
+      "topic": "muscular",
+      "courses": [
+        "fisio"
+      ],
+      "kind": "escape público",
+      "status": "ready",
+      "url": "https://fisiologia-em-fuga.drmarionascimento.com.br/#/escape/fisio/muscular?origem=site",
+      "description": "Sala pública de estudo individual.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "fisio-cardiovascular-sim-0",
+      "title": "Pressão arterial, DC e RPT",
+      "topic": "cardiovascular",
+      "courses": [
+        "fisio"
+      ],
+      "kind": "simulador",
+      "status": "ready",
+      "url": "https://fisiologia.drmarionascimento.com.br/hemodinamica-pa-dc-rpt.html?percurso=fisioterapia",
+      "description": "Relacionar pressão arterial, débito cardíaco, resistência periférica total, PAM e pressão de pulso.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "fisio-cardiovascular-sim-1",
+      "title": "Retorno venoso",
+      "topic": "cardiovascular",
+      "courses": [
+        "fisio"
+      ],
+      "kind": "simulador",
+      "status": "ready",
+      "url": "https://fisiologia.drmarionascimento.com.br/retorno-venoso.html?percurso=fisioterapia",
+      "description": "Compreender como pressão atrial direita, volume, tônus, complacência, resistência e bombas periféricas determinam o retorno venoso.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "fisio-cardiovascular-sim-2",
+      "title": "Loop cardíaco funcional",
+      "topic": "cardiovascular",
+      "courses": [
+        "fisio"
+      ],
+      "kind": "simulador",
+      "status": "ready",
+      "url": "https://fisiologia.drmarionascimento.com.br/loop-cardiaco-funcional.html?percurso=fisioterapia",
+      "description": "Acompanhar sístole e diástole do ventrículo esquerdo, a abertura e o fechamento das valvas mitral e aórtica e o loop pressão-volume, relacionando FC, pré-carga, contratilidade e pós-carga a VDF, VSF, VS, FE e DC.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "fisio-cardiovascular-sim-3",
+      "title": "Lei de Poiseuille",
+      "topic": "cardiovascular",
+      "courses": [
+        "fisio"
+      ],
+      "kind": "simulador",
+      "status": "ready",
+      "url": "https://fisiologia.drmarionascimento.com.br/lei-de-poiseuille.html?percurso=fisioterapia",
+      "description": "Relacionar fluxo, gradiente de pressão, raio, viscosidade e comprimento do vaso.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "fisio-cardiovascular-sim-4",
+      "title": "Sangue",
+      "topic": "cardiovascular",
+      "courses": [
+        "fisio"
+      ],
+      "kind": "simulador",
+      "status": "ready",
+      "url": "https://fisiologia.drmarionascimento.com.br/sangue.html?percurso=fisioterapia",
+      "description": "Integrar hematopoiese, transporte de oxigênio, viscosidade, débito cardíaco e respostas fisiológicas em cenários clínicos e de exercício.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "fisio-cardiovascular-escape",
+      "title": "O Desafio da Mudança Postural",
+      "topic": "cardiovascular",
+      "courses": [
+        "fisio"
+      ],
+      "kind": "escape público",
+      "status": "ready",
+      "url": "https://fisiologia-em-fuga.drmarionascimento.com.br/#/escape/fisio/cardiovascular?origem=site",
+      "description": "Sala pública de estudo individual.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "fisio-respiratorio-sim-0",
+      "title": "Mecânica ventilatória",
+      "topic": "respiratorio",
+      "courses": [
+        "fisio"
+      ],
+      "kind": "simulador",
+      "status": "ready",
+      "url": "https://fisiologia.drmarionascimento.com.br/ventilacao-pulmonar.html?percurso=fisioterapia",
+      "description": "Visualizar as relações entre pressão pleural, pressão alveolar, volume, complacência, resistência e ventilação minuto.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "fisio-respiratorio-sim-1",
+      "title": "Biofeedback respiratório — PC",
+      "topic": "respiratorio",
+      "courses": [
+        "fisio"
+      ],
+      "kind": "simulador",
+      "status": "ready",
+      "url": "https://fisiologia.drmarionascimento.com.br/biofeedback-respiratorio.html?percurso=fisioterapia",
+      "description": "Guiar ciclos respiratórios no computador com tempos ajustáveis de inspiração, expiração e pausa, favorecendo percepção e autorregulação.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "fisio-respiratorio-sim-2",
+      "title": "Biofeedback respiratório — Smartphone",
+      "topic": "respiratorio",
+      "courses": [
+        "fisio"
+      ],
+      "kind": "simulador",
+      "status": "ready",
+      "url": "https://fisiologia.drmarionascimento.com.br/biofeedback-respiratorio-smartphone.html?percurso=fisioterapia",
+      "description": "Guiar ciclos respiratórios em uma interface adaptada ao smartphone, com tempos ajustáveis de inspiração, expiração e pausa.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "fisio-respiratorio-sim-3",
+      "title": "Curva de dissociação da hemoglobina",
+      "topic": "respiratorio",
+      "courses": [
+        "fisio"
+      ],
+      "kind": "simulador",
+      "status": "ready",
+      "url": "https://fisiologia.drmarionascimento.com.br/curva-dissociacao-hemoglobina.html?percurso=fisioterapia",
+      "description": "Relacionar PO₂, saturação da hemoglobina e deslocamentos da curva provocados por pH, temperatura e 2,3-BPG.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "fisio-respiratorio-sim-4",
+      "title": "Ventilação Pulmonar Neonatal",
+      "topic": "respiratorio",
+      "courses": [
+        "fisio"
+      ],
+      "kind": "simulador",
+      "status": "ready",
+      "url": "https://fisiologia.drmarionascimento.com.br/ventilacao-pulmonar-neonatal.html?percurso=fisioterapia",
+      "description": "Relacionar idade gestacional ao nascimento, idade pós-natal, massa corporal e maturidade pulmonar à mecânica ventilatória neonatal.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "fisio-respiratorio-escape",
+      "title": "O Fôlego Perdido",
+      "topic": "respiratorio",
+      "courses": [
+        "fisio"
+      ],
+      "kind": "escape público",
+      "status": "ready",
+      "url": "https://fisiologia-em-fuga.drmarionascimento.com.br/#/escape/fisio/respiratorio?origem=site",
+      "description": "Sala pública de estudo individual.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "fisio-osteoarticular-escape",
+      "title": "Reconstruindo o Movimento",
+      "topic": "osteoarticular",
+      "courses": [
+        "fisio"
+      ],
+      "kind": "escape público",
+      "status": "ready",
+      "url": "https://fisiologia-em-fuga.drmarionascimento.com.br/#/escape/fisio/osteoarticular?origem=site",
+      "description": "Sala pública de estudo individual.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "fisio-linfatico-sim-0",
+      "title": "Da água à linfa",
+      "topic": "linfatico",
+      "courses": [
+        "fisio"
+      ],
+      "kind": "simulador",
+      "status": "ready",
+      "url": "https://fisiologia.drmarionascimento.com.br/da-agua-a-linfa/?percurso=fisioterapia",
+      "description": "Relacione os territórios de drenagem à formação e ao transporte da linfa e investigue como o líquido pode se acumular no tecido.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "fisio-linfatico-escape",
+      "title": "O Retorno da Linfa",
+      "topic": "linfatico",
+      "courses": [
+        "fisio"
+      ],
+      "kind": "escape público",
+      "status": "ready",
+      "url": "https://fisiologia-em-fuga.drmarionascimento.com.br/#/escape/fisio/linfatico?origem=site",
+      "description": "Sala pública de estudo individual.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "fisio-urinario-escape",
+      "title": "Entre Água e Rim",
+      "topic": "urinario",
+      "courses": [
+        "fisio"
+      ],
+      "kind": "escape público",
+      "status": "ready",
+      "url": "https://fisiologia-em-fuga.drmarionascimento.com.br/#/escape/fisio/urinario?origem=site",
+      "description": "Sala pública de estudo individual.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "fisio-digestorio-escape",
+      "title": "Sinais da Digestão",
+      "topic": "digestorio",
+      "courses": [
+        "fisio"
+      ],
+      "kind": "escape público",
+      "status": "ready",
+      "url": "https://fisiologia-em-fuga.drmarionascimento.com.br/#/escape/fisio/digestorio?origem=site",
+      "description": "Sala pública de estudo individual.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "fisio-tegumentar-escape",
+      "title": "A Barreira em Reparo",
+      "topic": "tegumentar",
+      "courses": [
+        "fisio"
+      ],
+      "kind": "escape público",
+      "status": "ready",
+      "url": "https://fisiologia-em-fuga.drmarionascimento.com.br/#/escape/fisio/tegumentar?origem=site",
+      "description": "Sala pública de estudo individual.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "fisio-termorregulacao-escape",
+      "title": "O Equilíbrio do Calor",
+      "topic": "termorregulacao",
+      "courses": [
+        "fisio"
+      ],
+      "kind": "escape público",
+      "status": "ready",
+      "url": "https://fisiologia-em-fuga.drmarionascimento.com.br/#/escape/fisio/termorregulacao?origem=site",
+      "description": "Sala pública de estudo individual.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "fisio-integracao-sim-0",
+      "title": "Cardiopulmonar integrado",
+      "topic": "integracao",
+      "courses": [
+        "fisio"
+      ],
+      "kind": "simulador",
+      "status": "ready",
+      "url": "https://fisiologia.drmarionascimento.com.br/cardiopulmonar-integrado.html?percurso=fisioterapia",
+      "description": "Relacionar retorno venoso, débito cardíaco, consumo de oxigênio, pressões e saturações em diferentes estados fisiológicos.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "fisio-integracao-sim-1",
+      "title": "Fick integrado",
+      "topic": "integracao",
+      "courses": [
+        "fisio"
+      ],
+      "kind": "simulador",
+      "status": "ready",
+      "url": "https://fisiologia.drmarionascimento.com.br/fick-integrado-cardiorrespiratorio.html?percurso=fisioterapia",
+      "description": "Conectar débito cardíaco, conteúdos arterial e venoso de oxigênio, extração tecidual e consumo de O₂.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "fisio-integracao-sim-2",
+      "title": "Viagem do Oxigênio",
+      "topic": "integracao",
+      "courses": [
+        "fisio"
+      ],
+      "kind": "atividade",
+      "status": "ready",
+      "url": "https://fisiologia.drmarionascimento.com.br/viagem-o2/cabine/?curso=fisioterapia",
+      "description": "Acompanhe o oxigênio do ar aos tecidos, compare repouso e exercício e use as evidências para explicar o consumo de O₂.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "fisio-integracao-sim-3",
+      "title": "Consumo de O₂ e diferença a–vO₂",
+      "topic": "integracao",
+      "courses": [
+        "fisio"
+      ],
+      "kind": "simulador",
+      "status": "ready",
+      "url": "https://fisiologia.drmarionascimento.com.br/consumo-o2-debito-cardiaco-diferenca-av.html?percurso=fisioterapia",
+      "description": "Integrar consumo de oxigênio, débito cardíaco, diferença arteriovenosa e valor relativo por massa corporal.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "fisio-integracao-sim-4",
+      "title": "UTI fisiológica",
+      "topic": "integracao",
+      "courses": [
+        "fisio"
+      ],
+      "kind": "atividade",
+      "status": "ready",
+      "url": "https://fisiologia.drmarionascimento.com.br/fisioterapia/uti-fisiologica.html?percurso=fisioterapia",
+      "description": "Plantão de 6 horas: regular água, eletrólitos, circulação, ventilação, ácido-base e rim num único paciente. O monitor mostra o estado; o aluno decide.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "fisio-integracao-escape",
+      "title": "A Marcha do Oxigênio",
+      "topic": "integracao",
+      "courses": [
+        "fisio"
+      ],
+      "kind": "escape público",
+      "status": "ready",
+      "url": "https://fisiologia-em-fuga.drmarionascimento.com.br/#/escape/fisio/integracao?origem=site",
+      "description": "Sala pública de estudo individual.",
+      "source": "Fisiologia Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "fisio-operacao-secreta",
+      "title": "Operação Secreta",
+      "topic": "integrativas",
+      "courses": [
+        "fisio"
+      ],
+      "kind": "escape público",
+      "status": "ready",
+      "url": "https://fisiologia-em-fuga.drmarionascimento.com.br/#/escape/fisio/protocolo-eferente?origem=site",
+      "description": "Protocolo Eferente; seleção de assuntos.",
+      "source": "Fisiologia em Fuga",
+      "mode": "individual"
+    },
+    {
+      "id": "op-1",
+      "title": "Fisiologia Celular · Fase 1",
+      "topic": "celular",
+      "courses": [
+        "ef",
+        "fisio"
+      ],
+      "kind": "escape em sala",
+      "status": "ready",
+      "url": "https://atividades-extras.drmarionascimento.com.br/fisiologia/Operacao-Fisiologia-Celular-Fase-1.html",
+      "description": "Membrana, transporte e osmolaridade.",
+      "source": "Atividades Extras",
+      "mode": "turma · Google / QR"
+    },
+    {
+      "id": "op-2",
+      "title": "Fisiologia Celular · Fase 2",
+      "topic": "celular",
+      "courses": [
+        "ef",
+        "fisio"
+      ],
+      "kind": "escape em sala",
+      "status": "ready",
+      "url": "https://atividades-extras.drmarionascimento.com.br/fisiologia/Operacao-Fisiologia-Celular-Fase-2.html",
+      "description": "Estímulo, limiar, canais e potencial de ação.",
+      "source": "Atividades Extras",
+      "mode": "turma · Google / QR"
+    },
+    {
+      "id": "op-3",
+      "title": "Unidade Motora",
+      "topic": "muscular",
+      "courses": [
+        "ef",
+        "fisio"
+      ],
+      "kind": "escape em sala",
+      "status": "ready",
+      "url": "https://atividades-extras.drmarionascimento.com.br/fisiologia/Operacao-Sistema-Muscular.html",
+      "description": "Recrutamento, fibras e frequência.",
+      "source": "Atividades Extras",
+      "mode": "turma · Google / QR"
+    },
+    {
+      "id": "op-4",
+      "title": "Matriz Óssea",
+      "topic": "osteoarticular",
+      "courses": [
+        "ef",
+        "fisio"
+      ],
+      "kind": "escape em sala",
+      "status": "ready",
+      "url": "https://atividades-extras.drmarionascimento.com.br/fisiologia/Operacao-Matriz-Ossea-Lab.html",
+      "description": "Casos e cronômetro opcional.",
+      "source": "Atividades Extras",
+      "mode": "turma · Google / QR"
+    },
+    {
+      "id": "op-5",
+      "title": "Circuito Fechado",
+      "topic": "cardiovascular",
+      "courses": [
+        "ef",
+        "fisio"
+      ],
+      "kind": "escape em sala",
+      "status": "ready",
+      "url": "https://atividades-extras.drmarionascimento.com.br/fisiologia/Operacao-Circuito-Fechado-Lab.html",
+      "description": "Pressão, fluxo e regulação cardiovascular.",
+      "source": "Atividades Extras",
+      "mode": "turma · Google / QR"
+    },
+    {
+      "id": "op-6",
+      "title": "Alvéolo Seguro",
+      "topic": "respiratorio",
+      "courses": [
+        "ef",
+        "fisio"
+      ],
+      "kind": "escape em sala",
+      "status": "ready",
+      "url": "https://atividades-extras.drmarionascimento.com.br/fisiologia/Operacao-Alveolo-Seguro-Lab.html",
+      "description": "Casos de fisiologia respiratória.",
+      "source": "Atividades Extras",
+      "mode": "turma · Google / QR"
+    },
+    {
+      "id": "op-7",
+      "title": "Fick em Campo",
+      "topic": "integracao",
+      "courses": [
+        "ef",
+        "fisio"
+      ],
+      "kind": "escape em sala",
+      "status": "ready",
+      "url": "https://atividades-extras.drmarionascimento.com.br/fisiologia/Operacao-Fick-em-Campo-Lab.html",
+      "description": "Integração cardiorrespiratória.",
+      "source": "Atividades Extras",
+      "mode": "turma · Google / QR"
+    },
+    {
+      "id": "op-8",
+      "title": "Sinais Hormonais",
+      "topic": "endocrino",
+      "courses": [
+        "ef"
+      ],
+      "kind": "escape em sala",
+      "status": "ready",
+      "url": "https://atividades-extras.drmarionascimento.com.br/fisiologia/Operacao-eixos-Lab.html",
+      "description": "Eixos endócrinos e disponibilidade de energia.",
+      "source": "Atividades Extras",
+      "mode": "turma · Google / QR"
+    },
+    {
+      "id": "op-9",
+      "title": "Balanço Intersticial",
+      "topic": "linfatico",
+      "courses": [
+        "ef",
+        "fisio"
+      ],
+      "kind": "escape em sala",
+      "status": "ready",
+      "url": "https://atividades-extras.drmarionascimento.com.br/fisiologia/Operacao-linfa-Lab.html",
+      "description": "Filtração, transporte e defesa.",
+      "source": "Atividades Extras",
+      "mode": "turma · Google / QR"
+    },
+    {
+      "id": "op-10",
+      "title": "Água em Trânsito",
+      "topic": "urinario",
+      "courses": [
+        "ef",
+        "fisio"
+      ],
+      "kind": "escape em sala",
+      "status": "ready",
+      "url": "https://atividades-extras.drmarionascimento.com.br/fisiologia/Operacao-rim-Lab.html",
+      "description": "Compartimentos, tonicidade e urina.",
+      "source": "Atividades Extras",
+      "mode": "turma · Google / QR"
+    },
+    {
+      "id": "op-11",
+      "title": "Rota dos Nutrientes",
+      "topic": "digestorio",
+      "courses": [
+        "ef",
+        "fisio"
+      ],
+      "kind": "escape em sala",
+      "status": "ready",
+      "url": "https://atividades-extras.drmarionascimento.com.br/fisiologia/Operacao-digestao-Lab.html",
+      "description": "Motilidade, secreções e absorção.",
+      "source": "Atividades Extras",
+      "mode": "turma · Google / QR"
+    },
+    {
+      "id": "op-12",
+      "title": "Ciclos e Escolhas",
+      "topic": "reprodutor",
+      "courses": [
+        "ef"
+      ],
+      "kind": "escape em sala",
+      "status": "ready",
+      "url": "https://atividades-extras.drmarionascimento.com.br/fisiologia/Operacao-repro-Lab.html",
+      "description": "Eixos, ciclos e prevenção.",
+      "source": "Atividades Extras",
+      "mode": "turma · Google / QR"
+    },
+    {
+      "id": "op-13",
+      "title": "Sensores em Ação",
+      "topic": "snp",
+      "courses": [
+        "ef"
+      ],
+      "kind": "escape em sala",
+      "status": "ready",
+      "url": "https://atividades-extras.drmarionascimento.com.br/fisiologia/Operacao-snp-Lab.html",
+      "description": "Sentidos, propriocepção e vias periféricas.",
+      "source": "Atividades Extras",
+      "mode": "turma · Google / QR"
+    },
+    {
+      "id": "op-14",
+      "title": "Movimento e Comunicação",
+      "topic": "snc",
+      "courses": [
+        "ef"
+      ],
+      "kind": "escape em sala",
+      "status": "ready",
+      "url": "https://atividades-extras.drmarionascimento.com.br/fisiologia/Operacao-snc-Lab.html",
+      "description": "Planejamento, coordenação e aprendizagem.",
+      "source": "Atividades Extras",
+      "mode": "turma · Google / QR"
+    },
+    {
+      "id": "op-15",
+      "title": "Barreira em Recuperação",
+      "topic": "tegumentar",
+      "courses": [
+        "fisio"
+      ],
+      "kind": "escape em sala",
+      "status": "ready",
+      "url": "https://atividades-extras.drmarionascimento.com.br/fisiologia/Operacao-pele-Lab.html",
+      "description": "Barreira, perfusão e reparo.",
+      "source": "Atividades Extras",
+      "mode": "turma · Google / QR"
+    },
+    {
+      "id": "op-16",
+      "title": "Balanço de Calor",
+      "topic": "termorregulacao",
+      "courses": [
+        "fisio"
+      ],
+      "kind": "escape em sala",
+      "status": "ready",
+      "url": "https://atividades-extras.drmarionascimento.com.br/fisiologia/Operacao-temperatura-Lab.html",
+      "description": "Produção e perda de calor.",
+      "source": "Atividades Extras",
+      "mode": "turma · Google / QR"
+    },
+    {
+      "id": "ion-race",
+      "title": "Íon Race",
+      "topic": "celular",
+      "courses": [
+        "ef",
+        "fisio"
+      ],
+      "kind": "jogo",
+      "status": "ready",
+      "url": "https://atividades-extras.drmarionascimento.com.br/fisiologia/ion-race/",
+      "description": "Competição por acertos e tempo em estímulos de excitabilidade.",
+      "source": "Lab-RA",
+      "mode": "turma · Google / QR"
+    },
+    {
+      "id": "chaveamento",
+      "title": "Chaveamento Muscular",
+      "topic": "muscular",
+      "courses": [
+        "ef",
+        "fisio"
+      ],
+      "kind": "jogo",
+      "status": "ready",
+      "url": "https://atividades-extras.drmarionascimento.com.br/fisiologia/chaveamento-muscular/",
+      "description": "Competição por equipes com repescagem e limite de tempo.",
+      "source": "Lab-RA",
+      "mode": "turma · Google / QR"
+    },
+    {
+      "id": "osteon",
+      "title": "OSTEON — Construa o Osso",
+      "topic": "osteoarticular",
+      "courses": [
+        "ef",
+        "fisio"
+      ],
+      "kind": "jogo",
+      "status": "ready",
+      "url": "https://atividades-extras.drmarionascimento.com.br/fisiologia/construa-o-osso/",
+      "description": "Construção e preservação do osso; modos Construtor e Arena.",
+      "source": "Lab-RA",
+      "mode": "turma · Google / QR"
+    },
+    {
+      "id": "tr-lab",
+      "title": "TR Lab — Tempo de Reação",
+      "topic": "muscular",
+      "courses": [
+        "ef",
+        "fisio"
+      ],
+      "kind": "jogo",
+      "status": "experimental",
+      "url": "https://lab-ra.dragongames.dev.br/tr-lab/",
+      "description": "Tempo de reação visual, auditivo e, onde disponível, vibrotátil.",
+      "source": "Lab-RA",
+      "mode": "individual"
+    },
+    {
+      "id": "sistemas",
+      "title": "Sistemas em Corrida",
+      "topic": "integrativas",
+      "courses": [
+        "ef",
+        "fisio"
+      ],
+      "kind": "jogo",
+      "status": "planned",
+      "url": null,
+      "description": "Oito sistemas, um atleta, uma meta coletiva. Aguardando integração e validação.",
+      "source": "Projeto independente",
+      "mode": "turma"
+    },
+    {
+      "id": "deriva-fisio",
+      "title": "DERIVA Fisiológico — Caravana entre Oásis",
+      "topic": "integrativas",
+      "courses": [
+        "ef",
+        "fisio"
+      ],
+      "kind": "jogo",
+      "status": "experimental",
+      "url": "https://deriva-caravana-entre-oasis.mariocnascimento.chatgpt.site/?edicao=travessia",
+      "description": "Cinco integrantes e um camelo; esforço, calor e hidratação. Solo em teste; salas não abertas.",
+      "source": "Projeto independente",
+      "mode": "solo"
+    },
+    {
+      "id": "homeodinamico",
+      "title": "Mosaico Homeodinâmico",
+      "topic": "integrativas",
+      "courses": [
+        "ef",
+        "fisio"
+      ],
+      "kind": "jogo",
+      "status": "experimental",
+      "url": "https://lab-ra.dragongames.dev.br/mosaico-lastro/",
+      "description": "Rotina, desgaste, recuperação e adaptação. Protótipo.",
+      "source": "Lab-RA",
+      "mode": "individual / setores"
+    },
+    {
+      "id": "mosaico-alostase",
+      "title": "Mosaico Alostase",
+      "topic": "endocrino",
+      "courses": [
+        "ef"
+      ],
+      "kind": "jogo",
+      "status": "experimental",
+      "url": "https://lab-ra.dragongames.dev.br/mosaico-alostase/",
+      "description": "Cortisol, glicemia e sono; protótipo individual.",
+      "source": "Lab-RA",
+      "mode": "individual"
+    },
+    {
+      "id": "mosaico-alostase-fi",
+      "title": "Mosaico Alostase",
+      "topic": "integrativas",
+      "courses": [
+        "fisio"
+      ],
+      "kind": "jogo",
+      "status": "experimental",
+      "url": "https://lab-ra.dragongames.dev.br/mosaico-alostase/",
+      "description": "Cortisol, glicemia e sono; integração fisiológica.",
+      "source": "Lab-RA",
+      "mode": "individual"
+    },
+    {
+      "id": "alostase",
+      "title": "Alostase",
+      "topic": "integrativas",
+      "courses": [
+        "ef",
+        "fisio"
+      ],
+      "kind": "jogo",
+      "status": "archived",
+      "url": "https://lab-ra.dragongames.dev.br/limiar/",
+      "description": "Projeto temporariamente congelado.",
+      "source": "Lab-RA",
+      "mode": "consulta"
+    },
+    {
+      "id": "lastro",
+      "title": "Mosaico Lastro — original",
+      "topic": "integrativas",
+      "courses": [
+        "ef",
+        "fisio"
+      ],
+      "kind": "jogo",
+      "status": "archived",
+      "url": "https://lab-ra.dragongames.dev.br/mosaico-lastro/legacy.html",
+      "description": "Versão original arquivada.",
+      "source": "Lab-RA",
+      "mode": "consulta"
+    },
+    {
+      "id": "recuperacao",
+      "title": "Recuperação de Fisiologia",
+      "topic": "integrativas",
+      "courses": [
+        "ef",
+        "fisio"
+      ],
+      "kind": "jogo",
+      "status": "experimental",
+      "url": "https://lab-ra.dragongames.dev.br/recuperacao-fisiologia/",
+      "description": "Proposta e demonstração, não uma sala homologada.",
+      "source": "Lab-RA",
+      "mode": "demonstração"
+    },
+    {
+      "id": "bonde-pc",
+      "title": "Dilema do Bonde — PC",
+      "topic": "dilemas",
+      "courses": [
+        "etica"
+      ],
+      "kind": "jogo",
+      "status": "ready",
+      "url": "https://etica.drmarionascimento.com.br/dilema-bonde/index.html",
+      "description": "Perspectivas éticas sobre ação e omissão.",
+      "source": "Ética Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "bonde-mobile",
+      "title": "Dilema do Bonde — Smartphone",
+      "topic": "dilemas",
+      "courses": [
+        "etica"
+      ],
+      "kind": "jogo",
+      "status": "ready",
+      "url": "https://etica.drmarionascimento.com.br/dilema-bonde-mobile/index.html",
+      "description": "Interface adaptada para dispositivos móveis.",
+      "source": "Ética Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "bonde-ra",
+      "title": "Dilema do Bonde — 3D e RA",
+      "topic": "dilemas",
+      "courses": [
+        "etica"
+      ],
+      "kind": "jogo",
+      "status": "ready",
+      "url": "https://etica.drmarionascimento.com.br/dilema-bonde-3d/",
+      "description": "Maquete interativa.",
+      "source": "Ética Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "limiar-etico",
+      "title": "Limiar Ético",
+      "topic": "dilemas",
+      "courses": [
+        "etica"
+      ],
+      "kind": "jogo",
+      "status": "ready",
+      "url": "https://etica.drmarionascimento.com.br/limiar-etica/um-dia/?professor",
+      "description": "Decisões e consequências sem respostas direcionadas.",
+      "source": "Ética Interativa",
+      "mode": "turma · Google / QR"
+    },
+    {
+      "id": "casos1",
+      "title": "Casos Éticos 1",
+      "topic": "profissional",
+      "courses": [
+        "etica"
+      ],
+      "kind": "jogo",
+      "status": "ready",
+      "url": "https://etica.drmarionascimento.com.br/casos-eticos/index.html",
+      "description": "Investigação de situações profissionais.",
+      "source": "Ética Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "casos2",
+      "title": "Casos Éticos 2",
+      "topic": "profissional",
+      "courses": [
+        "etica"
+      ],
+      "kind": "jogo",
+      "status": "ready",
+      "url": "https://etica.drmarionascimento.com.br/historias-eticas/",
+      "description": "Dramas investigativos e reflexão.",
+      "source": "Ética Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "casos3",
+      "title": "Casos Éticos 3",
+      "topic": "profissional",
+      "courses": [
+        "etica"
+      ],
+      "kind": "jogo",
+      "status": "ready",
+      "url": "https://etica.drmarionascimento.com.br/percursos-eticos/",
+      "description": "Revisão reservada ao professor.",
+      "source": "Ética Interativa",
+      "mode": "docente · Google"
+    },
+    {
+      "id": "comite",
+      "title": "Comitê de Ética Profissional",
+      "topic": "deliberacao",
+      "courses": [
+        "etica"
+      ],
+      "kind": "jogo",
+      "status": "ready",
+      "url": "https://comite-etica.drmarionascimento.com.br/",
+      "description": "Deliberação em turma.",
+      "source": "Projeto independente",
+      "mode": "turma · Google / QR"
+    },
+    {
+      "id": "vila-etica",
+      "title": "Mosaico Vila Ética",
+      "topic": "deliberacao",
+      "courses": [
+        "etica"
+      ],
+      "kind": "jogo",
+      "status": "ready",
+      "url": "https://etica.drmarionascimento.com.br/mosaico-vila-etica/",
+      "description": "Famílias, bens comuns, regras e negociação.",
+      "source": "Ética Interativa",
+      "mode": "turma · Google / QR"
+    },
+    {
+      "id": "deriva-etica",
+      "title": "DERIVA Ética — Tripulação",
+      "topic": "integrativas",
+      "courses": [
+        "etica"
+      ],
+      "kind": "jogo",
+      "status": "ready",
+      "url": "https://etica.drmarionascimento.com.br/deriva-jornada/?professor=1",
+      "description": "Travessia e decisões em equipe.",
+      "source": "Ética Interativa",
+      "mode": "turma · Google / QR"
+    },
+    {
+      "id": "deriva-etica-solo",
+      "title": "DERIVA Ética — Solo",
+      "topic": "integrativas",
+      "courses": [
+        "etica"
+      ],
+      "kind": "jogo",
+      "status": "ready",
+      "url": "https://etica.drmarionascimento.com.br/deriva-jornada/",
+      "description": "Jornada entre ilhas e reflexão individual.",
+      "source": "Ética Interativa",
+      "mode": "individual"
+    },
+    {
+      "id": "angulos",
+      "title": "Ângulos",
+      "topic": "dilemas",
+      "courses": [
+        "etica"
+      ],
+      "kind": "jogo",
+      "status": "archived",
+      "url": "https://lab-ra.dragongames.dev.br/angulos/",
+      "description": "Projeto temporariamente congelado.",
+      "source": "Projeto independente",
+      "mode": "consulta"
+    },
+    {
+      "id": "eita",
+      "title": "Eita! Quiz",
+      "topic": "transversal",
+      "courses": [
+        "ef",
+        "fisio",
+        "etica"
+      ],
+      "kind": "ferramenta",
+      "status": "ready",
+      "url": "https://eita.dragongames.dev.br/",
+      "description": "Quiz competitivo e cooperativo; acesso e docência próprios.",
+      "source": "Studio Dragon Games",
+      "mode": "turma · Google / QR"
+    },
+    {
+      "id": "mosaico-sala",
+      "title": "Mosaico Sala",
+      "topic": "transversal",
+      "courses": [
+        "ef",
+        "fisio",
+        "etica"
+      ],
+      "kind": "ferramenta",
+      "status": "ready",
+      "url": "https://mosaico-sala.web.app/",
+      "description": "Planejamento e condução de investigações em turma.",
+      "source": "Universo MOSAICO",
+      "mode": "docente · Google"
+    },
+    {
+      "id": "loop",
+      "title": "Mosaico Loop",
+      "topic": "transversal",
+      "courses": [
+        "ef",
+        "fisio",
+        "etica"
+      ],
+      "kind": "jogo",
+      "status": "experimental",
+      "url": "https://lab-ra.dragongames.dev.br/mosaico-loop/",
+      "description": "Investigação em cinco voltas; publicação experimental.",
+      "source": "Universo MOSAICO",
+      "mode": "individual / turma"
+    },
+    {
+      "id": "cofre",
+      "title": "O Cofre — Acervo pessoal",
+      "topic": "transversal",
+      "courses": [
+        "ef",
+        "fisio",
+        "etica"
+      ],
+      "kind": "ferramenta",
+      "status": "ready",
+      "url": "https://laboratorio-de-pesquisa.drmarionascimento.com.br/acervo-cofre/",
+      "description": "Acervo protegido com autenticação própria.",
+      "source": "Learning-lab",
+      "mode": "docente · Google"
+    },
+    {
+      "id": "dragon",
+      "title": "Studio Dragon Games",
+      "topic": "transversal",
+      "courses": [
+        "ef",
+        "fisio",
+        "etica"
+      ],
+      "kind": "ferramenta",
+      "status": "ready",
+      "url": "https://dragongames.dev.br/",
+      "description": "Portal das experiências e jogos; respeita convites e acesso original.",
+      "source": "Studio Dragon Games",
+      "mode": "catálogo"
+    }
+  ]
+}

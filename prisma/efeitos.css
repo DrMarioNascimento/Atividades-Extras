@@ -18,3 +18,6 @@
 .fx-sea b{position:absolute;left:-1%;width:102%;background:url(assets/sala-prisma-v1.4.webp) no-repeat;background-size:408.5% 9359%;animation:fx-sway calc(5s + var(--i)*.55s) ease-in-out infinite;animation-delay:calc(var(--i)*-.9s)}
 @keyframes fx-sway{0%,100%{transform:translateX(-.9%)}50%{transform:translateX(.9%)}}
 @media(prefers-reduced-motion:reduce){.fx-sea b{animation:none}}
+
+.world .fx-book{position:absolute;display:block;left:66.47%;top:14.68%;width:9.444%;height:auto;aspect-ratio:632/124;pointer-events:none}
+.world .hotspot[data-object="sala-aula"],.scene.explore-zoom .hotspot[data-object="sala-aula"]{min-width:0;min-height:0}

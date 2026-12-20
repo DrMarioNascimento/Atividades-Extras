@@ -64,7 +64,7 @@ def verify_scene_portals(browser):
    verify(clock.locator('#ring0 text.selected-label').text_content()=='Fisiologia','Fisiologia label')
    verify(clock.locator('#ring1 text.selected-label').text_content()=='Sala de Aula','Sala de Aula label')
    objects=p.locator('.hotspot')
-   verify(objects.count()==13,'scene must preserve all 13 portals')
+   verify(objects.count()==14,'scene must preserve all 14 portals')
    amp=p.locator('[data-object="ampulheta"]')
    verify(amp.evaluate("e=>parseFloat(e.style.left)>75 && parseFloat(e.style.left)<80"),'hourglass hotspot relocated to center of lower shelf')
    for h in objects.all():
@@ -76,7 +76,7 @@ def verify_scene_portals(browser):
     if label=='O Cofre':verify(p.locator('.cofre-shot img').count()==1,'original clock portrait')
     if label=='Computador · Central docente':verify(p.locator('.monitor-shot .monitor-tile').count()==4,'monitor project portrait')
     close(p)
-   print(f'SCENE {width}x{height}: 13/13 hotspot centers and portals verified',flush=True)
+   print(f'SCENE {width}x{height}: 14/14 hotspot centers and portals verified',flush=True)
   finally:ctx.close()
 
 def verify_mobile_zoom_and_fullscreen(browser):
@@ -86,7 +86,7 @@ def verify_mobile_zoom_and_fullscreen(browser):
  p.add_init_script("Object.defineProperty(Element.prototype,'requestFullscreen',{value:undefined,configurable:true});Object.defineProperty(Element.prototype,'webkitRequestFullscreen',{value:undefined,configurable:true});")
  try:
   p.goto(BASE);p.locator('#zoomRoom').wait_for();p.wait_for_function("document.querySelector('#roomImage').naturalWidth>0")
-  verify(p.locator('.hotspot').count()==13 and p.locator('[data-object="cofre"]').is_visible(),'mobile direct taps')
+  verify(p.locator('.hotspot').count()==14 and p.locator('[data-object="cofre"]').is_visible(),'mobile direct taps')
   p.locator('#zoomRoom').click();verify(p.locator('#scene').evaluate("e=>e.classList.contains('explore-zoom')"),'mobile zoom')
   verify(p.locator('#stageViewport').evaluate('e=>e.scrollWidth>e.clientWidth'),'mobile panorama must scroll')
   p.locator('[data-object="ampulheta"]').scroll_into_view_if_needed();p.locator('[data-object="ampulheta"]').tap();p.locator('#panelTitle').wait_for()
@@ -99,8 +99,8 @@ def verify_mobile_zoom_and_fullscreen(browser):
   verify(p.locator('#stageViewport').evaluate('e=>e.scrollWidth<=e.clientWidth+1'),'panorama must fit whole room')
   p.locator('#zoomRoom').click();verify(p.locator('#scene').evaluate("e=>e.classList.contains('explore-zoom')"),'explicit zoom while fullscreen')
   verify(p.locator('#stageViewport').evaluate('e=>e.scrollWidth>e.clientWidth'),'fullscreen zoom must scroll')
-  p.locator('#objectsButton').click();p.locator('#panelTitle').wait_for();verify(p.locator('.object-group').count()==4,'subject groups')
-  verify(p.locator('.object-choice').count()==13,'all objects available in menu')
+  p.locator('#objectsButton').click();p.locator('#panelTitle').wait_for();verify(p.locator('.object-group').count()==5,'subject groups')
+  verify(p.locator('.object-choice').count()==14,'all objects available in menu')
   p.locator('#panelFullscreen').click();verify(not p.locator('#app').evaluate("e=>e.classList.contains('immersive')"),'exit full from panel');close(p)
   verify(p.locator('#scene').evaluate("e=>e.classList.contains('explore-zoom')"),'exit must preserve explicit zoom')
   p.locator('#zoomRoom').click()
@@ -132,13 +132,13 @@ def verify_fullscreen_geometry(browser):
    for key in ('exit','access'):
     b=geom[key]
     verify(b['x']>=0 and b['y']>=0 and b['right']<=width+1 and b['bottom']<=height+1 and b['w']>=43.5 and b['h']>=43.5,key+' reachable')
-   verify(p.locator('.hotspot').count()==13,'thirteen original portals')
+   verify(p.locator('.hotspot').count()==14,'fourteen portals (13 original + Sala de Aula)')
    verify(p.locator('.hotspot').evaluate_all("hs=>hs.every(e=>{const r=e.getBoundingClientRect();return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===e})"),'fullscreen hotspot centers unobstructed')
    verify(stage['x']>=viewport['x']-1 and stage['right']<=viewport['right']+1 and stage['bottom']<=viewport['bottom']+1,'whole art within useful area')
    verify(abs(stage['w']/stage['h']-1673/940)<.02,'native image aspect ratio')
    verify(no_horiz(p),'fullscreen document overflow')
    if width in (390,844,1366):p.screenshot(path=str(out/f'fullscreen-{width}x{height}.png'))
-   p.locator('#objectsButton').click();p.locator('#panelTitle').wait_for();verify(p.locator('.object-choice').count()==13,'fullscreen menu preserves all accesses');close(p)
+   p.locator('#objectsButton').click();p.locator('#panelTitle').wait_for();verify(p.locator('.object-choice').count()==14,'fullscreen menu preserves all accesses');close(p)
    p.locator('#fullscreen').click()
    p.wait_for_function("!document.querySelector('#app').classList.contains('immersive')")
    verify(p.locator('#fullscreen').get_attribute('aria-pressed')=='false','exit restores control')
@@ -154,7 +154,7 @@ def verify_fullscreen_geometry(browser):
    verify(p.locator('#fullscreen').get_attribute('aria-pressed')=='true','rotation preserves fullscreen')
    verify(not p.locator('#scene').evaluate("e=>e.classList.contains('explore-zoom')"),'rotation does not force zoom')
    verify(no_horiz(p),'rotation has no document overflow')
-   p.locator('#objectsButton').click();verify(p.locator('.object-choice').count()==13,'access list after rotation');close(p)
+   p.locator('#objectsButton').click();verify(p.locator('.object-choice').count()==14,'access list after rotation');close(p)
   p.locator('#fullscreen').click();verify(p.locator('#fullscreen').get_attribute('aria-pressed')=='false','exit after rotation')
  finally:ctx.close()
  print('FULLSCREEN: portrait, landscape and desktop; no forced zoom, proportional scene, controls clear; rotation verified',flush=True)

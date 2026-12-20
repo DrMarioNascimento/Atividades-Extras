@@ -1,0 +1,20 @@
+/* Efeitos leves sobre a pintura: fumaça do café e barco da janela.
+   Não interferem nos cliques (pointer-events:none) e respeitam "reduzir movimento". */
+.fx{position:absolute;pointer-events:none;overflow:hidden}
+.fx i{position:absolute;display:block}
+.fx-steam{left:15.4%;top:62%;width:3.6%;height:12.4%;overflow:visible}
+.fx-steam i{left:38%;bottom:0;width:26%;height:46%;border-radius:50%;background:radial-gradient(ellipse at 50% 60%,#fffffff0 0,#ffffff8c 40%,#fff0 72%);filter:blur(.28vw);opacity:0;animation:fx-steam 4.6s ease-in infinite}
+.fx-steam i:nth-child(2){left:18%;animation-delay:1.5s;animation-duration:5.2s}
+.fx-steam i:nth-child(3){left:56%;animation-delay:3s;animation-duration:4.9s}
+@keyframes fx-steam{0%{transform:translate(0,0) scale(.6);opacity:0}18%{opacity:.7}60%{transform:translate(-30%,-120%) scale(1.15);opacity:.4}100%{transform:translate(25%,-230%) scale(1.5);opacity:0}}
+@media(prefers-reduced-motion:reduce){.fx i{animation:none}.fx-steam{display:none}}
+/* Barco novo sobre o barco pintado, com balanço bem leve */
+.world .fx-boat{left:16.6%;top:37.5%;width:8.6%;height:auto;aspect-ratio:622/640;overflow:visible;transform-origin:50% 92%;animation:fx-boat 6s ease-in-out infinite}
+@keyframes fx-boat{0%,100%{transform:translateY(0) rotate(-.8deg)}50%{transform:translateY(.25%) rotate(.8deg)}}
+@media(prefers-reduced-motion:reduce){.world .fx-boat{animation:none}}
+.world .fx-clean{left:17.57%;top:40.96%;width:6.4%;height:12.23%;overflow:visible}
+/* Mar da janela: faixas da própria pintura que balançam em fases diferentes (funciona em qualquer navegador) */
+.world .fx-sea{left:17%;top:51%;width:24%;height:13.8%;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,#0000,#000 12%,#000 88%,#0000),linear-gradient(#0000,#000 14%,#000 86%,#0000);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,#0000,#000 12%,#000 88%,#0000),linear-gradient(#0000,#000 14%,#000 86%,#0000);mask-composite:intersect}
+.fx-sea b{position:absolute;left:-1%;width:102%;background:url(assets/sala-prisma-v1.4.webp) no-repeat;background-size:408.5% 9359%;animation:fx-sway calc(5s + var(--i)*.55s) ease-in-out infinite;animation-delay:calc(var(--i)*-.9s)}
+@keyframes fx-sway{0%,100%{transform:translateX(-.9%)}50%{transform:translateX(.9%)}}
+@media(prefers-reduced-motion:reduce){.fx-sea b{animation:none}}
