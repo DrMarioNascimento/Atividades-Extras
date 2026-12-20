@@ -12,3 +12,7 @@
 .fx-water i:nth-child(2){top:34%;height:66%;opacity:.2;background-size:36% 100%;animation-duration:22s;animation-direction:reverse}
 @keyframes fx-water{to{transform:translateX(25%)}}
 @media(prefers-reduced-motion:reduce){.fx i{animation:none}.fx-steam{display:none}}
+/* Barco novo sobre o barco pintado, com balanço bem leve */
+.fx-boat{left:17.4%;top:40.4%;width:7%;height:auto;aspect-ratio:622/640;overflow:visible;transform-origin:50% 92%;animation:fx-boat 6s ease-in-out infinite}
+@keyframes fx-boat{0%,100%{transform:translateY(0) rotate(-.8deg)}50%{transform:translateY(.25%) rotate(.8deg)}}
+@media(prefers-reduced-motion:reduce){.fx-boat{animation:none}}
