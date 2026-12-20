@@ -64,3 +64,13 @@ html.tv .explanation{margin-top:12px;padding:10px 16px}
 .answer-actions{position:sticky;bottom:0;z-index:5;margin:14px -16px 0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(#1b2835d0,#1b2835 38%);border-radius:0 0 18px 18px}
 }
 html.tv .game>.panel:not(.question-panel){padding:18px 24px}
+
+/* Padrão Sala de Aula */
+.teacherkey{background:linear-gradient(180deg,#7c4dff,#5b2fd6)!important;color:#fff!important;border:1px solid #a68bff!important;box-shadow:0 5px 0 #3b1d94,0 10px 18px #0006;transition:transform .08s,box-shadow .08s}
+.teacherkey:active{transform:translateY(4px);box-shadow:0 1px 0 #3b1d94}
+.avatars{display:grid!important;grid-template-columns:repeat(8,1fr)!important;gap:5px!important}
+.avatars button{min-width:0!important;min-height:40px!important;font-size:20px!important;padding:0!important}
+.avatars button.taken,.avatars button:disabled{opacity:.28;filter:grayscale(1);cursor:not-allowed}
+.good{color:#7dffb0}
+/* Celular: o aviso do limite de tempo não pode estourar a tela */
+@media(max-width:650px){.duration-panel{flex-direction:column!important;align-items:stretch!important}.duration-panel p{margin:0;min-width:0;overflow-wrap:anywhere}.duration-value{width:100%}}

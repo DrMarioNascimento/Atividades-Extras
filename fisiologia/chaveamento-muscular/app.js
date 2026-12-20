@@ -1,5 +1,8 @@
-import * as E from './engine.js?v=1.2.0'
-import * as N from './network.js?v=1.2.0'
+import * as E from './engine.js?v=1.3.0'
+import * as Real from './network.js?v=1.3.0'
+import * as Fake from './simnet.js?v=1.3.0'
+const SIM=new URLSearchParams(location.search).has('sim')&&window.parent!==window
+const N=SIM?Fake:Real
 import {SOURCES} from './questions.js'
 import {codeSVG} from './qr.js'
 
@@ -81,7 +84,7 @@ function home(){
  mode='home';context.textContent='Unidade 2'
  page('home',`<section class="hero">${eyebrow('Fisiologia Humana · Campeonato em sala')}<h1 class="wordmark" aria-label="Chaveamento Muscular"><span>CHAVEAMENTO</span> <em>MUSCULAR</em></h1><p class="lead">Pense em equipe.<br>Decida por você.</p>${circuit}<div class="hero-tags">${pill('Unidade 2')}${pill('Equipes flexíveis')}${pill('Com repescagem')}</div></section>
  <div class="doors"><section class="panel stack door"><h2><span class="num">01</span> Participar</h2><form id="join" class="stack tight"><label for="room-code">Entrar com o código</label><div class="code-row"><input id="room-code" class="code" maxlength="5" placeholder="ABCDE" aria-label="Código da sala" autocapitalize="characters" autocomplete="off" required><button class="primary">Entrar <span aria-hidden="true">→</span></button></div><small>Seu professor compartilha o código ou QR.</small></form></section>
- <section class="panel stack door"><h2><span class="num">02</span> Conduzir</h2>${button('teacher','Entrar como professor 🔒','wide')}${button('screen','Abrir telão ↗','ghost wide')}</section></div>`,'home')
+ <section class="panel stack door"><h2><span class="num">02</span> Conduzir</h2>${button('teacher','🔒 Só o Professor tem a chave','wide teacherkey')}${button('screen','Abrir telão ↗','ghost wide')}</section></div>`,'home')
  N.boot().catch(()=>{})
 }
 function setup(){
@@ -91,8 +94,9 @@ function setup(){
  <form id="setup" class="stack"><div class="field-grid"><label>Alunos previstos<input id="seats" type="number" min="4" max="64" value="35" required></label><label>Tempo máximo da partida (min)<input id="minutes" type="number" min="1" max="120" step="1" value="25" required aria-describedby="duration-help"></label>
  <label>Tamanho desejado da equipe<input id="team-size" type="number" min="2" max="15" step="1" value="5" required aria-describedby="size-help"></label><label>Formato do campeonato<select id="format"><option value="repechage">Com repescagem</option><option value="placement">Classificação completa</option></select></label>
  <label>Questões por rodada<select id="questions"><option value="2" selected>2 questões</option><option value="3">3 questões</option></select></label><label>Tempo para responder<select id="sec"><option value="30">30 segundos</option><option value="20">20 segundos</option><option value="40">40 segundos</option><option value="45">45 segundos</option><option value="60">60 segundos</option><option value="90">90 segundos</option></select></label>
+ <label>Como você conduz<select id="display"><option value="celular">Só celular</option><option value="telao">Só telão</option><option value="ambos" selected>Celular + telão</option></select></label>
  <label>Após a explicação<select id="auto"><option value="0">Eu avanço</option><option value="1">Avançar após a devolutiva</option></select></label></div>
- <p class="small" id="duration-help">De 1 a 120 minutos, contados a partir de Iniciar campeonato. Explicações, transições e pausas também consomem esse tempo. Ao zerar, a partida encerra com o balanço alcançado.</p><p class="small" id="size-help">O tamanho funciona como máximo desejado: os alunos são distribuídos entre grupos equilibrados. O número de equipes depende de quem entrar.</p><div class="banner" id="format-help"></div>
+ <p class="small" id="display-help"></p><p class="small" id="duration-help">De 1 a 120 minutos, contados a partir de Iniciar campeonato. Explicações, transições e pausas também consomem esse tempo. Ao zerar, a partida encerra com o balanço alcançado.</p><p class="small" id="size-help">O tamanho funciona como máximo desejado: os alunos são distribuídos entre grupos equilibrados. O número de equipes depende de quem entrar.</p><div class="banner" id="format-help"></div>
  <details data-key="tie"><summary>Desempate e acessibilidade</summary><div class="stack"><label>Se a questão extra não resolver<select id="tie"><option value="knowledge">Sorteio registrado</option><option value="reaction">Reação recreativa e, se necessário, sorteio</option></select></label><label>Estímulo comum da reação<select id="stimulus"><option value="both">Visual + som</option><option value="visual">Somente visual</option><option value="audio">Somente som</option></select></label><p class="small">A reação é opcional. Use o mesmo estímulo para todos; considere acesso ao som, visão e mobilidade. O alvo fica fixo. A latência dos aparelhos influencia os milissegundos. Ao concluir a fase, se faltar medida válida de alguém, o empate segue para sorteio. Se o tempo total interromper a fase, o confronto fica sem resultado confirmado.</p></div></details>
  <div class="rule-note" id="estimate" role="status"></div><p class="small">Um aparelho por aluno. Antes de iniciar, você pode ajustar o tempo, sortear e conferir os grupos. Seu painel conduz a sessão e precisa permanecer aberto.</p><button class="primary">Criar sala <span aria-hidden="true">→</span></button></form>
  <details data-key="resume" ${saved?'open':''}><summary>Retomar sala existente</summary><form id="resume" class="code-row"><input id="resume-code" class="code" aria-label="Código para retomar" maxlength="5" value="${saved}" required><button>Retomar</button></form></details>`,'setup')
@@ -114,7 +118,7 @@ function estimate(){
 function waitPage(text){page('narrow panel stack',`<h1>Chaveamento Muscular</h1><p role="status">${h(text)}</p>${back()}`,'waiting')}
 async function lead(c){
  code=c;qr='';mode='host';context.textContent='Professor · '+code
- try{host=await N.host(code,uid,(state,now)=>{S=state;clock=now;if(leaving&&(state.paused||state.phase==='end')){host?.close();location.href='./';return}render()},fail);save('host',code);history.replaceState(null,'','?professor='+code)}
+ try{host=await N.host(code,uid,(state,now)=>{S=state;clock=now;if(leaving&&(state.paused||state.phase==='end')){host?.close();location.href='./';return}render()},fail);save('host',code);history.replaceState(null,'','?professor='+code);N.watchTelao(code,t=>{telaoAt=t;if(S&&S.phase==='lobby'&&mode==='host')render()},()=>{});setInterval(()=>{if(S&&S.phase==='lobby'&&mode==='host'&&S.cfg.display==='ambos')render()},15000)}
  catch(e){setup();throw e}
 }
 function stopWatching(){for(const stop of viewStops)stop();viewStops=[]}
@@ -124,6 +128,7 @@ async function connect(c,screen=false){
   uid=await N.identify();const meta=await N.check(code)
   if(!screen&&meta.dono===uid)throw Error('Você conduz esta sala. Use o painel do professor ou abra o telão.')
   context.textContent=(screen?'Telão · ':'Sala ')+code
+  if(screen){const ping=()=>N.beacon(code).catch(()=>{});ping();setInterval(ping,20000)}
   document.documentElement.classList.toggle('tv',!!screen)
   history.replaceState(null,'',screen?'?telao='+code:'?sala='+code)
   let subscribed=false
@@ -131,7 +136,7 @@ async function connect(c,screen=false){
    if(!state)return
    if(S?.current?.key!==state.current?.key){staged=-1;pending='';choiceKey=state.current?.key||''}
    if(S?.reactionKey!==state.reactionKey)clearReaction()
-   S=state;if(state.hostAt&&state.hostAt!==lastHostAt){lastHeartbeat=Date.now();lastHostAt=state.hostAt;const offset=state.hostAt-lastHeartbeat;clock=()=>Date.now()+offset}
+   S=state;if(mode==='identity')markTaken();if(state.hostAt&&state.hostAt!==lastHostAt){lastHeartbeat=Date.now();lastHostAt=state.hostAt;const offset=state.hostAt-lastHeartbeat;clock=()=>Date.now()+offset}
    if(!screen&&state.phase==='end'&&P?.eligible&&!joined)accept(P)
    else if(screen||joined)render()
    else if(!subscribed){subscribed=true;viewStops.push(N.watch(N.view(code,uid),accept,fail))}
@@ -141,10 +146,21 @@ async function connect(c,screen=false){
 }
 function identity(){
  mode='identity';icon=Number(save('icon')??-1)
- page('narrow panel stack',`${eyebrow('Sala '+code)}<h1>Quem vai jogar?</h1><form id="identity" class="stack"><label>Sua identificação<input id="nickname" maxlength="18" value="${h(save('name'))}" autocomplete="off" placeholder="Nome ou apelido" required></label><div><p id="avatar-title" class="small">Escolha sua figurinha</p><div class="avatars" role="group" aria-labelledby="avatar-title">${E.icons.map((v,i)=>button('icon',v,'',`data-key="${i}" aria-label="${h(E.labels[i])}" aria-pressed="${i===icon}"`)).join('')}</div></div><small>Seu apelido e sua figurinha aparecem na formação da turma. Os resultados públicos são por equipe.</small><button class="primary">Entrar na sala →</button></form>${back()}`,'identity')
+ page('narrow panel stack',`${eyebrow('Sala '+code)}<h1>Quem vai jogar?</h1><form id="identity" class="stack"><label>Sua identificação<input id="nickname" maxlength="18" minlength="2" value="${h(save('name'))}" autocomplete="off" placeholder="Nome ou apelido (mínimo 2 letras)" required></label><div><p id="avatar-title" class="small">Escolha sua figurinha</p><div class="avatars" role="group" aria-labelledby="avatar-title">${E.icons.map((v,i)=>button('icon',v,'',`data-key="${i}" aria-label="${h(E.labels[i])}" aria-pressed="${i===icon}"`)).join('')}</div></div><small>Seu apelido e sua figurinha aparecem na formação da turma. Os resultados públicos são por equipe.</small><button class="primary">Entrar na sala →</button></form>${back()}`,'identity')
+ markTaken()
+}
+// Até 40 alunos cada figurinha é de uma pessoa só: as já escolhidas ficam cinza. Acima de 40, pode repetir.
+function markTaken(){
+ if(mode!=='identity'||!S)return
+ const used=(S.list||[]).length<E.UNIQUE?new Set((S.list||[]).map(p=>p.icon)):new Set()
+ app.querySelectorAll('.avatars [data-do="icon"]').forEach(b=>{
+  const i=Number(b.dataset.key),taken=used.has(i)&&i!==icon
+  b.disabled=taken;b.classList.toggle('taken',taken)
+  if(taken)b.setAttribute('aria-label',E.labels[i]+' (já escolhida)')
+ })
 }
 function accept(person){
- if(person?.error||(person?.out&&!(S?.phase==='end'&&person.eligible))){P=person;joined=false;mode='removed';page('narrow panel stack',`<h1>Sala ${code}</h1><p>${h(person.error||'O professor retirou você desta sessão. Você pode retornar com o mesmo código.')}</p>${button('return',person.out?'Voltar à sala':'Tentar novamente','primary')}${back()}`,'removed');return}
+ if(person?.error||(person?.out&&!(S?.phase==='end'&&person.eligible))){P=person;joined=false;mode='removed';page('narrow panel stack',`<h1>Sala ${code}</h1><p>${h(person.error||'O professor retirou você da sessão. Peça a ele para liberar sua volta. Esta tela muda sozinha quando ele liberar.')}</p>${person.error?button('return','Tentar novamente','primary'):''}${back()}`,'removed');return}
  if(!person){
   if(mode==='sending')return
   if(S.phase!=='lobby'||!S.open||S.size>=S.cfg.seats){mode='unavailable';page('narrow panel stack',`<h1>Sala ${code}</h1><p>${S.phase==='end'?'Esta partida já terminou. Peça o código da próxima sala.':S.size>=S.cfg.seats?'Sala lotada. Peça ao professor para conferir as vagas.':'Novas entradas estão fechadas. Quem já entrou deve usar o mesmo aparelho e navegador.'}</p>${button('retry','Verificar novamente','primary')}${back()}`,'unavailable');return}
@@ -190,7 +206,15 @@ function invite(screen=false){
  return `<div class="invite center">${eyebrow('Código da sala')}<div class="digits">${code}</div>${qr}<small>Aponte a câmera ou digite o código.</small>${screen?'':`<div class="invite-actions stack tight">${button('copy','Copiar convite','small')}<a class="btn ghost small" href="${link(true)}" target="_blank" rel="noopener">Abrir telão ↗</a></div>`}</div>`
 }
 function rosterHTML(){
- return `<div class="roster" data-scroll="roster">${Object.entries(S.people).map(([id,p])=>`<div class="person-row"><div class="person-name">${avatar(p)}<div class="online ${clock()-p.last>60000?'absent':''}">${p.out?'Retirado · pode retornar':clock()-p.last>60000?'Sem sinal recente':'Na sala'}</div></div>${S.phase==='lobby'&&!p.out?`<select aria-label="Equipe de ${h(p.name)}" data-person="${id}"><option value="">A sortear</option>${S.teams.map(t=>`<option value="${t.id}" ${t.id===p.team?'selected':''}>${h(t.name)}</option>`).join('')}</select>`:teamTag(p.team)}${!p.out?button('remove','×','icon-button',`data-key="${id}" aria-label="Retirar ${h(p.name)} da sessão"`):''}</div>`).join('')||'<p class="small">Os alunos aparecerão aqui após entrar.</p>'}</div>`
+ return `<div class="roster" data-scroll="roster">${Object.entries(S.people).map(([id,p])=>`<div class="person-row"><div class="person-name">${avatar(p)}<div class="online ${clock()-p.last>60000?'absent':''}">${p.out?'Retirado':clock()-p.last>60000?'Sem sinal recente':'Na sala'}</div></div>${S.phase==='lobby'&&!p.out?`<select aria-label="Equipe de ${h(p.name)}" data-person="${id}"><option value="">A sortear</option>${S.teams.map(t=>`<option value="${t.id}" ${t.id===p.team?'selected':''}>${h(t.name)}</option>`).join('')}</select>`:teamTag(p.team)}${!p.out?button('remove','×','icon-button',`data-key="${id}" aria-label="Retirar ${h(p.name)} da sessão"`):button('readmit','Liberar volta','ghost small',`data-key="${id}"`)}</div>`).join('')||'<p class="small">Os alunos aparecerão aqui após entrar.</p>'}</div>`
+}
+let telaoAt=0
+function telaoStatus(){
+ const d=S.cfg.display
+ if(d==='celular')return '<p class="small">Modo só celular: a sala já recebe alunos.</p>'
+ if(d==='telao')return '<p class="small">Modo só telão: projete esta tela. Os controles ficam aqui.</p>'
+ const on=Date.now()-telaoAt<45000
+ return `<p class="small ${on?'good':''}" id="telao-on">${on?'✓ Telão conectado.':'Telão ainda não conectado. Abra o telão e depois libere a entrada.'}</p>`
 }
 function lobby(){
  const s=projection(),teacher=mode==='host',formation=s.cfg.teamSize?E.formation(s.size,s.cfg.teamSize):null
@@ -199,7 +223,7 @@ function lobby(){
  if(mode==='player')return `<section class="panel stack"><div class="between">${eyebrow('Sala '+code)}${pill(s.size+' / '+s.cfg.seats)}</div><h1>Você entrou!</h1><p>${avatar(P)}</p>${teamTag(s.assigned?P.team:null)}<div class="banner">Aguarde o início. ${s.assigned&&P.team?'Sua equipe está definida; confira os colegas com o professor.':'O professor vai sortear as equipes.'}</div><p>${h(formatName(s.cfg))} · ${s.cfg.questions} perguntas por rodada · ${s.cfg.sec} segundos para decidir.</p>${timeNote}<p class="small">${s.cfg.format==='repechage'?'Sua equipe volta pela repescagem após a primeira derrota. Nos intervalos, acompanhe os confrontos.':'As equipes disputam o título e as demais colocações.'} Converse com seu time e confirme sua própria resposta no aparelho quando for sua vez.</p>${button('rules','Regras do campeonato','ghost')}${back('Sair da tela')}</section>`
  const cannot=teacher?E.canStart(S):''
  return `<div class="lobby"><section class="panel">${invite(!teacher)}</section><section class="stack"><div class="between"><div>${eyebrow('Campeonato · sala '+code)}<h1>${s.size} alunos na sala</h1></div>${pill(s.cfg.seats-s.size+' vagas')}</div><p class="small">${s.open?'Entradas abertas':'Entradas fechadas'} · ${h(formatName(s.cfg))} · ${s.cfg.questions} questões por rodada</p><div class="rule-note">${h(formationText)}${formation?.warning?'<br>'+h(formation.warning):''}</div>
- ${teacher?`${s.cfg.teamSize?`<div class="formation-control"><label>Tamanho desejado da equipe<input id="lobby-team-size" type="number" min="2" max="15" step="1" value="${s.cfg.teamSize}"></label>${button('formation','Aplicar tamanho','ghost small')}</div><p class="small" id="lobby-preview">A distribuição usa quem entrou na sala. Aplicar outro tamanho pede um novo sorteio.</p>`:''}${E.hasTimeLimit(s)?`<div class="formation-control"><label>Tempo máximo da partida (min)<input id="lobby-minutes" type="number" min="1" max="120" step="1" value="${s.cfg.minutes}" aria-describedby="lobby-time-help"></label>${button('duration','Aplicar tempo','ghost small')}</div>${timeNote}`:''}<div class="row">${button('gate',S.open?'Fechar novas entradas':'Reabrir entradas','ghost small')}${button('draw',S.draw?'Sortear de novo':'Sortear equipes','',formation?(formation.error?'disabled':''):(s.size>=s.cfg.teams?'':'disabled'))}</div>${button('start','Iniciar campeonato →','primary',cannot?'disabled':'')}<p class="small">${h(cannot||'Confira a formação abaixo. Iniciar utiliza exatamente estas equipes.')}</p>${s.assigned?teamsOverview(s):''}${rosterHTML()}<div class="row">${button('leave','Sair do painel','ghost small')}${button('finish','Encerrar sala','ghost danger small')}</div>`:
+ ${teacher?`${s.cfg.teamSize?`<div class="formation-control"><label>Tamanho desejado da equipe<input id="lobby-team-size" type="number" min="2" max="15" step="1" value="${s.cfg.teamSize}"></label>${button('formation','Aplicar tamanho','ghost small')}</div><p class="small" id="lobby-preview">A distribuição usa quem entrou na sala. Aplicar outro tamanho pede um novo sorteio.</p>`:''}${E.hasTimeLimit(s)?`<div class="formation-control"><label>Tempo máximo da partida (min)<input id="lobby-minutes" type="number" min="1" max="120" step="1" value="${s.cfg.minutes}" aria-describedby="lobby-time-help"></label>${button('duration','Aplicar tempo','ghost small')}</div>${timeNote}`:''}${telaoStatus()}<div class="row">${button('gate',S.open?'Fechar novas entradas':'Liberar entrada',S.open?'ghost small':'primary small')}${button('draw',S.draw?'Sortear de novo':'Sortear equipes','',formation?(formation.error?'disabled':''):(s.size>=s.cfg.teams?'':'disabled'))}</div>${button('start','Iniciar campeonato →','primary',cannot?'disabled':'')}<p class="small">${h(cannot||'Confira a formação abaixo. Iniciar utiliza exatamente estas equipes.')}</p>${s.assigned?teamsOverview(s):''}${rosterHTML()}<div class="row">${button('leave','Sair sem encerrar','ghost small')}${button('finish','Encerrar aula','ghost danger small')}</div>`:
  `<div class="banner">Entre pelo QR. Escolha seu apelido e uma figurinha; depois aguarde o professor.</div>${timeNote}<div class="row">${s.list?.map(p=>`<span class="pill">${avatar(p)}${p.team?' · '+h(team(p.team)?.name):''}</span>`).join('')||'Aguardando participantes.'}</div>`}
  </section></div>`
 }
@@ -415,7 +439,7 @@ document.addEventListener('click',async event=>{
   if(act==='sources'){sources();return}
   if(act==='teacher'){
    if(teacherBusy)return;teacherBusy=true;target.disabled=true;target.textContent='Conectando…'
-   try{uid=await N.teacher();setup()}finally{teacherBusy=false;if(target.isConnected){target.disabled=false;target.textContent='Entrar como professor 🔒'}}
+   try{uid=await N.teacher();setup()}finally{teacherBusy=false;if(target.isConnected){target.disabled=false;target.textContent='🔒 Só o Professor tem a chave'}}
   }
   else if(act==='logout'){await N.signOut();home()}
   else if(act==='screen')modal('Conectar telão',`<form id="projection" class="stack"><label>Código da sala<input id="screen-code" class="code" maxlength="5" placeholder="ABCDE" required></label><button class="primary">Conectar telão</button></form>`)
@@ -447,12 +471,13 @@ document.addEventListener('click',async event=>{
   else if(act==='next'){
    if(S.phase==='question'&&E.left(S,clock())>0)modal('Encerrar as respostas?',`<p>Ainda há tempo para responder. Avançar fecha esta questão e registra quem não enviou.</p>${button('nextConfirmed','Encerrar e mostrar explicação','primary')}`)
    else if(S.phase==='reaction'&&E.left(S,clock())>0)modal('Encerrar o desempate?',`<p>As medidas ainda não confirmadas ficarão ausentes. Sem cobertura completa, o empate será resolvido por sorteio registrado.</p>${button('nextConfirmed','Encerrar esta fase','primary')}`)
-   else {target.disabled=true;host.command('next')}
+   else modal('Ir para outra etapa?',`<p>${S.phase==='lobby'?'':'A turma passa para a próxima etapa.'}</p>${button('nextConfirmed','Sim, ir agora','primary')}`)
   }
   else if(act==='nextConfirmed'){pop.close();host.command('next')}
   else if(act==='remove'){
-   const p=S.people[key];modal('Retirar da sessão?',`<p>${avatar(p)} será retirado. A pessoa poderá retornar pelo mesmo código, usando o mesmo aparelho e navegador. A ação não é um banimento.</p>${button('removeConfirmed','Retirar participante','danger',`data-key="${key}"`)}`)
+   const p=S.people[key];modal('Retirar da sessão?',`<p>${avatar(p)} será retirado. A pessoa só volta se você tocar em Liberar volta.</p>${button('removeConfirmed','Retirar participante','danger',`data-key="${key}"`)}`)
   }
+  else if(act==='readmit'){host.command('readmit',key)}
   else if(act==='removeConfirmed'){pop.close();host.command('out',key)}
   else if(act==='finish')modal('Encerrar a sala?',`<p>Todos verão o balanço das questões encerradas. Esta sala não poderá continuar; uma nova partida usa outro código.</p>${button('finishConfirmed','Encerrar sala','danger')}`)
   else if(act==='finishConfirmed'){pop.close();host.command('finish')}
@@ -491,13 +516,16 @@ document.addEventListener('submit',async event=>{
    if(formation.error)throw Error(formation.error)
    const minutes=Number($('#minutes').value)
    if(!Number.isInteger(minutes)||minutes<1||minutes>120)throw Error('Escolha um tempo inteiro entre 1 e 120 minutos.')
-   const cfg={seats,teamSize,format,minutes,questions:Number($('#questions').value),sec:Number($('#sec').value),review:15,auto:$('#auto').value==='1',tie:$('#tie').value,stimulus:$('#stimulus').value}
+   const cfg={seats,teamSize,format,minutes,questions:Number($('#questions').value),sec:Number($('#sec').value),review:15,auto:$('#auto').value==='1',tie:$('#tie').value,stimulus:$('#stimulus').value,display:$('#display').value}
    if(E.roundsFor(formation.teams,format)*(cfg.questions+1)>36)throw Error('Para esta quantidade de equipes, escolha 2 questões por rodada ou aumente o tamanho das equipes.')
    const c=await N.create(cfg,uid);await lead(c)
   }
  }catch(e){fail(e)}finally{if(submit?.isConnected)submit.disabled=false}
 })
+const displayHelp={celular:'Você comanda pelo celular. A sala já nasce aberta; QR e código ficam aqui.',telao:'Esta tela é o painel e o telão. A sala nasce aberta; QR e código aparecem aqui para projetar.',ambos:'Você comanda pelo celular e a turma vê o telão. A sala nasce travada: conecte o telão e toque em Liberar entrada.'}
+new MutationObserver(()=>{const d=$('#display'),t=$('#display-help');if(d&&t&&!t.textContent)t.textContent=displayHelp[d.value]}).observe(document.body,{childList:true,subtree:true})
 document.addEventListener('change',event=>{
+ if(event.target.id==='display'&&$('#display-help'))$('#display-help').textContent=displayHelp[event.target.value]
  const el=event.target
  if(el.matches('[data-person]')){
   if(el.value)host?.command('swap',{id:el.dataset.person,team:el.value})

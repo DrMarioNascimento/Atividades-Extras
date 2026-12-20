@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chaveamento Muscular · Simulador de aula</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#06142b;color:#e8f4ff;font:14px/1.4 system-ui,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:14px;align-items:center;padding:10px 16px}
+header b{font-size:18px}header .grow{flex:1;min-width:240px}header small{opacity:.7;display:block}
+label{display:flex;gap:6px;align-items:center}button{font:inherit;border:1px solid #3b6aa0;background:#123763;color:#fff;border-radius:10px;padding:7px 12px;cursor:pointer}
+button.on{background:#0f7a4a;border-color:#2fd48a}
+.top{display:grid;grid-template-columns:minmax(0,2.4fr) minmax(300px,1fr);gap:12px;padding:0 16px}
+.tv{position:relative;aspect-ratio:16/9;background:#000;border:1px solid #27507f;border-radius:10px;overflow:hidden}
+.tv iframe,.prof iframe{width:100%;height:100%;border:0;background:#04101f}
+.prof{border:1px solid #27507f;border-radius:10px;overflow:hidden;aspect-ratio:auto;min-height:300px}
+.tv .fs{position:absolute;right:10px;bottom:10px;z-index:3;opacity:.85}
+.tv:fullscreen{border:0;border-radius:0}
+.tv:fullscreen iframe{width:100vw;height:100vh}
+.turma{padding:12px 16px 24px}
+.phones{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.ph{border:1px solid #27507f;border-radius:10px;overflow:hidden;background:#04101f}
+.ph div{padding:4px 8px;font-size:12px;display:flex;justify-content:space-between}
+.ph iframe{width:100%;height:430px;border:0}
+.nota{opacity:.7;font-size:12px}
+</style></head><body>
+<header><div class="grow"><b>Chaveamento Muscular · Simulador de aula</b><small>Telão em cima, turma embaixo. Você comanda pelo painel ao lado (na sala real, pelo celular).</small></div>
+<label>Participantes <input id="n" type="range" min="2" max="40" value="12"><b id="nv">12</b></label>
+<button id="auto" class="on">Piloto automático: ligado</button><button id="reset">Recomeçar</button></header>
+<div class="top"><div class="tv" id="tv"><button class="fs" id="fs">⛶ Tela cheia</button><iframe id="telao" title="Telão" allow="fullscreen"></iframe></div>
+<div class="prof"><iframe id="prof" title="Painel do professor" src="../?sim&u=prof"></iframe></div></div>
+<section class="turma"><h3>Turma</h3><p class="nota" id="nota">Crie a sala no painel do professor. Os participantes entram sozinhos quando você liberar a entrada.</p><div class="phones" id="phones"></div></section>
+<script type="module" src="./sim.js"></script>
+</body></html>

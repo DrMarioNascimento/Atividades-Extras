@@ -4,12 +4,12 @@ import * as E from './engine.js?v=1.2.0'
 // proprietário autorizado grava o estado, a projeção e as visões individuais.
 // Usa o contrato de salas do DERIVA, sem ampliar as permissões do projeto.
 const CONFIG = {
-  apiKey: 'AIzaSyAWdvFCIOXWTOU4J1KP5CK-Z_nB4Ppo5ko',
-  authDomain: 'deriva-32857.firebaseapp.com',
-  projectId: 'deriva-32857',
-  storageBucket: 'deriva-32857.firebasestorage.app',
-  messagingSenderId: '600378861247',
-  appId: '1:600378861247:web:2fddc5e36eefd34e42c80a',
+  apiKey: 'AIzaSyCDpYpar6S9X1uQvjm8yf4WXJGxXHxZLNM',
+  authDomain: 'atividades-extras-e40b6.firebaseapp.com',
+  projectId: 'atividades-extras-e40b6',
+  storageBucket: 'atividades-extras-e40b6.firebasestorage.app',
+  messagingSenderId: '220943378937',
+  appId: '1:220943378937:web:7c24574644d58a760bf528',
 }
 const SDK = 'https://www.gstatic.com/firebasejs/11.10.0/firebase-'
 const GAME = 'chaveamento-muscular'
@@ -28,7 +28,8 @@ export function boot() {
 
 const doc = path => fs.doc(db, path)
 const get = async path => (await fs.getDocFromServer(doc(path))).data()
-const root = code => 'salas/' + code
+// Salas de jogo do padrão Sala de Aula: coleção própria 'jogos' (as Operações ficam em 'salas').
+const root = code => 'jogos/' + code
 const mem = code => root(code) + '/kv/chave'
 export const pub = code => root(code) + '/pub/chave'
 export const view = (code, uid) => root(code) + '/visoes/' + uid
@@ -70,6 +71,14 @@ export async function check(code) {
   return meta
 }
 
+// Presença do telão: ele carimba a hora; o painel do professor confere se está recente.
+export async function beacon(code) { await boot(); await fs.setDoc(doc(root(code) + '/presenca/telao'), { em: fs.serverTimestamp() }) }
+export function watchTelao(code, callback, fail) {
+  return fs.onSnapshot(doc(root(code) + '/presenca/telao'), snapshot => {
+    const t = snapshot.data()?.em
+    callback(t?.toMillis ? t.toMillis() : 0)
+  }, fail)
+}
 export async function request(code, uid, message) {
   await boot(); expectedUser(uid)
   if (!/^[A-Z0-9]{5}$/.test(code)) throw Error('Código de sala inválido.')

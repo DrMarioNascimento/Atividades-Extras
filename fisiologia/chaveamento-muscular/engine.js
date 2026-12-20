@@ -4,14 +4,15 @@ import { QUESTIONS } from './questions.js'
 const Legacy = (() => {
 
 const VERSION = '1.0.0'
-const icons = ['🦊','🐨','🐸','🦉','🐙','🦁','🐼','🐝','🔬','🧬','🦴','💪','⚡','🧠','🫀','🫁']
-const labels = ['Raposa','Coala','Sapo','Coruja','Polvo','Leão','Panda','Abelha','Microscópio','DNA','Osso','Braço','Raio','Cérebro','Coração','Pulmões']
+const icons = ['🦊', '🐨', '🦉', '🐙', '🦁', '🐼', '🐝', '🐯', '🐱', '🐰', '🐻', '🐧', '🦋', '🐢', '🐬', '🦈', '🦅', '🐘', '🦒', '🐵', '🦄', '🐞', '🦜', '🐳', '🔬', '🧬', '🦴', '💪', '⚡', '🧠', '🫀', '🫁', '🧪', '🚀', '🌟', '🔥', '🏆', '⚽', '🏀', '🍀']
+const labels = ['Raposa', 'Coala', 'Coruja', 'Polvo', 'Leão', 'Panda', 'Abelha', 'Tigre', 'Gato', 'Coelho', 'Urso', 'Pinguim', 'Borboleta', 'Tartaruga', 'Golfinho', 'Tubarão', 'Águia', 'Elefante', 'Girafa', 'Macaco', 'Unicórnio', 'Joaninha', 'Papagaio', 'Baleia', 'Microscópio', 'DNA', 'Osso', 'Braço', 'Raio', 'Cérebro', 'Coração', 'Pulmões', 'Tubo de ensaio', 'Foguete', 'Estrela', 'Fogo', 'Troféu', 'Bola de futebol', 'Bola de basquete', 'Trevo']
 const teamNames = ['Actina','Miosina','Cálcio','ATP','Troponina','Sarcômero','Linha Z','Linha M']
 const teamIcons = ['⚡','💪','🔬','🔋','🧬','🧩','🔷','🔶']
 const teamColors = ['#67e8f9','#fbbf24','#c4b5fd','#86efac','#fda4af','#93c5fd','#fdba74','#d8b4fe']
 const norm = c => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5)
 const clean = s => String(s ?? '').normalize('NFC').replace(/[\x00-\x1f\x7f<>‌​‍‎‏‪-‮⁦-⁩]/gu,'').trim().replace(/\s+/g,' ').slice(0,18)
-const okName = s => typeof s === 'string' && /[\p{L}\p{N}]/u.test(clean(s))
+const okName = s => typeof s === 'string' && (clean(s).match(/[\p{L}\p{N}]/gu) || []).length >= 2
+const UNIQUE = 40
 const idFor = uid => 'u_' + uid
 const roster = s => Object.values(s.people || {})
 const clamp = (n,min,max,fallback) => Number.isFinite(Number(n)) ? Math.max(min,Math.min(max,Number(n))) : fallback
@@ -63,18 +64,14 @@ function enter(s,uid,msg={},now=0) {
   if(s.phase==='end')return old?.eligible?'':'A partida terminou. Consulte seu resultado ou peça o código da próxima sala.'
   if(old) {
     if(s.phase!=='lobby'&&!old.eligible)return 'A partida começou sem esta inscrição. Peça ao professor o código da próxima sala.'
-    if(old.out&&!msg.returning)return 'Você foi retirado desta sessão. Use Voltar à sala para retornar.'
-    if(old.out) {
-      if(s.phase==='lobby'&&roster(s).filter(p=>!p.out).length>=s.cfg.seats)return 'Sala lotada. Peça ao professor para conferir as vagas.'
-      old.out=false;old.since=now
-      if(s.phase==='lobby'){s.assigned=false;syncTeams(s)}
-    }
+    if(old.out)return 'O professor retirou você da sessão. Peça a ele para liberar sua volta.'
     old.last=now;return ''
   }
   if(!s.open||s.phase!=='lobby')return 'Sala fechada para novas entradas. Quem já entrou pode voltar.'
   if(roster(s).filter(p=>!p.out).length>=s.cfg.seats)return 'Sala lotada. Peça ao professor para conferir as vagas.'
-  if(!okName(msg.name)||!Number.isInteger(msg.icon)||!icons[msg.icon])return 'Informe um apelido e escolha uma figurinha.'
+  if(!okName(msg.name)||!Number.isInteger(msg.icon)||!icons[msg.icon])return 'Informe um nome com pelo menos 2 letras e escolha uma figurinha.'
   const name=clean(msg.name)
+  if(roster(s).filter(p=>!p.out).length<UNIQUE&&roster(s).some(p=>!p.out&&p.icon===msg.icon))return 'Essa figurinha já foi escolhida. Escolha outra.'
   if(roster(s).some(p=>!p.out&&p.name.toLocaleLowerCase('pt-BR')===name.toLocaleLowerCase('pt-BR')&&p.icon===msg.icon))return 'Esse apelido com essa figurinha já está em uso. Troque um dos dois.'
   s.people[key]={name,icon:msg.icon,lane:roster(s).length,team:null,out:false,last:now,since:now,eligible:false,log:{},reaction:{}}
   s.assigned=false
@@ -329,12 +326,13 @@ function csv(s) {
   return '\ufeff'+lines.join('\r\n')
 }
 
-return {VERSION,icons,labels,teamNames,teamIcons,teamColors,norm,clean,okName,idFor,roster,plan,fresh,enter,active,elapsed,left,elapsedAt,question,canStart,teamScore,reactionScore,answer,control,stageLabel,record,personal,personView,stats,rank,project,csv,clamp,shuffled,hash,phase,fullQuestion,questionRecord,closeQuestion,eligible,compare,resolve,lottery}
+return {UNIQUE,VERSION,icons,labels,teamNames,teamIcons,teamColors,norm,clean,okName,idFor,roster,plan,fresh,enter,active,elapsed,left,elapsedAt,question,canStart,teamScore,reactionScore,answer,control,stageLabel,record,personal,personView,stats,rank,project,csv,clamp,shuffled,hash,phase,fullQuestion,questionRecord,closeQuestion,eligible,compare,resolve,lottery}
 })()
 
 // Salas 1.0 continuam usando o algoritmo original abaixo do adaptador. O novo
 // estado é explícito: formação por tamanho, convocações por questão e duas vidas.
 export const VERSION = '1.2.0'
+export const UNIQUE = Legacy.UNIQUE
 export const icons = Legacy.icons
 export const labels = Legacy.labels
 export const teamNames = [...Legacy.teamNames,'Tropomiosina','Retículo','Sarcolema','Túbulo T','Acetilcolina','Receptor','Motoneurônio','Placa motora','Miofibrila','Filamento','Ponte cruzada','Citosol','Mitocôndria','Glicogênio','Fosfato','Sódio','Potássio','Cloreto','Frequência','Recrutamento','Unidade motora','Tensão','Comprimento','Movimento']
@@ -407,11 +405,11 @@ export function fresh(input={},seed=1) {
     format:input.format==='placement'?'placement':'repechage',questions:input.questions===3?3:2,
     sec:Math.round(clamp(input.sec,15,90,30)),review:Math.round(clamp(input.review,8,60,15)),auto:input.auto===true,
     tie:input.tie==='reaction'?'reaction':'knowledge',stimulus:['visual','audio','both'].includes(input.stimulus)?input.stimulus:'both',
-    minutes:Math.round(clamp(input.minutes,1,120,25)),reactionSeconds:40}
+    minutes:Math.round(clamp(input.minutes,1,120,25)),reactionSeconds:40,display:['celular','telao','ambos'].includes(input.display)?input.display:'ambos'}
   cfg.teams=formation(cfg.seats,cfg.teamSize).teams
   const stableSeed=seed>>>0
   return {version:VERSION,cfg,seed:stableSeed,people:{},teams:makeTeams(cfg.teams),questionOrder:bankOrder(stableSeed),cursor:0,
-    phase:'lobby',stage:0,q:-1,current:null,seq:0,rev:0,open:true,draw:0,assigned:false,
+    phase:'lobby',stage:0,q:-1,current:null,seq:0,rev:0,open:cfg.display!=='ambos',draw:0,assigned:false,
     paused:false,began:0,spent:0,limit:0,periods:[],reason:'',done:[],questions:[],groups:[],matches:[],stages:[],placements:{},
     reactionKey:null,startedAt:null,playingTeams:[],waitingTeams:[],roundCount:roundsFor(cfg.teams,cfg.format),roundKind:null,finalReset:false,champion:null,
     timeLimitMs:cfg.minutes*60000,deadlineAt:null,finishKind:null,endedAt:null}
@@ -677,6 +675,12 @@ export function control(s,cmd,now=0,arg=null) {
     s.people[arg.id].team=arg.team;syncTeams(s);return true
   }
   if(cmd==='out'&&s.people[arg]&&!s.people[arg].out){s.people[arg].out=true;if(lobby)invalidateFormation(s);return true}
+  if(cmd==='readmit'&&s.people[arg]?.out){
+    if(lobby&&roster(s).filter(p=>!p.out).length>=s.cfg.seats)return false
+    s.people[arg].out=false;s.people[arg].since=now;s.people[arg].last=now
+    if(lobby)invalidateFormation(s)
+    return true
+  }
   if(cmd==='finish'){
     if(s.phase==='question')closeCurrentQuestion(s,now)
     s.reason=lobby?'Sala encerrada antes do início':'Encerrada pelo professor';s.open=false;s.champion=null;s.playingTeams=[]
@@ -786,3 +790,4 @@ export function csv(s) {
   for(const stage of s.stages)for(const m of stage.matches)lines.push(row([stage.stage+1,m.a,m.b??'Espera',m.winner,m.reason,m.draw?.value??'']))
   return '\ufeff'+lines.join('\r\n')
 }
+export { fullQuestion }
