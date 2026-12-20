@@ -283,3 +283,7 @@ dialog::backdrop{background:#030e21cd;backdrop-filter:blur(5px)}
 }
 
 .tool.info{font:italic 700 1.2rem/1 Georgia,serif;color:inherit}
+
+/* Telão: ocupa a tela inteira e escala a tipografia com a largura da projeção */
+html.tv{font-size:clamp(18px,1.4vw,34px)}
+html.tv main{width:min(96vw,2300px)}

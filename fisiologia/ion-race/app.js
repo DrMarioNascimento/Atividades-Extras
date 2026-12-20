@@ -111,7 +111,7 @@ function identity(){
 async function connect(code,screen=false){
   if(code.length!==5)throw Error('Código incompleto. Confira os cinco caracteres.')
   waiting('Procurando a sala '+code+'…')
-  c=code;mode=screen?'screen':'link'
+  c=code;mode=screen?'screen':'link';document.documentElement.classList.toggle('tv',!!screen)
   try{
     uid=await N.identify()
     const meta=await N.check(c)

@@ -124,6 +124,7 @@ async function connect(c,screen=false){
   uid=await N.identify();const meta=await N.check(code)
   if(!screen&&meta.dono===uid)throw Error('Você conduz esta sala. Use o painel do professor ou abra o telão.')
   context.textContent=(screen?'Telão · ':'Sala ')+code
+  document.documentElement.classList.toggle('tv',!!screen)
   history.replaceState(null,'',screen?'?telao='+code:'?sala='+code)
   let subscribed=false
   viewStops.push(N.watch(N.pub(code),state=>{

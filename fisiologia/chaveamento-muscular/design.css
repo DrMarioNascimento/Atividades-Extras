@@ -26,3 +26,9 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}
 @media(max-width:350px){.team-overview{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:650px){.lobby{grid-template-columns:minmax(0,1fr)}.invite{grid-template-columns:minmax(0,1fr) 120px}}
 @media(max-width:350px){.invite{grid-template-columns:minmax(0,1fr) 105px}.invite .digits{font-size:2.9rem;letter-spacing:.08em}.invite-actions .btn,.invite-actions button{min-width:0;padding-inline:10px}}
+
+/* Telão: ocupa a tela inteira e escala a tipografia com a largura da projeção */
+html.tv{font-size:clamp(20px,1.45vw,36px)}
+html.tv #app{width:min(96vw,2300px);max-width:none;margin:16px auto 20px}
+html.tv .lobby{grid-template-columns:minmax(0,26vw) minmax(0,1fr)}
+html.tv .digits{font-size:min(6rem,4.9vw)}
