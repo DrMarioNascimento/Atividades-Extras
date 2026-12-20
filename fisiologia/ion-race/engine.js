@@ -2,8 +2,8 @@
 // Rotas: '01' sai, '10' entra, '00' ou '11' fica no compartimento de origem.
 export const atoms={n:'Na⁺',k:'K⁺',w:'H₂O',g:'Glicose',p:'Proteína',o:'O₂',c:'CO₂',a:'Ca²⁺'}
 export const names={n:'sódio',k:'potássio',w:'água',g:'glicose',p:'proteína',o:'oxigênio',c:'gás carbônico',a:'cálcio'}
-export const icons=['🦊','🐨','🐸','🦉','🐙','🦁','🐼','🐝','🔬','🧬','🦴','💪','⚡','🧠','🫀','🫁']
-export const labels=['Raposa','Coala','Sapo','Coruja','Polvo','Leão','Panda','Abelha','Microscópio','DNA','Osso','Braço','Raio','Cérebro','Coração','Pulmões']
+export const icons=['🦊', '🐨', '🦉', '🐙', '🦁', '🐼', '🐝', '🐯', '🐱', '🐰', '🐻', '🐧', '🦋', '🐢', '🐬', '🦈', '🦅', '🐘', '🦒', '🐵', '🦄', '🐞', '🦜', '🐳', '🔬', '🧬', '🦴', '💪', '⚡', '🧠', '🫀', '🫁', '🧪', '🚀', '🌟', '🔥', '🏆', '⚽', '🏀', '🍀']
+export const labels=['Raposa', 'Coala', 'Coruja', 'Polvo', 'Leão', 'Panda', 'Abelha', 'Tigre', 'Gato', 'Coelho', 'Urso', 'Pinguim', 'Borboleta', 'Tartaruga', 'Golfinho', 'Tubarão', 'Águia', 'Elefante', 'Girafa', 'Macaco', 'Unicórnio', 'Joaninha', 'Papagaio', 'Baleia', 'Microscópio', 'DNA', 'Osso', 'Braço', 'Raio', 'Cérebro', 'Coração', 'Pulmões', 'Tubo de ensaio', 'Foguete', 'Estrela', 'Fogo', 'Troféu', 'Bola de futebol', 'Bola de basquete', 'Trevo']
 export const modes=['Hipotônico','Hipertônico']
 export const sides=['Esquerda','Direita'],volumes=['Aumenta','Diminui','Fica igual']
 const leak={n:'10',k:'01'},stop={n:'11',k:'00'},pump={n:'01',k:'10'}
@@ -34,13 +34,14 @@ export const bank=[
 export const hasVolume=b=>b.volume!==null
 export const norm=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5)
 export const clean=s=>String(s??'').normalize('NFC').replace(/[\x00-\x1f\x7f<>‌​‍‎‏‪-‮⁦-⁩]/gu,'').trim().replace(/\s+/g,' ').slice(0,18)
-export const okName=s=>typeof s==='string'&&clean(s).length>0&&/[\p{L}\p{N}]/u.test(clean(s))
+export const okName=s=>typeof s==='string'&&(clean(s).match(/[\p{L}\p{N}]/gu)||[]).length>=2
+export const UNIQUE=40
 export function fresh(cfg,seed) {
   const order=Array.from({length:cfg.count},(_,i)=>i)
   // Mantém os pares de comparação em ordem e alterna a orientação da membrana.
   let x=seed
   const flips=order.map((_,i)=>{ if(i%2===0)x=(Math.imul(x,1664525)+1013904223)>>>0;return ((x>>>26)&1)^(i%2) })
-  return {cfg,seed,order,flips,people:{},phase:'lobby',r:-1,rev:0,seq:0,open:true,draw:0,paused:false,done:[],began:0,limit:0,spent:0,reason:''}
+  return {cfg,seed,order,flips,people:{},barred:{},phase:'lobby',r:-1,rev:0,seq:0,open:cfg.display!=='ambos',draw:0,paused:false,done:[],began:0,limit:0,spent:0,reason:''}
 }
 export const roster=s=>Object.values(s.people)
 export const idFor=u=>'u_'+u
@@ -63,15 +64,16 @@ export function task(s,p,r=s.r,v=s.phase==='volume'){
 export function enter(s,uid,msg,now){
   let key=idFor(uid),p=s.people[key]
   if(s.phase==='end')return 'A partida terminou. Peça o código da próxima sala.'
+  if(s.barred?.[key])return 'O professor retirou você da sala. Peça a ele para liberar sua volta.'
   if(p){
-    if(p.out&&!msg.returning)return 'Você foi retirado da sala. Use Voltar à sala para retornar.'
-    if(p.out){p.out=false;p.since=now}
+    if(p.out)return 'O professor retirou você da sala. Peça a ele para liberar sua volta.'
     p.last=now;return ''
   }
   if(!s.open||s.phase!=='lobby')return 'Sala fechada para novas entradas. Quem já entrou pode voltar.'
   if(roster(s).length>=s.cfg.seats)return 'Sala lotada. Peça ao professor para conferir as vagas.'
-  if(!okName(msg.name)||!Number.isInteger(msg.icon)||!icons[msg.icon])return 'Informe um apelido e escolha uma figurinha.'
+  if(!okName(msg.name)||!Number.isInteger(msg.icon)||!icons[msg.icon])return 'Informe um nome com pelo menos 2 letras e escolha uma figurinha.'
   const name=clean(msg.name)
+  if(roster(s).length<UNIQUE&&roster(s).some(v=>v.icon===msg.icon))return 'Essa figurinha já foi escolhida. Escolha outra.'
   if(roster(s).some(v=>v.name.toLocaleLowerCase('pt-BR')===name.toLocaleLowerCase('pt-BR')&&v.icon===msg.icon))return 'Esse apelido com essa figurinha já está em uso. Troque um dos dois.'
   s.people[key]={name,icon:msg.icon,lane:roster(s).length,atom:'',last:now,since:now,out:false,log:{}}
   return ''
@@ -106,8 +108,15 @@ export function control(s,cmd,now,arg){
     s.people[arg].atom=s.people[arg].atom==='k'?'n':'k';return true
   }
   if(cmd==='out'&&s.people[arg]){
+    const {name,icon}=s.people[arg]
+    s.barred??={};s.barred[arg]={name,icon}
     if(lobby)delete s.people[arg]
     else s.people[arg].out=true
+    return true
+  }
+  if(cmd==='readmit'&&(s.barred?.[arg]||s.people[arg]?.out)){
+    if(s.barred)delete s.barred[arg]
+    if(s.people[arg]){s.people[arg].out=false;s.people[arg].since=now;s.people[arg].last=now}
     return true
   }
   if(cmd==='finish'){

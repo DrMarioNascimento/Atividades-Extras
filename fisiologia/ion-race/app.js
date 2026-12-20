@@ -1,11 +1,14 @@
 import * as E from './engine.js'
-import * as N from './network.js'
+import * as Real from './network.js'
+import * as Fake from './simnet.js'
+const SIM=new URLSearchParams(location.search).has('sim')&&window.parent!==window
+const N=SIM?Fake:Real
 import {codeSVG} from './qr.js'
 import {paint} from './scene.js'
 const $=s=>document.querySelector(s),app=$('#app'),pop=$('#pop'),label=$('#label')
 pop.addEventListener('close',()=>{if(!pop.open)pop.innerHTML=''})
 const params=new URLSearchParams(location.search)
-let c='',uid,host,S,P,mode='',clock=Date.now,icon=-1,staged=-1,pending='',lastPhase='',lastSound='',notice,selected=0,sound=false,ctx,joined=false,watching=false
+let c='',uid,host,S,P,mode='',clock=Date.now,icon=-1,staged=-1,pending='',lastPhase='',lastSound='',notice,selected=0,sound=false,ctx,joined=false,watching=false,telaoAt=0
 const h=x=>String(x??'').replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]))
 const svg=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`
 const lock=svg('M5 10h14v11H5zM8 10V7a4 4 0 018 0v3m-4 4v3')
@@ -72,9 +75,10 @@ function home(){
   page('home',`<section class="hero">${tag('<i class="stripe"></i> Fisiologia celular · Unidade 1')}<h1 class="wordmark" aria-label="Íon Race">ÍON <em>RACE</em></h1>
   <p>Você é a partícula. Leia a membrana e escolha de que lado vai terminar.</p><canvas id="cover" aria-hidden="true"></canvas></section>
   <div class="stack doors"><section class="panel door"><h2>${person} Participar</h2>${codeForm(false)}</section>
-  <section class="panel door"><h2>${lock} Conduzir</h2>${btn('teacher','Entrar como professor','wide')}${btn('screen',tv+' Abrir telão','ghost wide')}</section></div>`,'home')
+  <section class="panel door"><h2>${lock} Conduzir</h2>${btn('teacher',lock+' <span>Só o Professor tem a chave</span>','wide teacherkey')}${btn('screen',tv+' Abrir telão','ghost wide')}</section></div>`,'home')
   N.boot().catch(()=>{})
 }
+const displayHelp={celular:'Você comanda pelo celular. A sala já nasce aberta; QR e código ficam aqui.',telao:'Esta tela é o painel e o telão. A sala nasce aberta; QR e código aparecem aqui para projetar.',ambos:'Você comanda pelo celular e a turma vê o telão. A sala nasce travada: conecte o telão e toque em Liberar entrada.'}
 function setup(){
   mode='setup';label.textContent='Condução privada'
   const saved=E.norm(storage('host'))
@@ -85,8 +89,9 @@ function setup(){
   <label>Alunos previstos<input id="seats" type="number" min="1" max="80" step="1" value="35" required></label>
   <label>Percurso<select id="count">${[8,12,16,20].map(n=>`<option value="${n}" ${n===12?'selected':''}>${n} rodadas · ~${n*1.25} min</option>`).join('')}</select></label>
   <label>Segundos por decisão<select id="seconds"><option>10</option><option>8</option><option>15</option><option>20</option></select></label>
+  <label>Como você conduz<select id="display"><option value="celular">Só celular</option><option value="telao">Só telão</option><option value="ambos" selected>Celular + telão</option></select></label>
   <label>Após explicar<select id="auto"><option value="0">Eu avanço</option><option value="1">Avançar em 25 s</option></select></label></div>
-  <p class="small">Um aparelho por aluno. Hipotônico e Hipertônico são nomes dos níveis. A estimativa inclui 10 s de leitura, 8 a 20 s por resposta, comentários e fechamento. Mantenha este painel ativo durante a corrida.</p>
+  <p class="small" id="displayHelp"></p><p class="small">Um aparelho por aluno. Hipotônico e Hipertônico são nomes dos níveis. A estimativa inclui 10 s de leitura, 8 a 20 s por resposta, comentários e fechamento. Mantenha este painel ativo durante a corrida.</p>
   <button class="primary">Criar sala ${arrow}</button></form>
   <details data-id="resume" ${saved?'open':''}><summary>Retomar sala</summary><form class="row" id="resume"><input aria-label="Código para retomar" class="code" maxlength="5" style="width:175px" value="${saved}" required><button>Retomar sala</button></form></details>`,'setup')
 }
@@ -97,16 +102,29 @@ async function lead(code){
   mode='host';label.textContent='Professor · '+c
   try{host=await N.host(c,uid,(s,now)=>{S=s;clock=now;render()},fail);storage('host',c)
     history.replaceState(null,'','?professor='+c)
+    N.watchTelao(c,t=>{telaoAt=t;if(S&&S.phase==='lobby'&&mode==='host')render()},()=>{})
+    setInterval(()=>{if(S&&S.phase==='lobby'&&mode==='host'&&S.cfg.display==='ambos')render()},15000)
   }catch(e){setup();throw e}
 }
 function identity(){
   mode='name';label.textContent='Sala '+c
   icon=Number(storage('icon')??-1)
   page('narrow panel stack',`${tag('Íon Race · Sala '+c)}<h1>Quem vai correr?</h1>
-  <form class="stack" id="identity"><label>Sua identificação<input id="nick" maxlength="18" placeholder="Nome ou apelido" value="${h(storage('name'))}" autocomplete="off" required></label>
+  <form class="stack" id="identity"><label>Sua identificação<input id="nick" maxlength="18" minlength="2" placeholder="Nome ou apelido (mínimo 2 letras)" value="${h(storage('name'))}" autocomplete="off" required></label>
   <p id="pick-label">Escolha uma figurinha</p>
   <div class="avatars" role="group" aria-labelledby="pick-label">${E.icons.map((v,i)=>btn('icon',v,'option',`data-key="${i}" aria-label="${E.labels[i]}" aria-pressed="${i===icon}"`)).join('')}</div>
   <small>Seu apelido e sua figurinha aparecem para a turma na entrada e no ranking.</small><button class="primary">Entrar ${arrow}</button></form>${homeLink()}`,'identity')
+  markTaken()
+}
+// Até 40 alunos cada figurinha é de uma pessoa só: as já escolhidas ficam cinza. Acima de 40, pode repetir.
+function markTaken(){
+  if(mode!=='name'||!S)return
+  const used=(S.list||[]).length<E.UNIQUE?new Set((S.list||[]).map(p=>p.icon)):new Set()
+  document.querySelectorAll('.avatars [data-do=icon]').forEach(b=>{
+    const i=Number(b.dataset.key),taken=used.has(i)&&i!==icon
+    b.disabled=taken;b.classList.toggle('taken',taken)
+    if(taken)b.setAttribute('aria-label',E.labels[i]+' (já escolhida)')
+  })
 }
 async function connect(code,screen=false){
   if(code.length!==5)throw Error('Código incompleto. Confira os cinco caracteres.')
@@ -117,6 +135,7 @@ async function connect(code,screen=false){
     const meta=await N.check(c)
     if(!screen&&uid===meta.dono)throw Error('Você conduz esta sala. Abra o telão para projetar ou use o painel do professor.')
     label.textContent=(screen?'Telão · ':'Sala ')+c
+    if(screen){const ping=()=>N.beacon(c).catch(()=>{});ping();setInterval(ping,20000)}
     N.watch(N.pub(c),s=>{
       if(!s)return
       if(S?.seq!==s.seq){staged=-1;pending=''}
@@ -128,6 +147,7 @@ async function connect(code,screen=false){
       if(screen||joined)render()
       else if(mode==='link'&&!watching){watching=true;N.watch(N.view(c,uid),accept,fail)}
       else if(mode==='name'&&(!s.open||s.phase!=='lobby'))unavailable()
+      else if(mode==='name')markTaken()
     },fail)
   }catch(e){
     page('narrow panel stack',`<h1>Confira a sala</h1><p>${h(problem(e))}</p>${btn('retry','Tentar novamente','primary')}${homeLink()}`,'fail')
@@ -139,9 +159,13 @@ function unavailable(){
   page('narrow panel stack',`<h1>Sala ${c}</h1><p>${why}</p>${btn('retry','Verificar novamente','primary')}${homeLink()}`,'closed')
 }
 function accept(p){
+  if(p?.readmitted){
+    if(S.phase==='lobby')return identity()
+    return
+  }
   if(p?.out||p?.error){
     joined=false;mode='removed';P=null
-    page('narrow panel stack',`<h1>Sala ${c}</h1><p>${h(p.error||'O professor retirou você da sala. Você pode retornar com o mesmo código.')}</p>${btn('return',p.out?'Voltar à sala':'Tentar novamente','primary')}${homeLink()}`,'removed')
+    page('narrow panel stack',`<h1>Sala ${c}</h1><p>${h(p.error||'O professor retirou você da sala. Peça a ele para liberar sua volta. Esta tela muda sozinha quando ele liberar.')}</p>${p.error?btn('return','Tentar novamente','primary'):''}${homeLink()}`,'removed')
     return
   }
   if(!p){
@@ -184,9 +208,21 @@ function lobby(){
   const list=teacher?privateList():`<div class="row scroll">${S.list.map(p=>`<span class="slab">${ava(p)}</span>`).join('')}</div>`
   return `<div class="two"><div class="panel">${invite(!teacher)}</div><div class="stack"><div class="between">${tag('Íon Race · '+E.modes[cfg.mode])}<span>${cfg.count} rodadas · ${cfg.sec} s</span></div>
   <h1>${size} de ${cfg.seats} na sala</h1><p>${S.open?'Entradas abertas':'Novas entradas fechadas'} · ${cfg.seats-size} vagas</p>
-  ${teacher?`<div class="row">${btn('gate',S.open?'Fechar novas entradas':'Reabrir entradas','ghost')}${btn('draw',S.draw?'Sortear de novo':'Sortear partículas','',size?'':'disabled')}</div>
+  ${teacher?`${telaoStatus()}<div class="row">${btn('gate',S.open?'Fechar novas entradas':'Liberar entrada',S.open?'ghost':'gold')}${btn('draw',S.draw?'Sortear de novo':'Sortear partículas','',size?'':'disabled')}</div>
     ${btn('start','Iniciar partida '+arrow,'gold',size&&people.every(p=>p.atom)?'':'disabled')}<small>${!size?'Aguarde os alunos.':people.some(p=>!p.atom)?'Sorteie as partículas após a última entrada.':cfg.mode?'Confira a primeira partícula de cada aluno.':'Toque no íon para ajustar o sorteio.'}</small>`:rules}
-    ${list}${teacher?exitControls():''}</div></div>`
+    ${list}${teacher?barredList()+exitControls():''}</div></div>`
+}
+function telaoStatus(){
+  const d=S.cfg.display
+  if(d==='celular')return `<p class="small">Modo só celular: a sala já recebe alunos.</p>`
+  if(d==='telao')return `<p class="small">Modo só telão: projete esta tela. Os controles ficam aqui, só você os vê se projetar em outra janela.</p>`
+  const on=Date.now()-telaoAt<45000
+  return `<p class="small ${on?'good':''}" id="telaoOn">${on?'✓ Telão conectado.':'Telão ainda não conectado. Abra o telão e depois libere a entrada.'}</p>`
+}
+function barredList(){
+  const b=Object.entries(S.barred||{})
+  if(!b.length)return ''
+  return `<section class="stack"><h3>Retirados da sala</h3>${b.map(([id,p])=>`<div class="line"><span class="grow">${ava(p)}</span>${btn('readmit','Liberar volta','ghost',`data-key="${h(id)}"`)}</div>`).join('')}</section>`
 }
 function privateList(){
   const lobby=S.phase==='lobby'
@@ -198,12 +234,12 @@ function privateList(){
     ${p.out?'':btn('remove','×','ghost danger',`data-key="${h(id)}" aria-label="Expulsar ${h(p.name)} da sala"`)}</div>`
   }).join('')}</div>`
 }
-const exitControls=()=>`<div class="row">${btn('quit','Sair do painel','ghost')}${btn('finish','Encerrar sala','ghost danger')}</div>`
+const exitControls=()=>`<div class="row">${btn('quit','Sair sem encerrar','ghost')}${btn('finish','Encerrar aula','ghost danger')}</div>`
 function hostPanel(){
   const q=E.round(S),n=E.roster(S).filter(p=>E.active(S)&&p.log[E.task(S,p).key]).length
   return `<div class="two"><div class="stack"><section class="panel stack">
   ${tag('Condução · '+c)}<h1>Rodada ${S.r+1} / ${S.cfg.count}</h1>${timer()}<h3>${q.title}</h3><p>${q.gate}</p>
-  <div class="spread">${btn(S.paused?'resume':'pause',S.paused?'Retomar':'Pausar','primary')}${btn('next','Avançar','',S.paused?'disabled':'')}</div>
+  <div class="spread">${btn(S.paused?'resume':'pause',S.paused?'Retomar':'Pausar','primary')}${btn('askNext','Ir para outra etapa','',S.paused?'disabled':'')}</div>
   ${S.phase==='feedback'?`<p>${q.why}</p>${collective(E.project(S))}`:''}
   ${exitControls()}</section><details data-id="invite"><summary>Convite, QR e telão</summary>${invite(false)}</details></div>
   <section class="stack"><h2>${E.active(S)?n+' de '+E.roster(S).length+' enviaram':'Acompanhar a turma'}</h2>${privateList()}<small>Após 60 s sem contato, aparece “Sem sinal”. O código continua válido para retorno.</small></section></div>`
@@ -320,6 +356,9 @@ function exportFile(){
 }
 function choose(sel,b){document.querySelectorAll(sel).forEach(el=>el.setAttribute('aria-pressed',String(el===b)))}
 document.addEventListener('input',e=>{if(e.target.matches('.code'))e.target.value=E.norm(e.target.value)})
+document.addEventListener('change',e=>{if(e.target.id==='display'&&$('#displayHelp'))$('#displayHelp').textContent=displayHelp[e.target.value]})
+document.addEventListener('DOMContentLoaded',()=>{})
+new MutationObserver(()=>{if($('#display')&&$('#displayHelp')&&!$('#displayHelp').textContent)$('#displayHelp').textContent=displayHelp[$('#display').value]}).observe(document.body,{childList:true,subtree:true})
 document.addEventListener('submit',async e=>{
   e.preventDefault()
   const f=e.target,b=e.submitter||f.querySelector('button:last-child')
@@ -332,7 +371,7 @@ document.addEventListener('submit',async e=>{
       location.assign(linkWith(code,f.id==='projection'))
     }else if(f.id==='identity')await submitName($('#nick').value)
     else if(f.id==='setup'){
-      const cfg={mode:selected,count:+$('#count').value,seats:+$('#seats').value,sec:+$('#seconds').value,read:10,review:25,auto:!!+$('#auto').value}
+      const cfg={mode:selected,count:+$('#count').value,seats:+$('#seats').value,sec:+$('#seconds').value,read:10,review:25,auto:!!+$('#auto').value,display:$('#display').value}
       b.textContent='Criando sala…'
       await lead(await N.create(cfg,uid))
     }else if(f.id==='resume')await lead(E.norm(f.querySelector('input').value))
@@ -357,6 +396,7 @@ document.addEventListener('click',async e=>{
       if(S.phase==='end')return unavailable()
       if(S.phase==='lobby'){identity();break}
       icon=Number(storage('icon'));await submitName(storage('name')||'Retorno');break
+    case 'readmit':host.command('readmit',k);break
     case 'level':selected=+k;choose('[data-do=level]',b);break
     case 'icon':icon=+k;choose('[data-do=icon]',b);break
     case 'copy':
@@ -371,14 +411,16 @@ document.addEventListener('click',async e=>{
       try{await N.request(c,uid,{cmd:'pick',key:t.key,pick})}catch(err){if(pending===t.key){pending='';render()}throw err}
       break
     }
-    case 'quit':dial('Sair do painel?',`<p>A sala fica salva. Os avanços dependem deste painel. Retome pelo código ${c} com a mesma conta.</p>${homeLink('Sair do painel')}`);break
-    case 'finish':dial('Encerrar a sala?',`<p>As escolhas já recebidas serão incluídas no balanço. A partida não poderá continuar.</p>${btn('confirmFinish','Encerrar e ver balanço','danger')}`);break
-    case 'remove':dial('Expulsar da sala?',`<p>${ava(S.people[k])} poderá voltar com o mesmo código. ${S.phase==='lobby'?'A vaga será liberada.':'O progresso fica associado ao aparelho do participante.'}</p>${btn('out','Confirmar retirada','danger',`data-key="${h(k)}"`)}`);break
+    case 'quit':dial('Sair sem encerrar?',`<p>A sala fica salva, mas a partida só avança com este painel aberto. Retome pelo código ${c} com a mesma conta.</p>${homeLink('Sair do painel')}`);break
+    case 'finish':dial('Encerrar a aula?',`<p>As escolhas já recebidas serão incluídas no balanço. A partida não poderá continuar.</p>${btn('confirmFinish','Encerrar e ver balanço','danger')}`);break
+    case 'remove':dial('Expulsar da sala?',`<p>${ava(S.people[k])} só volta se você liberar. ${S.phase==='lobby'?'A vaga será liberada.':'O progresso fica guardado.'}</p>${btn('out','Confirmar retirada','danger',`data-key="${h(k)}"`)}`);break
+    case 'askNext':dial('Ir para outra etapa?',`<p>${S.phase==='feedback'?'A turma vai para a próxima rodada.':'As respostas já enviadas ficam registradas e a turma passa para a próxima etapa.'}</p>${btn('next','Sim, ir agora','primary')}`);break
     case 'mirror':mirror(+k);break
     case 'mirrorPick':mirror(+k,+b.dataset.pick);break
     case 'dismiss':pop.close();break
     case 'out':case 'confirmFinish':pop.close();host.command(a==='out'?'out':'finish',k);break
-    case 'start':case 'gate':case 'next':case 'pause':case 'resume':case 'draw':case 'swap':
+    case 'next':pop.open&&pop.close()
+    case 'start':case 'gate':case 'pause':case 'resume':case 'draw':case 'swap':
       b.disabled=true;host.command(a,k);setTimeout(()=>{if(b.isConnected)b.disabled=false},1400);break
     case 'csv':exportFile();break
     }

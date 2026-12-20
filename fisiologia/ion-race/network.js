@@ -1,11 +1,11 @@
 import * as E from './engine.js'
 const CONFIG = {
-  apiKey: 'AIzaSyAWdvFCIOXWTOU4J1KP5CK-Z_nB4Ppo5ko',
-  authDomain: 'deriva-32857.firebaseapp.com',
-  projectId: 'deriva-32857',
-  storageBucket: 'deriva-32857.firebasestorage.app',
-  messagingSenderId: '600378861247',
-  appId: '1:600378861247:web:2fddc5e36eefd34e42c80a',
+  apiKey: 'AIzaSyCDpYpar6S9X1uQvjm8yf4WXJGxXHxZLNM',
+  authDomain: 'atividades-extras-e40b6.firebaseapp.com',
+  projectId: 'atividades-extras-e40b6',
+  storageBucket: 'atividades-extras-e40b6.firebasestorage.app',
+  messagingSenderId: '220943378937',
+  appId: '1:220943378937:web:7c24574644d58a760bf528',
 }
 const sdk='https://www.gstatic.com/firebasejs/11.10.0/firebase-'
 let fs,db,au,auth,ready
@@ -36,7 +36,8 @@ export async function identify(){
   if(!auth.currentUser)await au.signInAnonymously(auth)
   return auth.currentUser.uid
 }
-const root=c=>'salas/'+c
+// Salas de jogo do padrão de sala de aula: coleção própria 'jogos', separada das salas das Operações.
+const root=c=>'jogos/'+c
 export const pub=c=>root(c)+'/pub/ion'
 export const view=(c,u)=>root(c)+'/visoes/'+u
 const mem=c=>root(c)+'/kv/ion'
@@ -48,6 +49,14 @@ export async function check(c){
   const meta=await get(root(c))
   if(!meta||meta.jogo!=='ion-race')throw Error('Sala do Íon Race não encontrada. Confira o código.')
   return meta
+}
+// Presença do telão: o telão carimba a hora; o painel do professor só confere se está recente.
+export const beacon=c=>fs.setDoc(doc(root(c)+'/presenca/telao'),{em:nowStamp()})
+export function watchTelao(c,cb,fail){
+  return fs.onSnapshot(doc(root(c)+'/presenca/telao'),s=>{
+    const t=s.data()?.em
+    cb(t?.toMillis?t.toMillis():0)
+  },fail)
 }
 export async function request(c,uid,m){
   const ref=fs.collection(db,root(c)+'/pedidos')
@@ -141,6 +150,7 @@ export async function host(c,uid,onState,fail){
             changed=shared=true
             if(cmd==='draw')for(const [key,p] of Object.entries(s.people))views.set(key.slice(2),p)
             if(cmd==='swap'||cmd==='out')views.set(arg.slice(2),s.people[arg]||{out:true})
+            if(cmd==='readmit')views.set(arg.slice(2),s.people[arg]||{readmitted:true})
           }
         }
         if(changed){s.rev++;t.set(ref,{...encode(s),session})}

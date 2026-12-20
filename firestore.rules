@@ -42,5 +42,58 @@ service cloud.firestore {
         allow delete: if false;
       }
     }
+
+    /* ---- Salas de jogo do padrão "Sala de Aula" (Íon Race, Chaveamento, OSTEON) ----
+       Coleção própria "jogos": não mexe nas salas das Operações (coleção "salas").
+       O "cérebro" da sala roda no navegador de quem conduz (dono). O aluno nunca lê o estado completo:
+       lê só a própria visão; o telão lê só a visão pública. */
+    function mestreGoogle() {
+      return signedIn()
+        && request.auth.token.firebase.sign_in_provider == 'google.com'
+        && emailMestre();
+    }
+    function jogoPath(c) { return /databases/$(database)/documents/jogos/$(c); }
+    function donoJogo(c) { return signedIn() && exists(jogoPath(c)) && get(jogoPath(c)).data.dono == request.auth.uid; }
+    function minhaVisao(d) { return d == null || d.data.uid == request.auth.uid; }
+
+    match /jogos/{c} {
+      allow get: if signedIn();
+      allow list: if false;
+      allow create: if mestreGoogle() && c.matches('^[A-Z0-9]{5}$')
+        && request.resource.data.keys().hasOnly(['jogo','dono','em'])
+        && request.resource.data.dono == request.auth.uid
+        && request.resource.data.jogo is string && request.resource.data.jogo.size() < 30;
+      allow update: if donoJogo(c) && request.resource.data.dono == resource.data.dono;
+      allow delete: if donoJogo(c);
+
+      match /kv/{k} { allow read, write: if donoJogo(c); }
+
+      match /pub/{x} {
+        allow get: if signedIn();
+        allow write: if donoJogo(c);
+      }
+
+      match /visoes/{aluno} {
+        allow get: if signedIn() && minhaVisao(resource);
+        allow write: if donoJogo(c);
+      }
+
+      match /pedidos/{p} {
+        allow create: if signedIn() && exists(jogoPath(c))
+          && request.resource.data.keys().hasOnly(['uid','tipo','j','em'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.tipo in ['entrar','aluno']
+          && request.resource.data.j is string && request.resource.data.j.size() < 20000
+          && request.resource.data.em == request.time;
+        allow read, delete: if donoJogo(c);
+      }
+
+      match /presenca/{x} {
+        allow get: if donoJogo(c);
+        allow create, update: if signedIn() && exists(jogoPath(c))
+          && request.resource.data.keys().hasOnly(['em']) && request.resource.data.em == request.time;
+        allow delete: if donoJogo(c);
+      }
+    }
   }
 }
