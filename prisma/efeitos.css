@@ -1,4 +1,4 @@
-/* Efeitos leves sobre a pintura: fumaça do café e brilho na água da janela.
+/* Efeitos leves sobre a pintura: fumaça do café e barco da janela.
    Não interferem nos cliques (pointer-events:none) e respeitam "reduzir movimento". */
 .fx{position:absolute;pointer-events:none;overflow:hidden}
 .fx i{position:absolute;display:block}
@@ -7,12 +7,9 @@
 .fx-steam i:nth-child(2){left:18%;animation-delay:1.5s;animation-duration:5.2s}
 .fx-steam i:nth-child(3){left:56%;animation-delay:3s;animation-duration:4.9s}
 @keyframes fx-steam{0%{transform:translate(0,0) scale(.6);opacity:0}18%{opacity:.7}60%{transform:translate(-30%,-120%) scale(1.15);opacity:.4}100%{transform:translate(25%,-230%) scale(1.5);opacity:0}}
-.fx-water{left:5.6%;top:55.5%;width:31.2%;height:9.6%;-webkit-mask-image:linear-gradient(90deg,#0000,#000 12%,#000 88%,#0000);mask-image:linear-gradient(90deg,#0000,#000 12%,#000 88%,#0000);mix-blend-mode:screen}
-.fx-water i{left:-50%;width:200%;height:100%;background:repeating-linear-gradient(100deg,#fff0 0 9%,#ffffffb8 10% 11.5%,#fff0 13% 24%);background-size:50% 100%;opacity:.3;animation:fx-water 14s linear infinite}
-.fx-water i:nth-child(2){top:34%;height:66%;opacity:.2;background-size:36% 100%;animation-duration:22s;animation-direction:reverse}
-@keyframes fx-water{to{transform:translateX(25%)}}
 @media(prefers-reduced-motion:reduce){.fx i{animation:none}.fx-steam{display:none}}
 /* Barco novo sobre o barco pintado, com balanço bem leve */
-.fx-boat{left:17.4%;top:40.4%;width:7%;height:auto;aspect-ratio:622/640;overflow:visible;transform-origin:50% 92%;animation:fx-boat 6s ease-in-out infinite}
+.world .fx-boat{left:16.6%;top:37.5%;width:8.6%;height:auto;aspect-ratio:622/640;overflow:visible;transform-origin:50% 92%;animation:fx-boat 6s ease-in-out infinite}
 @keyframes fx-boat{0%,100%{transform:translateY(0) rotate(-.8deg)}50%{transform:translateY(.25%) rotate(.8deg)}}
-@media(prefers-reduced-motion:reduce){.fx-boat{animation:none}}
+@media(prefers-reduced-motion:reduce){.world .fx-boat{animation:none}}
+.world .fx-clean{left:17.57%;top:40.96%;width:6.4%;height:12.23%;overflow:visible}
