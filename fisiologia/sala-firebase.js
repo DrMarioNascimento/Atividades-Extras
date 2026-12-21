@@ -159,6 +159,10 @@ function css() {
 .ae-emoji{display:grid!important;grid-template-columns:repeat(8,1fr);gap:5px!important}
 .ae-emoji button{width:auto!important;height:40px!important;font-size:21px!important;padding:0}
 .ae-emoji button.taken{opacity:.22;filter:grayscale(1);cursor:not-allowed}
+.ae-emoji button{background:linear-gradient(180deg,#fffef9,#eae1c8);box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 4px 0 rgba(15,46,36,.18),0 7px 12px rgba(15,46,36,.14);transition:transform .1s,box-shadow .1s;margin-bottom:4px}
+.ae-emoji button:active:not(.taken){transform:translateY(3px);box-shadow:0 1px 0 rgba(15,46,36,.18)}
+.ae-emoji button.on{box-shadow:0 0 0 3px rgba(220,174,91,.55),0 4px 0 #9c7936,0 7px 12px rgba(15,46,36,.14)}
+.ae-emoji button.taken{box-shadow:none}
 .ae-eq.semsinal{opacity:.55}
 .ae-fora{margin-top:10px;font-size:13px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .ae-fora-i{display:inline-flex;gap:6px;align-items:center;padding:4px 8px;border:1.5px solid var(--line);border-radius:10px;background:#fffef9}
