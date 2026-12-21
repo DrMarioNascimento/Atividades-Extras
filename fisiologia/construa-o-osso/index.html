@@ -2270,10 +2270,33 @@ body[data-mode='construtor'] {
   padding: 0;
   margin-bottom: 6px;
 }
+/* 40 emojis: tudo cabe numa tela de celular (8 colunas x 5 linhas) */
 .ost-stickers > div {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 7px;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 4px;
+}
+.ost-stickers label.taken {
+  opacity: 0.28;
+  filter: grayscale(1);
+}
+.ost-stickers label.taken input {
+  cursor: not-allowed;
+}
+.teacherkey {
+  min-height: 48px;
+  border: 1px solid #b79cff;
+  color: #fff;
+  font-weight: 800;
+  border-radius: 12px;
+  background: linear-gradient(#8a5df0, #5b34c4);
+  box-shadow: 0 3px 0 #2c1470, 0 0 18px #8a5df044;
+}
+.teacherkey:disabled {
+  opacity: 0.6;
+}
+.notice.good {
+  border-color: #2f9e8a;
 }
 .ost-stickers label {
   margin: 0;
@@ -2291,9 +2314,9 @@ body[data-mode='construtor'] {
 .ost-stickers span {
   display: grid;
   place-items: center;
-  min-height: 45px;
+  min-height: 38px;
   line-height: 1;
-  font-size: 1.48rem;
+  font-size: 1.25rem;
   border-radius: 11px;
   background: linear-gradient(#213d47, #112b34);
   border: 1px solid #405f67;
@@ -4537,14 +4560,18 @@ body[data-mode='construtor'] {
     };
   }
 
+  const STICKERS = ['🦊', '🐨', '🦉', '🐙', '🦁', '🐼', '🐝', '🐯', '🐱', '🐰', '🐻', '🐧', '🦋', '🐢', '🐬', '🦈', '🦅', '🐘', '🦒', '🐵', '🦄', '🐞', '🦜', '🐳', '🔬', '🧬', '🦴', '💪', '⚡', '🧠', '🫀', '🫁', '🧪', '🚀', '🌟', '🔥', '🏆', '⚽', '🏀', '🍀'],
+    UNIQUE = 40;
   function create(options = {}) {
     let { gameMode, key, f } = settings(options);
+    const display = ['celular', 'telao', 'ambos'].includes(options.display) ? options.display : 'ambos';
     return {
       version: V,
       gameMode,
+      display,
       phase: 'lobby',
       paused: false,
-      open: true,
+      open: display !== 'ambos',
       round: 0,
       total: f.ids.length,
       mode: key,
@@ -4561,21 +4588,30 @@ body[data-mode='construtor'] {
   function addPlayer(s, uid, name, sticker) {
     if (typeof uid !== 'string' || !uid || typeof name !== 'string') return 'Identificação inválida.';
     name = name.trim().slice(0, 22);
+    if (uid !== 'solo' && name.replace(/[^\p{L}\p{N}]/gu, '').length < 2)
+      return 'Digite um nome com pelo menos 2 letras.';
     if (!name) return 'Digite um apelido.';
     if (s.phase === 'finished') return 'Esta sessão terminou.';
     if (s.players[uid]) {
+      if (s.players[uid].barred)
+        return 'O professor retirou você da sala. Peça a ele para liberar sua volta.';
       if (s.phase !== 'lobby' && s.players[uid].team === null)
         return 'Participante fora do sorteio desta partida.';
       restore(s, uid);
       return null;
     }
     if (s.phase !== 'lobby' || !s.open)
-      return 'Novas entradas estão fechadas. Retorne com a identidade original.';
+      return s.phase === 'lobby'
+        ? 'Sala fechada. Aguarde o professor liberar a entrada.'
+        : 'A partida já começou. Novas entradas estão fechadas.';
     if (Object.keys(s.players).length >= 48) return 'Sala cheia (48 participantes).';
+    if (uid !== 'solo' && Object.keys(s.players).length < UNIQUE &&
+        Object.values(s.players).some((x) => x.sticker === sticker))
+      return 'Essa figurinha já foi escolhida. Escolha outra.';
     s.players[uid] = {
       id: uid,
       name,
-      sticker: ['🦊', '🐙', '🦉', '🐢', '🐬', '🦋'].includes(sticker) ? sticker : '🦊',
+      sticker: STICKERS.includes(sticker) ? sticker : '🦊',
       active: true,
       team: null,
       coins: 1,
@@ -5696,6 +5732,7 @@ body[data-mode='construtor'] {
     let p = s.players[uid];
     if (!p) return false;
     p.active = false;
+    p.barred = true;
     let t = s.teams[p.team];
     if (t) {
       for (let r of roleIds) if (t.actions[r]?.uid === uid) delete t.actions[r];
@@ -5711,6 +5748,7 @@ body[data-mode='construtor'] {
     if (!s.players[uid] || s.phase === 'finished' || (s.phase !== 'lobby' && s.players[uid].team === null))
       return false;
     s.players[uid].active = true;
+    delete s.players[uid].barred;
     let t = s.teams[s.players[uid].team];
     if (t) fillVacancies(t, s);
     return true;
@@ -5805,6 +5843,7 @@ body[data-mode='construtor'] {
       total: s.total,
       mission: { id: missionId(s), title: m.title, tag: m.tag, story: m.story, event: eventText(s) },
       count: Object.values(s.players).filter((p) => p.active).length,
+      taken: Object.values(s.players).map((p) => p.sticker).filter(Boolean),
       deadline: s.deadline || null,
       remaining: s.remaining || null,
       teams: s.teams.map((t) => publicTeam(t, s)),
@@ -5933,6 +5972,8 @@ body[data-mode='construtor'] {
     ranking,
     create,
     addPlayer,
+    STICKERS,
+    UNIQUE,
     groupPlayers,
     moveMember,
     begin,
@@ -6114,12 +6155,12 @@ window.OsteonNet = (() => {
     PREFIX = 'OT',
     SDK = 'https://www.gstatic.com/firebasejs/12.17.1',
     CONFIG = {
-      apiKey: 'AIzaSyAWdvFCIOXWTOU4J1KP5CK-Z_nB4Ppo5ko',
-      authDomain: 'deriva-32857.firebaseapp.com',
-      projectId: 'deriva-32857',
-      storageBucket: 'deriva-32857.firebasestorage.app',
-      messagingSenderId: '600378861247',
-      appId: '1:600378861247:web:2fddc5e36eefd34e42c80a'
+      apiKey: 'AIzaSyCDpYpar6S9X1uQvjm8yf4WXJGxXHxZLNM',
+      authDomain: 'atividades-extras-e40b6.firebaseapp.com',
+      projectId: 'atividades-extras-e40b6',
+      storageBucket: 'atividades-extras-e40b6.firebasestorage.app',
+      messagingSenderId: '220943378937',
+      appId: '1:220943378937:web:7c24574644d58a760bf528'
     };
   const normalize = (x) =>
       String(x || '')
@@ -6177,7 +6218,7 @@ window.OsteonNet = (() => {
     let user = () => auth.currentUser;
     const ref = (p) => fs.doc(db, ...p.split('/')),
       col = (p) => fs.collection(db, ...p.split('/'));
-    const root = (c) => 'salas/' + c;
+    const root = (c) => 'jogos/' + c;
     async function info(c) {
       if (!valid(c)) throw Error('Código incompleto ou de outro jogo.');
       let r = await fs.getDoc(ref(root(c)));
@@ -6232,13 +6273,7 @@ window.OsteonNet = (() => {
           yes = await fs.runTransaction(db, async (tr) => {
             let snap = await tr.get(ref(root(code)));
             if (snap.exists()) return false;
-            tr.set(ref(root(code)), {
-              dono: u.uid,
-              jogo: GAME,
-              schema: 1,
-              info: JSON.stringify({ jogo: GAME, liberada: true, fase: 'lobby' }),
-              criadaEm: fs.serverTimestamp()
-            });
+            tr.set(ref(root(code)), { dono: u.uid, jogo: GAME, em: fs.serverTimestamp() });
             return true;
           });
         if (yes) {
@@ -6357,6 +6392,22 @@ window.OsteonNet = (() => {
       await identify();
       return fs.setDoc(ref(root(c) + '/presenca/osso-' + user().uid), { em: fs.serverTimestamp() });
     }
+    async function beacon(c) {
+      await identify();
+      return fs.setDoc(ref(root(c) + '/presenca/telao'), { em: fs.serverTimestamp() });
+    }
+    function watchTelao(c, cb, fail) {
+      return fs.onSnapshot(
+        ref(root(c) + '/presenca/telao'),
+        (x) => cb(x.exists() ? x.data().em?.toMillis?.() || Date.now() : 0),
+        fail
+      );
+    }
+    async function taken(c) {
+      await identify();
+      let x = await fs.getDoc(ref(root(c) + '/pub/estado'));
+      return x.exists() ? parse(x.data().j)?.taken || [] : [];
+    }
     function observePresence(c, uid, cb) {
       return fs.onSnapshot(
         ref(root(c) + '/presenca/osso-' + uid),
@@ -6370,6 +6421,9 @@ window.OsteonNet = (() => {
       info,
       identify,
       heartbeat,
+      beacon,
+      watchTelao,
+      taken,
       observePresence,
       google: () => {
         const provider = new au.GoogleAuthProvider();
@@ -6391,7 +6445,7 @@ window.OsteonNet = (() => {
   function local(role) {
     const key = (c) => 'OSTEON-REHEARSAL-v2:' + c,
       uid = (() => {
-        let n = 'osteon-v2-local-' + role,
+        let n = 'osteon-v2-local-' + role + (new URLSearchParams(location.search).get('u') || ''),
           id = sessionStorage.getItem(n);
         if (!id) {
           id = role + '-' + crypto.randomUUID();
@@ -6521,8 +6575,27 @@ window.OsteonNet = (() => {
     function observePresence(c, u, cb) {
       return watch(c, (x) => cb(x?.presenca?.[u] || 0));
     }
+    async function beacon(c) {
+      return lock(c, () => {
+        let x = read(c);
+        if (x) {
+          x.telao = Date.now();
+          write(c, x);
+        }
+      });
+    }
+    function watchTelao(c, cb) {
+      return watch(c, (x) => cb(x?.telao || 0));
+    }
+    async function taken(c) {
+      let x = read(c);
+      return x?.s ? E.publicView(x.s).taken : [];
+    }
     return {
       real: false,
+      beacon,
+      watchTelao,
+      taken,
       heartbeat,
       observePresence,
       user: () => ({ uid, email: 'ensaio@local', displayName: 'Professor de ensaio' }),
@@ -6558,7 +6631,10 @@ window.OsteonNet = (() => {
     esc = A.esc,
     $ = (s) => document.getElementById(s),
     param = new URLSearchParams(location.search),
-    trial = ['127.0.0.1', 'localhost', '[::1]'].includes(location.hostname) && param.get('ensaio') === '1';
+    SIM = param.has('sim') && window.parent !== window,
+    trial =
+      param.get('ensaio') === '1' &&
+      (['127.0.0.1', 'localhost', '[::1]'].includes(location.hostname) || SIM);
   let role = 'entry',
     net = null,
     host = null,
@@ -6655,9 +6731,10 @@ window.OsteonNet = (() => {
               : selectedMode;
     document.body.dataset.mode = gm;
     $('bar').innerHTML =
-      `<div class="brand">${A.crest()}<div><strong>OSTEON</strong><small>${role === 'entry' ? 'Construa o Osso' : esc(E.MODES[gm]?.label || 'Construa o Osso')}</small></div></div><div class="row">${trial ? '<span class="pill warn">ENSAIO LOCAL</span>' : ''}${code ? `<span class="pill">${esc(code)}</span>` : ''}${btn('Como jogar', 'help', 'iconbutton')}${btn('⛶', 'fullscreen', 'iconbutton', false, 'aria-label="Tela cheia"')}${role !== 'entry' ? btn('Sair', 'leave', 'iconbutton') : ''}</div>`;
+      `<div class="brand">${A.crest()}<div><strong>OSTEON</strong><small>${role === 'entry' ? 'Construa o Osso' : esc(E.MODES[gm]?.label || 'Construa o Osso')}</small></div></div><div class="row">${trial ? '<span class="pill warn">ENSAIO LOCAL</span>' : ''}${code ? `<span class="pill">${esc(code)}</span>` : ''}${btn('Como jogar', 'help', 'iconbutton')}${btn('⛶', 'fullscreen', 'iconbutton', false, 'aria-label="Tela cheia"')}${role !== 'entry' ? btn(role === 'host' ? 'Sair sem encerrar' : 'Sair', 'leave', 'iconbutton') : ''}</div>`;
   }
   // A mesma porta atende ao código digitado, ao convite da turma e ao telão.
+  const STICKER_NAMES = ['Raposa', 'Coala', 'Coruja', 'Polvo', 'Leão', 'Panda', 'Abelha', 'Tigre', 'Gato', 'Coelho', 'Urso', 'Pinguim', 'Borboleta', 'Tartaruga', 'Golfinho', 'Tubarão', 'Águia', 'Elefante', 'Girafa', 'Macaco', 'Unicórnio', 'Joaninha', 'Papagaio', 'Baleia', 'Microscópio', 'DNA', 'Osso', 'Braço', 'Raio', 'Cérebro', 'Coração', 'Pulmões', 'Tubo de ensaio', 'Foguete', 'Estrela', 'Fogo', 'Troféu', 'Bola de futebol', 'Bola de basquete', 'Trevo'];
   function renderEntry(mode = '') {
     el.classList.remove('student-layout', 'host-layout');
     el.classList.add('entry-layout');
@@ -6667,14 +6744,7 @@ window.OsteonNet = (() => {
     const tv = mode === 'tv' || param.has('telao');
     const join = !tv && (mode === 'join' || param.has('sala'));
     const codeValue = esc(N.normalize(param.get(tv ? 'telao' : 'sala') || ''));
-    const stickers = [
-      ['🦊', 'Raposa'],
-      ['🐙', 'Polvo'],
-      ['🦉', 'Coruja'],
-      ['🐢', 'Tartaruga'],
-      ['🐬', 'Golfinho'],
-      ['🦋', 'Borboleta']
-    ];
+    const stickers = E.STICKERS.map((e, i) => [e, STICKER_NAMES[i]]);
 
     el.innerHTML = `
     <div class="ost-gate">
@@ -6699,12 +6769,12 @@ window.OsteonNet = (() => {
                 <input id="joinCode" class="code" required autocomplete="off" autocapitalize="characters"
                   spellcheck="false" maxlength="5" value="${codeValue}" placeholder="OT···">
               </label>
-              <label for="nick">Seu apelido
-                <input id="nick" required maxlength="22" autocomplete="off" placeholder="Ex. Jade 07">
+              <label for="nick">Seu nome
+                <input id="nick" required minlength="2" maxlength="22" autocomplete="off" placeholder="Ex. Jade 07">
               </label>
             </div>
             <fieldset class="ost-stickers">
-              <legend>Sua figurinha</legend>
+              <legend>Escolha seu emoji</legend>
               <div>${stickers
                 .map(
                   ([symbol, name], i) => `
@@ -6724,8 +6794,8 @@ window.OsteonNet = (() => {
             : `
           <section class="ost-lead">
             <div class="eyebrow goldtext">Conduzir · professor</div>
-            ${btn(trial ? 'Entrar no ensaio local' : 'Entrar como professor', 'login', 'gold', false, 'id="loginProfessor"')}
-            ${trial ? '' : '<small>Use a conta Google autorizada para conduzir a turma.</small>'}
+            ${btn(trial ? '🔒 Só o Professor tem a chave (ensaio)' : '🔒 Só o Professor tem a chave', 'login', 'teacherkey', false, 'id="loginProfessor"')}
+            ${trial ? '' : '<small>Entre com a conta Google autorizada para conduzir a turma.</small>'}
           </section>`
         }
         ${
@@ -6733,7 +6803,7 @@ window.OsteonNet = (() => {
             ? ''
             : `
           <form id="tvForm" class="ost-project">
-            <div class="eyebrow">Telão · somente leitura</div>
+            <div class="eyebrow">Telão da sala</div>
             <div class="ost-pair">
               <input class="code" aria-label="Código do telão" required autocomplete="off"
                 autocapitalize="characters" spellcheck="false" id="tvCode" maxlength="5"
@@ -6761,7 +6831,39 @@ window.OsteonNet = (() => {
         e.preventDefault();
         openTV(N.normalize($('tvCode').value));
       };
+    if ($('joinCode')) {
+      let lastCode = '';
+      const refresh = async () => {
+        let c = N.normalize($('joinCode').value);
+        if (c === lastCode || !N.valid(c)) return;
+        lastCode = c;
+        try {
+          let n = await N.connect('student', trial);
+          let list = await n.taken(c);
+          markTaken(list);
+        } catch {}
+      };
+      $('joinCode').addEventListener('input', refresh);
+      refresh();
+      window.__osteonRefreshTaken = () => {
+        lastCode = '';
+        return refresh();
+      };
+    }
     if (!join && !tv && !trial) preloadProfessor();
+  }
+  function markTaken(list) {
+    const cap = list.length < E.UNIQUE;
+    let first = null;
+    el.querySelectorAll('.ost-stickers input').forEach((i) => {
+      const used = cap && list.includes(i.value);
+      i.disabled = used;
+      i.parentElement.classList.toggle('taken', used);
+      if (!used && !first) first = i;
+    });
+    const sel = el.querySelector('.ost-stickers input:checked');
+    if (!sel && first) first.checked = true;
+    if (sel && sel.disabled && first) first.checked = true;
   }
 
   function modePicker(act) {
@@ -6792,6 +6894,7 @@ window.OsteonNet = (() => {
     const expected = $('expected')?.value ?? '35';
     const competitive = !!$('competitive')?.checked;
     const resumeCode = $('resumeCode')?.value ?? '';
+    const displayV = $('display')?.value ?? 'ambos';
     const times = [
       [30, '30 s'],
       [45, '45 s'],
@@ -6833,6 +6936,14 @@ window.OsteonNet = (() => {
           </select>
         </label>
       </div>
+      <label for="display">Como você conduz
+        <select id="display">
+          <option value="ambos" ${displayV === 'ambos' ? 'selected' : ''}>Celular + telão</option>
+          <option value="telao" ${displayV === 'telao' ? 'selected' : ''}>Só telão (o telão é o painel)</option>
+          <option value="celular" ${displayV === 'celular' ? 'selected' : ''}>Só celular</option>
+        </select>
+      </label>
+      <small id="displayHelp">${displayV === 'ambos' ? 'A sala nasce trancada. Quando o telão conectar, você libera a entrada.' : displayV === 'telao' ? 'A sala nasce aberta. Conduza direto pelo computador ligado ao telão.' : 'A sala nasce aberta. Conduza só pelo celular.'}</small>
       <div id="timeEstimate" role="status" class="notice"></div>
       ${
         arena
@@ -6858,6 +6969,9 @@ window.OsteonNet = (() => {
       </div>
     </section>`;
     $('expected').addEventListener('input', updateEstimate);
+    $('display').addEventListener('change', () => {
+      $('displayHelp').textContent = $('display').value === 'ambos' ? 'A sala nasce trancada. Quando o telão conectar, você libera a entrada.' : $('display').value === 'telao' ? 'A sala nasce aberta. Conduza direto pelo computador ligado ao telão.' : 'A sala nasce aberta. Conduza só pelo celular.';
+    });
     updateEstimate();
   }
 
@@ -6908,7 +7022,7 @@ window.OsteonNet = (() => {
     netReady.then((n) => {
       if (!b?.isConnected) return;
       b.disabled = false;
-      b.textContent = n ? 'Entrar como professor' : 'Reconectar ao Firebase';
+      b.textContent = n ? '🔒 Só o Professor tem a chave' : 'Reconectar ao Firebase';
       if (!n)
         status('Não foi possível carregar a autenticação. Verifique a conexão e tente novamente.', true);
     });
@@ -6935,8 +7049,20 @@ window.OsteonNet = (() => {
     }
   }
 
+  let telaoAt = 0,
+    telaoOff = null,
+    telaoBeat = null,
+    telaoTick = null;
   function stop() {
     nextBatch = null;
+    if (telaoBeat) clearInterval(telaoBeat);
+    if (telaoTick) clearInterval(telaoTick);
+    telaoBeat = telaoTick = null;
+    try {
+      telaoOff && telaoOff();
+    } catch {}
+    telaoOff = null;
+    telaoAt = 0;
     off.forEach((f) => {
       try {
         f();
@@ -6974,6 +7100,19 @@ window.OsteonNet = (() => {
         (e) => status(N.err(e), true)
       )
     );
+    try {
+      telaoOff = net.watchTelao(
+        c,
+        (t) => {
+          telaoAt = t;
+          if (role === 'host' && host?.phase === 'lobby') renderHost();
+        },
+        () => {}
+      );
+    } catch {}
+    telaoTick = setInterval(() => {
+      if (role === 'host' && host?.phase === 'lobby' && host.display === 'ambos') renderHost();
+    }, 10000);
     try {
       sessionStorage.setItem('osteon-last-room', c);
     } catch {}
@@ -7043,7 +7182,8 @@ window.OsteonNet = (() => {
       seed: crypto.getRandomValues(new Uint32Array(1))[0],
       competitive: !!$('competitive')?.checked,
       mode: $('format').value,
-      gameMode: selectedMode
+      gameMode: selectedMode,
+      display: $('display').value
     });
     if (!$('expected').reportValidity()) return;
     s.expected = $('expected').valueAsNumber;
@@ -7365,10 +7505,21 @@ window.OsteonNet = (() => {
     ).z;
     return `<section class="section finale stack"><div class="eyebrow goldtext">${end ? 'Expedição concluída' : 'Sessão encerrada antecipadamente'}</div><h2>${esc(t.name)} · ${end ? 'resultado final' : 'resultado parcial'}</h2>${end ? champion(p, t) : ''}<span class="pill">${t.completedRounds || 0}/${p.total} missões · ${t.seals} selos · ${t.evidence.right}/${t.evidence.total} evidências</span><p>${end && t.win ? 'Objetivo integrado alcançado.' : 'Objetivo integrado · 65 pontos, 60% dos selos e das evidências e reparo completo quando houver fratura.'} ${end ? 'Todas as missões do percurso foram resolvidas.' : 'O professor encerrou a sala. Veja os resultados das missões resolvidas.'}</p><div class="final-score">${last ? last.score.total.toFixed(1).replace('.', ',') : '—'} <small>/100 pontos de jogo</small></div>${first && last ? `<div class="grid2"><div><h3>Estrutura inicial</h3>${miniBone({ ...t, zones: first.zones, id: t.id + 'ini' })}</div><div><h3>Última estrutura resolvida</h3>${miniBone({ ...t, zones: last.zones, id: t.id + 'fim' })}</div></div><div class="metrics"><div class="metric"><span>Ca²⁺ livre · u.j.</span><strong>${first.ion} → ${last.ion}</strong></div><div class="metric"><span>Arquitetura · pontos</span><strong>${first.score.architecture} → ${last.score.architecture}</strong></div><div class="metric"><span>Cartilagem · u.j.</span><strong>${first.joint.cartilage} → ${last.joint.cartilage}</strong></div></div><p><b>Para pensar:</b> O que mudou em ${esc(region)}? Que ação registrada e que evidência sustentam sua explicação? O que investigaria numa nova partida?</p>` : '<p>Não há rodada resolvida para comparar.</p>'}${episode(t)}<small>Indicadores de jogo, não nota de aprendizagem nem medida clínica.</small></section>`;
   }
+  function telaoOn() {
+    return telaoAt && Date.now() - telaoAt < 50000;
+  }
+  function telaoLine(s) {
+    if (s.display !== 'ambos') return '';
+    return `<div class="notice ${telaoOn() ? 'good' : ''}">${
+      telaoOn()
+        ? '📺 Telão conectado. ' + (s.open ? 'Entrada liberada.' : 'Toque em “Liberar entrada” quando quiser receber a turma.')
+        : '📺 Aguardando o telão. Abra o telão pelo botão acima; a entrada dos alunos está trancada.'
+    }</div>`;
+  }
   function lobbyHost(s) {
     let p = E.publicView(s),
       players = Object.values(s.players);
-    return `<div class="grid2"><section class="section goldedge stack"><div class="row spread"><div><div class="eyebrow goldtext">Convite da turma</div><h2>Sala de espera</h2></div><span class="pill">${p.count} de ${s.expected || 48} previstos</span></div>${invite(code)}<div class="row">${btn(s.open ? 'Fechar novas entradas' : 'Reabrir entradas', 'toggleOpen')}${btn(s.teams.length ? 'Sortear de novo' : 'Sortear equipes', 'sort', 'gold', p.count < 3)}</div>${s.teams.length ? teamTiles(p, false) : '<p class="muted">Aguarde os participantes e sorteie as equipes. Arena: no mínimo duas equipes.</p>'}${btn('Iniciar partida', 'begin', 'primary', !s.teams.length || (E.getGameMode(s) === 'arena' && s.teams.length < 2))}<div class="notice" id="notice" role="status"></div></section><section class="section stack"><div class="eyebrow">Condução · lista privada</div><h2>Participantes</h2><div class="smallplayers">${
+    return `<div class="grid2"><section class="section goldedge stack"><div class="row spread"><div><div class="eyebrow goldtext">Convite da turma</div><h2>Sala de espera</h2></div><span class="pill">${p.count} de ${s.expected || 48} previstos</span></div>${invite(code)}${telaoLine(s)}<div class="row">${btn(s.open ? 'Fechar novas entradas' : s.display === 'ambos' ? 'Liberar entrada' : 'Reabrir entradas', 'toggleOpen', s.open ? '' : 'primary')}${btn(s.teams.length ? 'Sortear de novo' : 'Sortear equipes', 'sort', 'gold', p.count < 3)}</div>${s.teams.length ? teamTiles(p, false) : '<p class="muted">Aguarde os participantes e sorteie as equipes. Arena: no mínimo duas equipes.</p>'}${btn('Iniciar partida', 'begin', 'primary', !s.teams.length || (E.getGameMode(s) === 'arena' && s.teams.length < 2))}<div class="notice" id="notice" role="status"></div></section><section class="section stack"><div class="eyebrow">Condução · lista privada</div><h2>Participantes</h2><div class="smallplayers">${
       players.length
         ? players
             .map(
@@ -7381,11 +7532,11 @@ window.OsteonNet = (() => {
                         .map((r) => esc(r.name))
                         .join(' · ')}${s.teams[p.team].rep === p.id ? ' · Construção' : ''}</small>`
                     : ''
-                }</div><div class="row">${s.teams.length ? `<select aria-label="Grupo de ${esc(p.name)}" data-move="${esc(p.id)}">${s.teams.map((t) => `<option value="${t.id}" ${p.team === t.id ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</select>` : ''}${btn(p.active ? 'Expulsar da sala' : 'Liberar reentrada', p.active ? 'eject' : 'restore', p.active ? 'danger' : '', false, `data-uid="${esc(p.id)}"`)}</div></div>`
+                }</div><div class="row">${s.teams.length ? `<select aria-label="Grupo de ${esc(p.name)}" data-move="${esc(p.id)}">${s.teams.map((t) => `<option value="${t.id}" ${p.team === t.id ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</select>` : ''}${btn(p.active ? 'Expulsar da sala' : 'Liberar volta', p.active ? 'eject' : 'restore', p.active ? 'danger' : '', false, `data-uid="${esc(p.id)}"`)}</div></div>`
             )
             .join('')
         : '<p class="muted">Nenhum participante ainda.</p>'
-    }</div><small>Retirar não bane o jogador; o mesmo aparelho/identidade pode voltar pelo código e recuperar o grupo. Se houver substituição de função, ela vale apenas nesta rodada.</small>${btn('Encerrar sala', 'end', 'danger')}</section></div>`;
+    }</div><small>Quem você expulsa só volta se você tocar em “Liberar volta” (ele recupera o grupo). Se houver substituição de função, ela vale apenas nesta rodada.</small>${btn('Encerrar aula', 'end', 'danger')}</section></div>`;
   }
   function closedBeforeResults(view) {
     return view?.phase === 'finished' && view.endReason === 'interrupted' &&
@@ -7433,11 +7584,11 @@ window.OsteonNet = (() => {
             .filter((p) => p.team === t.id)
             .map(
               (p) =>
-                `<div class="playerrow"><div><strong>${esc(p.sticker || '')} ${esc(p.name)}</strong><br><small data-presence="${esc(p.id)}">${p.active ? presence(p.id) : 'retirado'}</small></div>${btn(p.active ? 'Expulsar da sala' : 'Liberar reentrada', p.active ? 'eject' : 'restore', p.active ? 'danger' : '', false, `data-uid="${esc(p.id)}"`)}</div>`
+                `<div class="playerrow"><div><strong>${esc(p.sticker || '')} ${esc(p.name)}</strong><br><small data-presence="${esc(p.id)}">${p.active ? presence(p.id) : 'retirado'}</small></div>${btn(p.active ? 'Expulsar da sala' : 'Liberar volta', p.active ? 'eject' : 'restore', p.active ? 'danger' : '', false, `data-uid="${esc(p.id)}"`)}</div>`
             )
             .join(
               ''
-            )}</div></details>${finish ? btn('Exportar relatório da turma', 'export', 'gold') : btn('Encerrar sala', 'end', 'danger')}</section></div>`
+            )}</div></details>${finish ? btn('Exportar relatório da turma', 'export', 'gold') : btn('Encerrar aula', 'end', 'danger')}</section></div>`
         : ''
     }`;
     tick();
@@ -7540,7 +7691,7 @@ window.OsteonNet = (() => {
       }
     }
     if (!pv.active) {
-      el.innerHTML = `<section class="section screenintro"><h2>Sessão retirada pelo professor</h2><p>Volte com o mesmo aparelho e código para solicitar reentrada; não haverá duplicação de vaga.</p>${btn('Solicitar reentrada', 'reenter', 'primary')}<div id="notice" class="notice"></div></section>`;
+      el.innerHTML = `<section class="section screenintro"><h2>O professor retirou você da sala</h2><p>Peça a ele para liberar sua volta. Quando ele liberar, você retorna ao seu grupo sozinho.</p>${btn('Tentar voltar', 'reenter', 'primary')}<div id="notice" class="notice"></div></section>`;
       return;
     }
     if (pv.phase === 'lobby') {
@@ -7880,7 +8031,7 @@ window.OsteonNet = (() => {
     pending = true;
     try {
       if (!N.valid(c)) throw Error('Informe o código de cinco caracteres começando com OT.');
-      if (!name) throw Error('Digite um apelido.');
+      if (name.replace(/[^\p{L}\p{N}]/gu, '').length < 2) throw Error('Digite um nome com pelo menos 2 letras.');
       status('Conectando à sala…');
       let n = await N.connect('student', trial);
       await n.identify();
@@ -7929,6 +8080,7 @@ window.OsteonNet = (() => {
  } catch {}
     } catch (e) {
       status(N.err(e), true);
+      window.__osteonRefreshTaken?.();
     } finally {
       pending = false;
     }
@@ -7948,6 +8100,8 @@ window.OsteonNet = (() => {
       role = 'tv';
       pub = null;
       header();
+      n.beacon(c).catch(() => {});
+      telaoBeat = setInterval(() => n.beacon(c).catch(() => {}), 20000);
       el.innerHTML = '<section class="section"><h2>Conectando projeção…</h2></section>';
       off.push(
         net.observe(
@@ -8172,8 +8326,11 @@ window.OsteonNet = (() => {
           break;
         case 'resolve':
           if (
-            !host.teams.every((t) => E.readyCount(t, host).ready) &&
-            !confirm('Há decisões pendentes. Resolver sem executar cartas ausentes?')
+            !confirm(
+              host.teams.every((t) => E.readyCount(t, host).ready)
+                ? 'Ir para a próxima etapa (resolver a rodada)? Todas as equipes passam juntas.'
+                : 'Há decisões pendentes. Ir para a próxima etapa e resolver sem as cartas que faltam?'
+            )
           )
             break;
           await mutate((s) => {
@@ -8183,6 +8340,7 @@ window.OsteonNet = (() => {
           });
           break;
         case 'advance':
+          if (!confirm('Ir para a próxima etapa? Todas as equipes avançam juntas.')) break;
           hostPiece = '';
           hostZone = '';
           await mutate((s) => {
@@ -8191,7 +8349,7 @@ window.OsteonNet = (() => {
           });
           break;
         case 'end':
-          if (confirm('Encerrar esta sala? O diário das missões resolvidas será preservado.'))
+          if (confirm('Encerrar a aula? O diário das missões resolvidas será preservado.'))
             await mutate((s) => {
               s.phase = 'finished';
               s.endReason = 'interrupted';
@@ -8201,7 +8359,7 @@ window.OsteonNet = (() => {
             });
           break;
         case 'eject':
-          if (confirm('Retirar esta pessoa da sessão? Ela poderá voltar pelo código.'))
+          if (confirm('Expulsar esta pessoa da sala? Ela só volta se você tocar em “Liberar volta”.'))
             await mutate((s) => E.eject(s, b.dataset.uid));
           break;
         case 'restore':
@@ -8496,11 +8654,44 @@ window.OsteonNet = (() => {
           .catch(() => toast('Tela cheia indisponível neste navegador.'));
     }
     if (b.dataset.do === 'leave') {
-      if (role === 'host' && host?.phase !== 'finished' && !confirm('Sair do painel sem encerrar a sala? O professor poderá retomá-la.'))
+      if (role === 'host' && host?.phase !== 'finished' && !confirm('Sair sem encerrar a aula? Você poderá retomar a sala depois.'))
         return;
       home();
     }
   });
+  // Simulador (/simulador): alunos virtuais que jogam sozinhos dentro dos quadros da página de simulação.
+  if (SIM && trial && param.has('bot')) {
+    const bn = +param.get('bot') || 1,
+      names = ['Aline', 'Bruno', 'Carla', 'Diego', 'Elisa', 'Fábio', 'Gabi', 'Hugo'];
+    let lastPlan = -1;
+    setInterval(async () => {
+      try {
+        if (role === 'entry' && !pending && $('joinForm') && N.valid(N.normalize($('joinCode').value))) {
+          $('nick').value = names[(bn - 1) % names.length] + ' ' + bn;
+          const free = [...el.querySelectorAll('.ost-stickers input:not(:disabled)')];
+          (free[(bn * 5) % free.length] || free[0]).checked = true;
+          $('joinForm').requestSubmit();
+        } else if (role === 'student' && pv?.active && pv.teamData && pv.phase === 'planning' && !pv.paused && lastPlan !== pv.round) {
+          lastPlan = pv.round;
+          const commands = pv.roles.map((r) => ({
+            type: 'action',
+            role: r,
+            action: E.ACTIONS[r].find((a) => a[0] !== 'rival')[0],
+            zone: 'diafise',
+            target: null
+          }));
+          commands.push({ type: 'answer', answer: bn % 4 });
+          if (pv.representative) {
+            commands.push({ type: 'build', piece: 'pass', zone: 'diafise', extra: null });
+            if (pv.teamData.pactInfo) commands.push({ type: 'pact', choice: 'network' });
+          }
+          await net.send(code, 'aluno', { a: { type: 'plan', round: pv.round, commands } }).catch(() => (lastPlan = -1));
+        }
+        const h = $('help');
+        if (h?.open) h.close();
+      } catch {}
+    }, 1500);
+  }
   $('helpClose').onclick = () => $('help').close();
   if (trial)
     window.OSTEON_UI = {
