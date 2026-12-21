@@ -1,6 +1,13 @@
-import { initializeApp, getApps } from 'https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js';
-import { getAuth, GoogleAuthProvider, signInWithPopup, signInAnonymously, signOut } from 'https://www.gstatic.com/firebasejs/12.17.1/firebase-auth.js';
-import { getFirestore, doc, getDoc, setDoc, updateDoc, collection, onSnapshot } from 'https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js';
+const PARAM = new URLSearchParams(location.search);
+/* Ensaio local (?ensaio=1): usa sala-local.js em vez do Firebase; só em localhost ou dentro do /simulador. */
+const ENSAIO = PARAM.has('ensaio') && (['localhost', '127.0.0.1'].includes(location.hostname) || window.parent !== window);
+const G = 'https://www.gstatic.com/firebasejs/12.17.1/';
+const [MA, MU, MF] = ENSAIO
+  ? await Promise.all([import('./sala-local.js'), import('./sala-local.js'), import('./sala-local.js')])
+  : await Promise.all([import(G + 'firebase-app.js'), import(G + 'firebase-auth.js'), import(G + 'firebase-firestore.js')]);
+const { initializeApp, getApps } = MA;
+const { getAuth, GoogleAuthProvider, signInWithPopup, signInAnonymously, signOut } = MU;
+const { getFirestore, doc, getDoc, getDocs, setDoc, updateDoc, collection, onSnapshot } = MF;
 
 /* Sala dos laboratórios de Fisiologia — no formato do Laboratório do
    Pesquisador (Learning-lab/delineamentos): tela inicial com "Entrar na sala"
@@ -30,9 +37,12 @@ const TITULO = (document.querySelector('header h1')?.textContent || document.tit
 const ALFA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const GUARDA = 'ae.sala.' + LAB;
 const CADEADOS = 2;
-const EMOJIS = ['🦊', '🐨', '🐸', '🦉', '🐙', '🦁', '🐼', '🐝', '🔬', '🧬', '🫀', '🫁', '🦴', '💪', '⚡', '🧠'];
+const EMOJIS = ['🦊', '🐨', '🦉', '🐙', '🦁', '🐼', '🐝', '🐯', '🐱', '🐰', '🐻', '🐧', '🦋', '🐢', '🐬', '🦈', '🦅', '🐘', '🦒', '🐵', '🦄', '🐞', '🦜', '🐳', '🔬', '🧬', '🦴', '💪', '⚡', '🧠', '🫀', '🫁', '🧪', '🚀', '🌟', '🔥', '🏆', '⚽', '🏀', '🍀'];
+const UNICOS = EMOJIS.length;
+const BOT = PARAM.get('bot') || '';
 
-let code = '', role = '', room = null, equipes = [], unsubRoom = null, unsubEquipes = null;
+let code = '', role = '', room = null, equipes = [], unsubRoom = null, unsubEquipes = null, unsubTv = null;
+let tv = false, telaoMs = 0, tickTv = null, beatTv = null, batidaId = null, banido = false, bloqueado = false;
 let tentativas = 0, falhas = 0, inicioMs = 0, ultimoEnvio = '', ultimoStatus = '', envioTimer = null;
 let entrada = { codigo: '', avatar: '' };
 
@@ -143,6 +153,21 @@ function css() {
 .ae-det{text-align:left;font-size:14.5px;margin-top:10px}
 .ae-det div{padding:8px 0;border-bottom:1px solid rgba(15,46,36,.1)}
 .ae-det b{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);display:block}
+
+.ae-key{background:linear-gradient(180deg,#8b5cf6,#5b2fa8);color:#fff;border:1.5px solid #3e1f7a;box-shadow:0 4px 0 #3e1f7a,0 8px 14px rgba(62,31,122,.28)}
+.ae-key:active{transform:translateY(3px);box-shadow:0 1px 0 #3e1f7a}
+.ae-emoji{display:grid!important;grid-template-columns:repeat(8,1fr);gap:5px!important}
+.ae-emoji button{width:auto!important;height:40px!important;font-size:21px!important;padding:0}
+.ae-emoji button.taken{opacity:.22;filter:grayscale(1);cursor:not-allowed}
+.ae-eq.semsinal{opacity:.55}
+.ae-fora{margin-top:10px;font-size:13px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ae-fora-i{display:inline-flex;gap:6px;align-items:center;padding:4px 8px;border:1.5px solid var(--line);border-radius:10px;background:#fffef9}
+.ae-tvcode{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:0 4px 4px}
+.ae-codigo-tv{font-size:clamp(2rem,4.6vw,3.6rem)!important;margin:0!important}
+.ae-qr-tv{width:clamp(96px,11vw,170px)!important;height:clamp(96px,11vw,170px)!important;margin:0!important;padding:4px!important}
+#aeInfoBtn{position:fixed;z-index:1500;left:max(14px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));width:46px;height:46px;border-radius:50%;border:1.5px solid #b6893a;background:linear-gradient(180deg,#fffef9,#eae1c8);color:#0f2e24;font:700 22px/1 Georgia,serif;font-style:italic;box-shadow:0 4px 0 #9c7936,0 8px 14px rgba(15,46,36,.25);cursor:pointer}
+#aeInfoBtn:active{transform:translateY(3px)}
+#aeFs{position:fixed;z-index:2200;right:14px;top:14px;min-height:44px;padding:0 14px;border:1.5px solid #b6893a;border-radius:10px;background:linear-gradient(180deg,#fffef9,#eae1c8);color:#0f2e24;font:600 14px system-ui,sans-serif;box-shadow:0 4px 0 #9c7936;cursor:pointer}
 /* Botão flutuante (fora do gate) */
 #aeSalaBtn{position:fixed;z-index:1500;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));min-height:46px;padding:0 16px;border:1.5px solid #b6893a;border-radius:10px;background:linear-gradient(180deg,#fffef9,#f3ede0);color:#0f2e24;font:600 13px 'IBM Plex Mono',monospace;box-shadow:0 4px 0 rgba(15,46,36,.25),0 8px 20px rgba(0,0,0,.4);cursor:pointer}
 #aeSalaBtn.erro{border-color:#8f3b2e;color:#8f3b2e}
@@ -171,16 +196,19 @@ function modal(html, id = 'aeModal') {
 function fecharModal(id = 'aeModal') { $(id)?.remove(); }
 
 /* ---------- Início ---------- */
+function extras() { const u = new URLSearchParams(); if (ENSAIO) { u.set('ensaio', '1'); if (PARAM.get('u')) u.set('u', PARAM.get('u')); if (PARAM.has('sim')) u.set('sim', '1'); } return u; }
+function telaoUrl(c) { const u = new URL(LAB + '.html', location.href); extras().forEach((v, k) => u.searchParams.set(k, v)); u.searchParams.set('telao', c); return u.toString(); }
+
 function inicio(msg = '') {
-  role = ''; code = '';
+  role = ''; code = ''; tv = false;
   pintar(`${marca('Fisiologia · Operações de sala', 'Laboratório de Fisiologia')}
 <div class="ae-section">
   <div class="ae-hero"><h1>${esc(TITULO)}</h1><p>Missão em equipe com casos clínicos, esportivos e de inclusão. Cada fase validada abre um cadeado.</p></div>
-  <div class="ae-card"><span class="ae-eyebrow">Como funciona</span><p>O professor abre a sala e projeta o código. Cada equipe entra pelo QR ou digitando o código, escolhe um nome e um emoji e começa a missão.</p></div>
+  <div class="ae-card"><span class="ae-eyebrow">Como funciona</span><p>O professor abre a sala e projeta o código. Você entra pelo QR ou digitando o código, escolhe um nome e um emoji e começa a missão.</p></div>
   ${msg ? `<div class="ae-erro">${esc(msg)}</div>` : ''}
   <div class="ae-actions">
-    <button class="ae-btn ae-gold ae-block" id="aeEntrar">Entrar na sala</button>
-    <button class="ae-btn ae-secondary ae-block" id="aeProf"><span aria-hidden="true"><img src="../assets/icons/locks/closed-blue.png" alt="" aria-hidden="true" style="display:inline-block;width:1.7em;height:1.7em;max-width:none;object-fit:contain;vertical-align:middle;flex-shrink:0"></span><span>Módulo do Professor</span></button>
+    <button class="ae-btn ae-gold ae-block" id="aeEntrar">Participar com código</button>
+    <button class="ae-btn ae-key ae-block" id="aeProf">🔒 Só o Professor tem a chave</button>
     <a class="ae-btn ae-ghost" href="./" style="align-self:center">← Operações de sala</a>
   </div>
   <p class="ae-muted" style="margin-top:18px;font-size:11.5px;text-align:center">Simuladores interativos utilizados nas disciplinas de Fisiologia Humana do Prof. Dr. Mário César Nascimento ©</p>
@@ -190,7 +218,7 @@ function inicio(msg = '') {
 }
 
 function modalProfessor(msg = '') {
-  modal(`<h3>Módulo do Professor</h3><p class="ae-muted">Área restrita. Entre com a conta Google autorizada.</p>
+  modal(`<h3>Só o Professor tem a chave</h3><p class="ae-muted">Área restrita. Entre com a conta Google autorizada.</p>
 <div class="ae-erro" id="aeProfErro">${esc(msg)}</div>
 <button class="ae-btn ae-primary" id="aeGoogle">Entrar com Google</button>
 <button class="ae-btn ae-secondary" id="aeProfCancelar">Cancelar</button>`);
@@ -229,16 +257,24 @@ async function loginProfessor() {
 }
 
 function telaProfessor(user, msg = '') {
-  pintar(`${marca('Área restrita', 'Módulo do Professor')}
+  pintar(`${marca('Área restrita', 'Conduzir a aula')}
 <div class="ae-section">
-  <div class="ae-card"><span class="ae-eyebrow">Sessão ao vivo · ${esc(TITULO)}</span><p>Crie uma sessão para a turma. As equipes entram pelo QR Code ou pelo código, e o painel mostra cada equipe e os cadeados abertos e fechados da partida.</p></div>
+  <div class="ae-card"><span class="ae-eyebrow">Sessão ao vivo · ${esc(TITULO)}</span><p>Crie uma sessão para a turma. As equipes entram pelo QR Code ou pelo código, e o painel mostra cada equipe e os cadeados abertos e fechados.</p>
+    <label class="ae-label" for="aeDisplay">Como você vai conduzir</label>
+    <select class="ae-select" id="aeDisplay"><option value="ambos">Celular + telão</option><option value="telao">Só telão</option><option value="celular">Só celular</option></select>
+    <p class="ae-muted" id="aeDisplayAjuda" style="font-size:12.5px;margin:8px 0 0"></p></div>
   ${msg ? `<div class="ae-erro">${esc(msg)}</div>` : ''}
   <div class="ae-actions">
     <button class="ae-btn ae-gold ae-block" id="aeCriar">Criar sessão</button>
+    <a class="ae-btn ae-secondary ae-block" id="aeSimular" href="simulador/?lab=${encodeURIComponent(LAB)}">Simulador (telão + turma de teste)</a>
     <button class="ae-btn ae-secondary ae-block" id="aeSemSala">Usar o laboratório sem sala</button>
     <button class="ae-btn ae-secondary ae-block" id="aeVoltar">← Voltar ao início</button>
   </div>
 </div>`);
+  const ajuda = { ambos: 'A sala nasce trancada. Abra o telão no projetor; quando ele conectar, você toca em “Liberar entrada”. Você comanda pelo celular.', telao: 'O telão é o seu painel: você comanda por ele e a sala já nasce aberta.', celular: 'Sem telão. Você comanda pelo celular e a sala já nasce aberta.' };
+  const sel = $('aeDisplay'), ajudaEl = $('aeDisplayAjuda');
+  sel.onchange = () => { ajudaEl.textContent = ajuda[sel.value]; };
+  ajudaEl.textContent = ajuda[sel.value];
   $('aeCriar').onclick = () => criarSala(user);
   $('aeSemSala').onclick = () => { role = ''; fecharGate(); };
   $('aeVoltar').onclick = () => inicio();
@@ -246,13 +282,16 @@ function telaProfessor(user, msg = '') {
 
 async function criarSala(user) {
   const b = $('aeCriar'); if (b) { b.disabled = true; b.textContent = 'Criando…'; }
+  const display = $('aeDisplay')?.value || 'ambos';
   try {
     let c = '';
     for (let i = 0; i < 5 && !c; i++) { const t = gerar(); if (!(await getDoc(salaRef(t))).exists()) c = t; }
     if (!c) throw new Error('Não foi possível gerar um código livre. Tente de novo.');
-    await setDoc(salaRef(c), { lab: LAB, titulo: TITULO, mestreUid: user.uid, ativa: true, criadaEm: Date.now(), caso: '', cronometro: 'livre', tempo: 45 });
-    code = c; role = 'mestre'; guardar(c);
-    history.replaceState(null, '', location.pathname);
+    await setDoc(salaRef(c), { lab: LAB, titulo: TITULO, mestreUid: user.uid, ativa: true, criadaEm: Date.now(), caso: '', cronometro: 'livre', tempo: 45, display, aberta: display !== 'ambos', banidos: [], pausada: false });
+    guardar(c);
+    if (display === 'telao') { location.href = telaoUrl(c); return; }
+    code = c; role = 'mestre'; tv = false;
+    history.replaceState(null, '', location.pathname + (ENSAIO ? '?' + extras().toString() : ''));
     ouvirMestre(true);
   } catch (e) { telaProfessor(user, 'Não foi possível criar a sessão: ' + (e?.message || e)); }
 }
@@ -294,12 +333,30 @@ async function conferirCodigo() {
     if (!snap.exists() || snap.data().ativa !== true) { err.textContent = 'Não há sessão ativa com esse código.'; return; }
     const r = snap.data();
     if (r.lab !== LAB) { location.href = linkDe(c, r.lab); return; }
-    if (r.mestreUid === u.uid) { code = c; role = 'mestre'; guardar(c); return ouvirMestre(true); }
+    if (r.mestreUid === u.uid) { code = c; role = 'mestre'; tv = false; guardar(c); return ouvirMestre(true); }
     entrada = { codigo: c, avatar: '' };
     telaDados();
   } catch (e) {
     err.textContent = e?.code === 'auth/admin-restricted-operation' ? 'A entrada anônima não está ativada no Firebase.' : 'Erro: ' + (e?.message || 'ao verificar a sala');
   }
+}
+
+/* Emojis já escolhidos pelas outras equipes (até 40 não repete; acima disso pode repetir). */
+async function emojisUsados(c) {
+  const [rs, es] = [await getDoc(salaRef(c)), await getDocs(collection(db, 'salas', c, 'equipes'))];
+  const ban = rs.data()?.banidos || [], eu = auth.currentUser?.uid;
+  const usados = es.docs.filter(d => !ban.includes(d.id) && d.id !== eu).map(d => d.data().avatar);
+  return usados.length >= UNICOS ? [] : usados;
+}
+async function marcarUsados() {
+  try {
+    const usados = await emojisUsados(entrada.codigo);
+    gate().querySelectorAll('.ae-emoji button').forEach(b => {
+      const t = usados.includes(b.dataset.em);
+      b.classList.toggle('taken', t); b.disabled = t;
+      if (t && entrada.avatar === b.dataset.em) { entrada.avatar = ''; b.classList.remove('on'); }
+    });
+  } catch {}
 }
 
 function telaDados(msg = '') {
@@ -308,8 +365,8 @@ function telaDados(msg = '') {
   <div class="ae-card"><span class="ae-eyebrow">Identificação</span>
     <p class="ae-muted">O nome e o emoji aparecem no painel do professor.</p>
     <label class="ae-label" for="aeNome">Nome da equipe</label>
-    <input id="aeNome" class="ae-input" maxlength="30" autocomplete="off" placeholder="Nome da equipe">
-    <label class="ae-label">Emoji</label>
+    <input id="aeNome" class="ae-input" maxlength="30" minlength="2" autocomplete="off" placeholder="Nome da equipe">
+    <label class="ae-label">Escolha seu emoji</label>
     <div class="ae-emoji">${EMOJIS.map(e => `<button type="button" data-em="${e}" class="${e === entrada.avatar ? 'on' : ''}">${e}</button>`).join('')}</div>
     <div class="ae-erro" id="aeDadosErro">${esc(msg)}</div>
   </div>
@@ -325,6 +382,7 @@ function telaDados(msg = '') {
   $('aeNome').focus();
   $('aeComecar').onclick = entrarEquipe;
   $('aeVoltar').onclick = () => telaCodigo(entrada.codigo);
+  marcarUsados();
 }
 
 async function entrarEquipe() {
@@ -332,21 +390,26 @@ async function entrarEquipe() {
   if (nome.length < 2) { err.textContent = 'Digite o nome da equipe (pelo menos 2 letras).'; return; }
   if (!entrada.avatar) { err.textContent = 'Escolha um emoji.'; return; }
   const b = $('aeComecar'); b.disabled = true; b.textContent = 'Entrando…';
+  const volta = (m) => { b.disabled = false; b.textContent = 'Entrar e começar'; err.textContent = m; };
   try {
     let u = await sessaoAnonima();
     /* Uma conta Google que não é a dona desta sala vira anônima, para a
        equipe não gravar em nome do professor. */
     if (!u.isAnonymous) { await signOut(auth); u = (await signInAnonymously(auth)).user; }
-    const c = entrada.codigo, ref = equipeRef(c, u.uid), antes = await getDoc(ref);
-    if (antes.exists()) await updateDoc(ref, { nome, avatar: entrada.avatar, atualizadoEmMs: Date.now() });
-    else await setDoc(ref, { nome, avatar: entrada.avatar, entrouMs: Date.now(), atualizadoEmMs: Date.now(), status: 'aguardando', fase: 0, caso: '', casoTitulo: '', tentativas: 0, falhas: 0, motivo: '' });
+    const c = entrada.codigo, ref = equipeRef(c, u.uid);
+    const [rs, antes] = [await getDoc(salaRef(c)), await getDoc(ref)];
+    const r = rs.data();
+    if (!rs.exists() || r.ativa !== true) return volta('Não há sessão ativa com esse código.');
+    if ((r.banidos || []).includes(u.uid)) return volta('O professor retirou você da sala. Peça a ele para liberar sua volta.');
+    if (r.aberta === false && !antes.exists()) return volta('Sala fechada. Aguarde o professor liberar a entrada.');
+    const usados = await emojisUsados(c);
+    if (usados.includes(entrada.avatar)) { marcarUsados(); return volta('Esse emoji já foi escolhido. Escolha outro.'); }
+    if (antes.exists()) await updateDoc(ref, { nome, avatar: entrada.avatar, atualizadoEmMs: Date.now(), vistoMs: Date.now() });
+    else await setDoc(ref, { nome, avatar: entrada.avatar, entrouMs: Date.now(), atualizadoEmMs: Date.now(), vistoMs: Date.now(), status: 'aguardando', fase: 0, caso: '', casoTitulo: '', tentativas: 0, falhas: 0, motivo: '' });
     code = c; role = 'equipe'; guardar(c);
-    history.replaceState(null, '', location.pathname);
-    iniciarEquipe({ ...(antes.exists() ? antes.data() : {}), nome, avatar: entrada.avatar });
-  } catch (e) {
-    b.disabled = false; b.textContent = 'Entrar e começar';
-    err.textContent = e?.message || 'Não foi possível entrar.';
-  }
+    history.replaceState(null, '', location.pathname + (ENSAIO ? '?' + extras().toString() : ''));
+    iniciarEquipe({ ...(antes.exists() ? antes.data() : {}), nome, avatar: entrada.avatar }, true);
+  } catch (e) { volta(e?.message || 'Não foi possível entrar.'); }
 }
 
 /* Recarregar a página não pode tirar ninguém da sala: a sessão do Firebase
@@ -358,19 +421,43 @@ async function retomar(c) {
     const snap = await getDoc(salaRef(c));
     if (!snap.exists() || snap.data().ativa !== true) { guardar(''); return false; }
     if (snap.data().lab !== LAB) return false;
-    if (snap.data().mestreUid === u.uid) { code = c; role = 'mestre'; ouvirMestre(true); return true; }
+    if (snap.data().mestreUid === u.uid) { code = c; role = 'mestre'; tv = false; ouvirMestre(true); return true; }
     const eq = await getDoc(equipeRef(c, u.uid));
     if (!eq.exists()) return false;
     code = c; role = 'equipe'; guardar(c);
-    iniciarEquipe(eq.data());
+    iniciarEquipe(eq.data(), false);
     return true;
   } catch { return false; }
 }
 
-/* ---------- Painel do professor ---------- */
+/* ---------- Manual (abre após a entrada e fica no “i”) ---------- */
+function manual(aoFechar) {
+  const prof = role === 'mestre' || role === 'telao';
+  pintar(`${marca('Sala ' + code, prof ? 'Como conduzir' : 'Como funciona')}
+<div class="ae-section">
+  <div class="ae-card">
+    <h2 style="font-family:var(--display);font-size:1.25rem;margin:0 0 8px;color:var(--green-dark)">${prof ? 'Você conduz a aula.' : 'Nesta atividade você vive o papel de uma equipe do Laboratório de Fisiologia.'}</h2>
+    ${prof
+      ? `<p>🔒 Cada equipe tem 2 cadeados. Fase certa abre; erro fecha.</p><p>👆 Toque numa equipe para ver os detalhes ou expulsar.</p><p>⏸ Pause a turma quando precisar da atenção de todo mundo.</p>`
+      : `<p>🔒 Resolva o caso e abra os 2 cadeados.</p><p>❌ Errou? O cadeado fecha e você tenta de novo.</p><p>👀 O professor vê seu progresso ao vivo. Quem abre os dois primeiro?</p>`}
+  </div>
+  <div class="ae-actions"><button class="ae-btn ae-gold ae-block" id="aeManualOk">Entendi</button></div>
+</div>`);
+  $('aeManualOk').onclick = () => { fecharGate(); aoFechar?.(); };
+}
+function instalarInfo() {
+  if ($('aeInfoBtn')) return;
+  const b = document.createElement('button');
+  b.id = 'aeInfoBtn'; b.type = 'button'; b.textContent = 'i'; b.setAttribute('aria-label', 'Como funciona');
+  b.onclick = () => manual();
+  document.body.appendChild(b);
+}
+
+/* ---------- Painel do professor e telão ---------- */
 function ouvirMestre(abrirPainel) {
-  unsubRoom?.(); unsubEquipes?.();
-  instalarBotao();
+  unsubRoom?.(); unsubEquipes?.(); unsubTv?.(); clearInterval(tickTv);
+  if (!tv) instalarBotao();
+  instalarInfo();
   if (abrirPainel) painel(); else fecharGate();
   unsubRoom = onSnapshot(salaRef(code), s => {
     room = s.exists() ? s.data() : null;
@@ -381,61 +468,140 @@ function ouvirMestre(abrirPainel) {
     equipes = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.entrouMs || 0) - (b.entrouMs || 0));
     atualizarPainel();
   }, e => { const g = $('aeGrade'); if (g) g.innerHTML = `<div class="ae-vazia">Não foi possível ler as equipes: ${esc(e.message)}</div>`; });
+  unsubTv = onSnapshot(doc(db, 'salas', code, 'presenca', 'telao'), s => { telaoMs = s.exists() ? (s.data().ms || 0) : 0; atualizarPainel(); }, () => {});
+  tickTv = setInterval(atualizarPainel, 10000);
 }
+
+const banidos = () => (room?.banidos || []);
+const visiveis = () => equipes.filter(e => !banidos().includes(e.id));
+const telaoOn = () => Date.now() - telaoMs < 45000;
 
 /* Placar da partida: cada equipe carrega dois cadeados. Aberto é fase
    validada; fechado é o que ainda falta abrir, somando todas as equipes. */
 function placar() {
-  const total = equipes.length * CADEADOS;
-  const abertos = equipes.reduce((s, e) => s + Math.min(CADEADOS, Math.max(0, e.fase || 0)), 0);
-  return { total, abertos, fechados: total - abertos, concluiram: equipes.filter(e => e.status === 'concluiu').length };
+  const v = visiveis();
+  const total = v.length * CADEADOS;
+  const abertos = v.reduce((s, e) => s + Math.min(CADEADOS, Math.max(0, e.fase || 0)), 0);
+  return { total, abertos, fechados: total - abertos, concluiram: v.filter(e => e.status === 'concluiu').length };
+}
+
+function iniciarBeacon() {
+  clearInterval(beatTv);
+  const f = () => setDoc(doc(db, 'salas', code, 'presenca', 'telao'), { ms: Date.now() }).catch(() => {});
+  f(); beatTv = setInterval(f, 15000);
 }
 
 function painel() {
-  pintar(`${marca('Sessão ativa · ' + TITULO, 'Painel do Professor')}
+  const dono = role === 'mestre';
+  const qr = window.MosaicoQR ? window.MosaicoQR.svg(linkDe(code), { nivel: 'M', margem: 2, rotulo: 'QR para entrar na sala' }) : '';
+  const cabTv = tv ? `<div class="ae-tvcode"><div><span class="ae-eyebrow" style="margin:0">Entre com o código</span><div class="ae-codigo ae-codigo-tv">${esc(code)}</div></div><div class="ae-qr ae-qr-tv">${qr}</div></div>` : '';
+  pintar(`${marca((tv ? 'Telão · ' : 'Sessão ativa · ') + TITULO, tv ? 'Laboratório de Fisiologia' : 'Painel do Professor')}
 <div class="ae-section">
  <div class="ae-live">
+  ${cabTv}
   <div class="ae-topbar">
-    <div class="ae-info"><span class="ae-eyebrow" style="margin:0">Turma ao vivo · sala ${esc(code)}</span><span class="ae-count" id="aeContagem">0 equipes · conectando…</span></div>
-    <div class="ae-tb-actions">
-      <button class="ae-btn ae-secondary ae-sm" id="aeBtnQr">Código · QR</button>
+    <div class="ae-info"><span class="ae-eyebrow" style="margin:0">Turma ao vivo · sala ${esc(code)}</span><span class="ae-count" id="aeContagem">0 equipes · conectando…</span><span class="ae-count" id="aeLinhaTelao" style="font-size:12.5px"></span></div>
+    ${dono ? `<div class="ae-tb-actions">
+      <button class="ae-btn ae-gold ae-sm" id="aeBtnAbrir" hidden>Liberar entrada</button>
+      ${tv ? '' : '<button class="ae-btn ae-secondary ae-sm" id="aeBtnQr">Código · QR</button><button class="ae-btn ae-secondary ae-sm" id="aeBtnTv">Abrir telão</button>'}
       <button class="ae-btn ae-secondary ae-sm" id="aeBtnCfg">Configurar</button>
-      <button class="ae-btn ae-ghost ae-sm" id="aeBtnLab">Laboratório →</button>
-    </div>
+      <button class="ae-btn ae-secondary ae-sm" id="aeBtnPausa">⏸ Pausar</button>
+      <button class="ae-btn ae-danger ae-sm" id="aeBtnEncerrar">Encerrar aula</button>
+      <button class="ae-btn ae-secondary ae-sm" id="aeBtnSair">Sair sem encerrar</button>
+      ${tv ? '' : '<button class="ae-btn ae-ghost ae-sm" id="aeBtnLab">Laboratório →</button>'}
+    </div>` : ''}
   </div>
   <div class="ae-placar">
-    <div class="ae-pl aberto"><b id="aeAbertos">0</b><span><img src="../assets/icons/locks/open-blue.png" alt="" aria-hidden="true" style="display:inline-block;width:1.7em;height:1.7em;max-width:none;object-fit:contain;vertical-align:middle;flex-shrink:0"> Cadeados abertos</span></div>
-    <div class="ae-pl fechado"><b id="aeFechados">0</b><span><img src="../assets/icons/locks/closed-blue.png" alt="" aria-hidden="true" style="display:inline-block;width:1.7em;height:1.7em;max-width:none;object-fit:contain;vertical-align:middle;flex-shrink:0"> Cadeados fechados</span></div>
+    <div class="ae-pl aberto"><b id="aeAbertos">0</b><span>🔓 Cadeados abertos</span></div>
+    <div class="ae-pl fechado"><b id="aeFechados">0</b><span>🔒 Cadeados fechados</span></div>
     <div class="ae-pl"><b id="aeConcluiram">0</b><span>🏆 Equipes concluíram</span></div>
   </div>
   <div class="ae-barra" title="Cadeados abertos na partida"><i id="aeBarra" style="width:0%"></i></div>
   <div class="ae-grid-wrap"><div class="ae-grid" id="aeGrade"></div></div>
+  <div class="ae-fora" id="aeFora" hidden></div>
  </div>
 </div>`, true);
-  $('aeBtnQr').onclick = modalQr;
-  $('aeBtnCfg').onclick = modalConfig;
-  $('aeBtnLab').onclick = fecharGate;
+  if (tv) instalarTelaCheia();
+  if (dono) {
+    if ($('aeBtnQr')) $('aeBtnQr').onclick = modalQr;
+    if ($('aeBtnTv')) $('aeBtnTv').onclick = () => window.open(telaoUrl(code), '_blank');
+    if ($('aeBtnLab')) $('aeBtnLab').onclick = fecharGate;
+    $('aeBtnCfg').onclick = modalConfig;
+    $('aeBtnAbrir').onclick = alternarEntrada;
+    $('aeBtnPausa').onclick = alternarPausa;
+    $('aeBtnEncerrar').onclick = encerrar;
+    $('aeBtnSair').onclick = sairSemEncerrar;
+  }
   atualizarPainel();
+}
+
+function instalarTelaCheia() {
+  if ($('aeFs')) return;
+  const b = document.createElement('button');
+  b.id = 'aeFs'; b.type = 'button'; b.textContent = '⛶ Tela cheia';
+  b.onclick = () => { if (document.fullscreenElement) document.exitFullscreen?.(); else document.documentElement.requestFullscreen?.(); };
+  document.body.appendChild(b);
 }
 
 const ROTULO = { aguardando: 'Aguardando', andamento: 'Em andamento', falhou: 'Cadeado fechado', concluiu: 'Concluiu' };
 function atualizarPainel() {
   const b = $('aeSalaBtn'); if (b && role === 'mestre') b.replaceChildren(Object.assign(document.createElement('img'), { src: '../assets/icons/locks/closed-blue.png', alt: '', width: 32, height: 32 }), document.createTextNode(' Painel · ' + code));
-  const p = placar();
-  const set = (id, v) => { const el = $(id); if (el) el.textContent = v; };
-  set('aeContagem', `${equipes.length} equipe${equipes.length === 1 ? '' : 's'} · ao vivo`);
+  const p = placar(), v = visiveis();
+  const set = (id, t) => { const el = $(id); if (el) el.textContent = t; };
+  set('aeContagem', `${v.length} equipe${v.length === 1 ? '' : 's'} · ${room?.pausada ? 'pausado' : 'ao vivo'}`);
   set('aeAbertos', p.abertos); set('aeFechados', p.fechados); set('aeConcluiram', p.concluiram);
   const barra = $('aeBarra'); if (barra) barra.style.width = (p.total ? Math.round(100 * p.abertos / p.total) : 0) + '%';
+  /* controles do professor */
+  const ambos = room?.display === 'ambos';
+  const ab = $('aeBtnAbrir');
+  if (ab) {
+    ab.hidden = !room || (room.display !== 'ambos' && room.aberta !== false);
+    ab.textContent = room?.aberta === false ? 'Liberar entrada' : 'Fechar entrada';
+    ab.disabled = room?.aberta === false && ambos && !telaoOn();
+    ab.className = 'ae-btn ' + (room?.aberta === false ? 'ae-gold' : 'ae-secondary') + ' ae-sm';
+    if (room && room.display !== 'ambos') ab.hidden = true;
+  }
+  const bp = $('aeBtnPausa'); if (bp) bp.textContent = room?.pausada ? '▶ Retomar' : '⏸ Pausar';
+  const lt = $('aeLinhaTelao');
+  if (lt) lt.textContent = ambos ? (telaoOn() ? '📺 Telão conectado' + (room.aberta === false ? ' — pode liberar a entrada' : '') : '📺 Aguardando o telão… ' + (room.aberta === false ? 'sala trancada' : '')) : (room?.aberta === false ? '🔒 Sala fechada' : '');
   const g = $('aeGrade');
   if (!g) return;
-  g.innerHTML = equipes.length ? equipes.map((e, i) => {
+  const agora = Date.now();
+  g.innerHTML = v.length ? v.map((e, i) => {
     const st = ['andamento', 'concluiu', 'falhou'].includes(e.status) ? e.status : 'entrou';
     const fase = Math.min(CADEADOS, e.fase || 0);
+    const semSinal = e.vistoMs && agora - e.vistoMs > 60000;
     const cad = '<img src="../assets/icons/locks/open-blue.png" alt="" aria-hidden="true" style="display:inline-block;width:1.7em;height:1.7em;max-width:none;object-fit:contain;vertical-align:middle;flex-shrink:0">'.repeat(fase) + '<img src="../assets/icons/locks/closed-blue.png" alt="" aria-hidden="true" style="display:inline-block;width:1.7em;height:1.7em;max-width:none;object-fit:contain;vertical-align:middle;flex-shrink:0">'.repeat(CADEADOS - fase);
     const ph = e.status === 'aguardando' || !e.status ? 'Aguardando início' : [e.casoTitulo, ROTULO[e.status]].filter(Boolean).join(' · ');
-    return `<button type="button" class="ae-eq st-${st}" data-i="${i}"><div class="av">${esc(e.avatar || '👥')}</div><div class="nm">${esc(e.nome || 'Equipe')}</div><div class="ph">${esc(ph)}</div><div class="sc" aria-label="${fase} de ${CADEADOS} cadeados abertos">${cad}</div></button>`;
+    return `<button type="button" class="ae-eq st-${st}${semSinal ? ' semsinal' : ''}" data-i="${i}"><div class="av">${esc(e.avatar || '👥')}</div><div class="nm">${esc(e.nome || 'Equipe')}</div><div class="ph">${esc(ph)}</div><div class="ph" style="font-weight:700">${semSinal ? '📴 sem sinal' : '🟢 online'}</div><div class="sc" aria-label="${fase} de ${CADEADOS} cadeados abertos">${cad}</div></button>`;
   }).join('') : '<div class="ae-vazia">Nenhuma equipe na sala ainda.<br><span style="font-size:13px;opacity:.8">Os cartões aparecem quando alguém entra com o código.</span></div>';
-  g.querySelectorAll('.ae-eq').forEach(c => c.onclick = () => modalEquipe(equipes[+c.dataset.i]));
+  g.querySelectorAll('.ae-eq').forEach(c => c.onclick = () => modalEquipe(v[+c.dataset.i]));
+  /* quem foi expulso */
+  const fora = $('aeFora');
+  if (fora) {
+    const lista = equipes.filter(e => banidos().includes(e.id));
+    fora.hidden = !lista.length || role !== 'mestre';
+    fora.innerHTML = lista.length ? '<b>Fora da sala:</b> ' + lista.map(e => `<span class="ae-fora-i">${esc(e.avatar || '👥')} ${esc(e.nome || 'Equipe')} <button type="button" class="ae-btn ae-secondary ae-sm" data-lib="${esc(e.id)}">Liberar volta</button></span>`).join(' ') : '';
+    fora.querySelectorAll('[data-lib]').forEach(x => x.onclick = () => liberarVolta(x.dataset.lib));
+  }
+}
+
+async function alternarEntrada() {
+  if (role !== 'mestre' || !room) return;
+  try { await updateDoc(salaRef(code), { aberta: room.aberta === false }); } catch (e) { alert('Não foi possível mudar a entrada: ' + e.message); }
+}
+async function alternarPausa() {
+  if (role !== 'mestre' || !room) return;
+  try { await updateDoc(salaRef(code), { pausada: !room.pausada }); } catch (e) { alert('Não foi possível pausar: ' + e.message); }
+}
+async function expulsar(e) {
+  if (role !== 'mestre' || !e) return;
+  if (!confirm('Expulsar ' + (e.nome || 'esta equipe') + ' da sala? Ela só volta se você tocar em “Liberar volta”.')) return;
+  try { await updateDoc(salaRef(code), { banidos: [...new Set([...banidos(), e.id])] }); fecharModal(); } catch (err) { alert('Não foi possível expulsar: ' + err.message); }
+}
+async function liberarVolta(id) {
+  if (role !== 'mestre') return;
+  try { await updateDoc(salaRef(code), { banidos: banidos().filter(x => x !== id) }); } catch (err) { alert('Não foi possível liberar: ' + err.message); }
 }
 
 function modalQr() {
@@ -447,11 +613,9 @@ function modalQr() {
 <div class="ae-link">${esc(url)}</div><div class="ae-muted" id="aeCopiado" style="min-height:18px;font-size:12px"></div>
 <button class="ae-btn ae-secondary" id="aeCopiar">Copiar link</button>
 <button class="ae-btn ae-secondary" id="aeTestar">Testar link</button>
-<button class="ae-btn ae-danger" id="aeEncerrar">Encerrar sessão</button>
 <button class="ae-btn ae-ghost" id="aeFechar">Fechar</button>`);
   $('aeCopiar').onclick = async () => { try { await navigator.clipboard.writeText(url); $('aeCopiado').textContent = 'Link copiado.'; } catch { $('aeCopiado').textContent = 'Não foi possível copiar; selecione o link acima.'; } };
   $('aeTestar').onclick = () => window.open(url, '_blank');
-  $('aeEncerrar').onclick = encerrar;
   $('aeFechar').onclick = () => fecharModal();
 }
 
@@ -490,20 +654,34 @@ function modalEquipe(e) {
   ];
   modal(`<div style="font-size:44px;line-height:1">${esc(e.avatar || '👥')}</div><h3>${esc(e.nome || 'Equipe')}</h3>
 <div class="ae-det">${linhas.map(([k, v]) => `<div><b>${esc(k)}</b>${esc(v)}</div>`).join('')}</div>
+${role === 'mestre' ? '<button class="ae-btn ae-danger" id="aeEqExpulsar">Expulsar da sala</button>' : ''}
 <button class="ae-btn ae-secondary" id="aeEqFechar">Fechar</button>`);
   $('aeEqFechar').onclick = () => fecharModal();
+  if ($('aeEqExpulsar')) $('aeEqExpulsar').onclick = () => expulsar(e);
 }
 
 async function encerrar() {
-  if (!confirm('Encerrar a sessão ' + code + '? As equipes deixam de enviar progresso.')) return;
+  if (role !== 'mestre') return;
+  if (!confirm('Encerrar a aula ' + code + '? As equipes deixam de enviar progresso.')) return;
   try { await updateDoc(salaRef(code), { ativa: false, encerradaEm: Date.now() }); }
   catch (e) { alert('Não foi possível encerrar: ' + e.message); }
 }
 
+function paraTudo() {
+  unsubRoom?.(); unsubEquipes?.(); unsubTv?.(); unsubRoom = unsubEquipes = unsubTv = null;
+  clearInterval(tickTv); clearInterval(beatTv); clearInterval(batidaId);
+  $('aeSalaBtn')?.remove(); $('aeInfoBtn')?.remove(); $('aeFs')?.remove();
+}
+function sairSemEncerrar() {
+  if (!confirm('Sair sem encerrar? A aula continua aberta e você pode voltar com o mesmo código.')) return;
+  const c = code;
+  paraTudo(); role = ''; tv = false;
+  inicio('Você saiu do painel. A aula ' + c + ' continua aberta.');
+}
 function encerrada() {
-  unsubRoom?.(); unsubEquipes?.(); unsubRoom = unsubEquipes = null;
-  guardar(''); $('aeSalaBtn')?.remove();
-  inicio('A sessão ' + code + ' foi encerrada.');
+  const c = code;
+  paraTudo(); guardar(''); role = '';
+  inicio('A aula ' + c + ' foi encerrada.');
 }
 
 function instalarBotao(erroEnvio = false) {
@@ -517,27 +695,86 @@ function instalarBotao(erroEnvio = false) {
 
 /* ---------- Equipe no laboratório ---------- */
 let rotuloEquipe = '';
-function iniciarEquipe(dados) {
+function iniciarEquipe(dados, primeira) {
   fecharGate();
   tentativas = dados?.tentativas || 0;
   falhas = dados?.falhas || 0;
   ultimoStatus = dados?.status || '';
   rotuloEquipe = `${dados?.avatar || '👥'} ${dados?.nome || ''} · sala ${code}`;
   instalarBotao().textContent = rotuloEquipe;
+  instalarInfo();
   unsubRoom?.();
+  banido = false; bloqueado = false;
   unsubRoom = onSnapshot(salaRef(code), s => {
     room = s.exists() ? s.data() : null;
     if (!room || room.ativa !== true) { encerradaEquipe(); return; }
+    estadoDaSala();
     aplicarConfig();
   }, () => encerradaEquipe());
+  clearInterval(batidaId); batidaId = setInterval(batida, 20000);
   observarLab();
+  if (primeira) manual();
+  if (BOT) simularBot();
+}
+
+/* Expulsão e pausa vêm do professor pela sala; a tela da equipe só reage. */
+function estadoDaSala() {
+  const eu = auth.currentUser?.uid;
+  banido = !!eu && (room.banidos || []).includes(eu);
+  if (banido) {
+    bloqueado = true;
+    pintar(`${marca('Sala ' + code, 'Você saiu da sala')}<div class="ae-section"><div class="ae-card"><p><b>O professor retirou você da sala.</b></p><p class="ae-muted">Só dá para voltar quando ele liberar sua volta.</p><div class="ae-erro" id="aeTentarMsg"></div></div><button class="ae-btn ae-gold ae-block" id="aeTentar">Tentar voltar</button></div>`);
+    $('aeTentar').onclick = async () => {
+      const s = await getDoc(salaRef(code)).catch(() => null);
+      if (s?.exists() && (s.data().banidos || []).includes(eu)) $('aeTentarMsg').textContent = 'Ainda não foi liberado. Peça ao professor para tocar em “Liberar volta”.';
+      else estadoDaSala();
+    };
+  } else if (room.pausada) {
+    bloqueado = true;
+    pintar(`${marca('Sala ' + code, 'Pausado')}<div class="ae-section"><div class="ae-card" style="text-align:center"><div style="font-size:52px;line-height:1">⏸</div><p><b>O professor pausou a atividade.</b></p><p class="ae-muted">Olhe para a frente. Volta sozinho quando ele retomar.</p></div></div>`);
+  } else if (bloqueado) {
+    bloqueado = false;
+    fecharGate();
+  }
+}
+
+async function batida() {
+  if (role !== 'equipe' || banido || !auth.currentUser) return;
+  try { await updateDoc(equipeRef(code, auth.currentUser.uid), { vistoMs: Date.now() }); } catch {}
 }
 
 function encerradaEquipe() {
-  unsubRoom?.(); unsubRoom = null; guardar(''); $('aeSalaBtn')?.remove();
+  paraTudo(); guardar('');
   role = '';
-  pintar(`${marca('Sala ' + code, 'Sessão encerrada')}<div class="ae-section"><div class="ae-card"><p>O professor encerrou a sessão. O que a equipe fez até aqui já foi registrado.</p></div><button class="ae-btn ae-gold ae-block" id="aeInicio">Voltar ao início</button></div>`);
+  pintar(`${marca('Sala ' + code, 'Aula encerrada')}<div class="ae-section"><div class="ae-card"><p>O professor encerrou a aula. O que a equipe fez até aqui já foi registrado.</p></div><button class="ae-btn ae-gold ae-block" id="aeInicio">Voltar ao início</button></div>`);
   $('aeInicio').onclick = () => inicio();
+}
+
+/* Equipe de teste do /simulador: entra sozinha e vai abrindo os cadeados. */
+function simularBot() {
+  const n = +BOT || 1;
+  let passo = 0;
+  const upd = (campos) => updateDoc(equipeRef(code, auth.currentUser.uid), { ...campos, atualizadoEmMs: Date.now(), vistoMs: Date.now() }).catch(() => {});
+  setInterval(() => {
+    if (role !== 'equipe' || banido || room?.pausada) return;
+    passo++;
+    if (passo === 1) upd({ status: 'andamento', fase: 0, caso: 'sim', casoTitulo: 'Caso simulado', tentativas: 1 });
+    else if (passo === 2 + (n % 3)) upd({ status: 'andamento', fase: 1 });
+    else if (passo === 4 + (n % 4)) upd({ status: n % 5 === 0 ? 'falhou' : 'concluiu', fase: n % 5 === 0 ? 1 : 2, falhas: n % 5 === 0 ? 1 : 0 });
+  }, 3000);
+}
+function botEntrada() {
+  setInterval(() => {
+    const g = $('aeGate'); if (!g || g.hidden) return;
+    if ($('aeManualOk')) return $('aeManualOk').click();
+    if (role === 'equipe') return;
+    if ($('aeNome')) {
+      if (!$('aeNome').value) $('aeNome').value = 'Equipe ' + BOT;
+      const livres = [...g.querySelectorAll('.ae-emoji button:not(.taken)')];
+      if (!entrada.avatar && livres.length) livres[(+BOT * 3) % livres.length].click();
+      if (!$('aeComecar').disabled) $('aeComecar').click();
+    } else if ($('aeContinuar') && $('aeCodigo').value.length === 6) $('aeContinuar').click();
+  }, 1500);
 }
 
 /* O professor fixa caso e cronômetro; a equipe vê os campos travados.
@@ -582,7 +819,7 @@ function estadoDaTela() {
 function enviar() {
   clearTimeout(envioTimer);
   envioTimer = setTimeout(async () => {
-    if (role !== 'equipe' || !code || !auth.currentUser) return;
+    if (role !== 'equipe' || banido || !code || !auth.currentUser) return;
     const e = estadoDaTela();
     const chave = JSON.stringify([e, tentativas]);
     if (chave === ultimoEnvio) return;
@@ -623,12 +860,28 @@ function observarLab() {
 }
 
 /* ---------- Início ---------- */
+function iniciarTelao(c) {
+  return (async () => {
+    try {
+      const u = await sessaoAnonima();
+      const s = await getDoc(salaRef(c));
+      if (!s.exists() || s.data().ativa !== true) return inicio('Não há aula ativa com o código ' + c + '.');
+      code = c; tv = true;
+      role = s.data().mestreUid === u.uid ? 'mestre' : 'telao';
+      ouvirMestre(true);
+      iniciarBeacon();
+    } catch (e) { inicio('Não foi possível abrir o telão: ' + (e?.message || e)); }
+  })();
+}
 async function boot() {
   css();
   pintar(`${marca('Fisiologia · Operações de sala', TITULO)}<div class="ae-section"><div class="ae-card"><p>Carregando a sala…</p></div></div>`);
   try { await auth.authStateReady(); } catch {}
-  const daUrl = (new URLSearchParams(location.search).get('sala') || '').trim().toUpperCase();
+  const tel = (PARAM.get('telao') || '').trim().toUpperCase();
+  if (tel) return iniciarTelao(tel);
+  const daUrl = (PARAM.get('sala') || '').trim().toUpperCase();
   const alvo = daUrl || guardado();
+  if (BOT) botEntrada();
   if (alvo && await retomar(alvo)) return;
   if (daUrl) return telaCodigo(daUrl);
   inicio();
