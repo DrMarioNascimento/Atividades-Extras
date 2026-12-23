@@ -1685,6 +1685,36 @@
       "mode": "sala"
     },
     {
+      "id": "var-coracao",
+      "title": "VAR do Coração",
+      "topic": "cardiovascular",
+      "courses": [
+        "ef",
+        "fisio"
+      ],
+      "kind": "jogo",
+      "status": "ready",
+      "url": "https://atividades-extras.drmarionascimento.com.br/fisiologia/var-coracao/",
+      "description": "Encene uma explicação sobre circulação, pressão ou débito cardíaco. As equipes julgam a jogada e o VAR explica o mecanismo.",
+      "source": "Atividades Extras",
+      "mode": "sala"
+    },
+    {
+      "id": "var-folego",
+      "title": "VAR do Fôlego",
+      "topic": "respiratorio",
+      "courses": [
+        "ef",
+        "fisio"
+      ],
+      "kind": "jogo",
+      "status": "ready",
+      "url": "https://atividades-extras.drmarionascimento.com.br/fisiologia/var-folego/",
+      "description": "Defenda uma jogada sobre ventilação, hematose ou transporte de gases. A turma vota e o VAR revisa a explicação.",
+      "source": "Atividades Extras",
+      "mode": "sala"
+    },
+    {
       "id": "tr-lab",
       "title": "TR Lab — Tempo de Reação",
       "topic": "muscular",

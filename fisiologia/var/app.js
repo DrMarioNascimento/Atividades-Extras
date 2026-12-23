@@ -1,0 +1,291 @@
+import {animate} from './scene.js'
+import * as E from './engine.js'
+import * as N from './network.js'
+import {codeSVG} from '../ion-race/qr.js'
+const $=s=>document.querySelector(s), app=$('#app'),unit=+document.body.dataset.unit,heart=unit===4
+const title='VAR do '+(heart?'Coração':'Fôlego'),base=location.href.split(/[?#]/)[0],last='varTeacher'+unit
+const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const btn=(a,t,style='',val='')=>'<button type="button" class="'+style+'" data-a="'+a+'" data-v="'+esc(val)+'">'+t+'</button>'
+const box=x=>'<section class="panel stack">'+x+'</section>',tag=t=>'<div class="kicker">'+t+'</div>'
+const row=x=>'<div class="row">'+x+'</div>'
+let reportState
+let role='',uid='',code='',host,s,me,draft=null,pending=false,prev='',audio,notice,qr='',uidTeacher
+let clock=Date.now
+function tell(x){clearTimeout(notice);$('#notice').hidden=false;$('#notice').textContent=x;notice=setTimeout(()=>$('#notice').hidden=true,5400)}
+function fail(e){pending=false;console.error(e);tell(e.code?'Falha de conexão ou permissão. Confira sua conta e a rede. '+e.code:e.message)}
+function page(html,cls='narrow',key=''){
+ let focus=document.activeElement,ref=focus?.dataset?.a,v=focus?.dataset?.v
+ const open=[...app.querySelectorAll('details')].map(x=>x.open)
+ app.className=cls;app.innerHTML=html
+ if(prev!==key){
+  prev=key;draft=null
+  const h=app.querySelector('h1,h2');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}
+  scrollTo(0,0)
+  if(audio&&audio.state==='running'){let o=audio.createOscillator(),g=audio.createGain();o.frequency.value=530;o.connect(g);g.connect(audio.destination);g.gain.setValueAtTime(.045,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.25);o.start();o.stop(audio.currentTime+.3)}
+ }else{
+  app.querySelectorAll('details').forEach((x,i)=>{if(open[i])x.open=true})
+  if(ref)[...app.querySelectorAll('button')].find(x=>x.dataset.a===ref&&x.dataset.v===v)?.focus({preventScroll:true})
+ }
+ tick();animate()
+}
+const pitch=`<div class="stadium"><svg class="pitch" viewBox="0 0 540 225" aria-hidden="true">
+<defs><linearGradient id="grass" x2="0" y2="1"><stop stop-color="#133856"/><stop offset="1" stop-color="#0c6472"/></linearGradient>
+<radialGradient id="leather" cx=".28" cy=".2" r=".85"><stop stop-color="white"/><stop offset=".6" stop-color="#e0f5ff"/><stop offset="1" stop-color="#44779a"/></radialGradient>
+<filter id="soft"><feGaussianBlur stdDeviation="8"/></filter></defs>
+<path d="M10 195L116 52H440L532 195Z" fill="url(#grass)" stroke="#93fff1" stroke-width="2"/>
+<g stroke="#cafffa" fill="none" opacity=".65"><path d="M270 52V195M85 95H165L137 154H40M466 95H381L411 154H505"/><ellipse cx="270" cy="120" rx="79" ry="31"/></g>
+<ellipse cx="274" cy="161" rx="86" ry="16" fill="#001426" filter="url(#soft)"/>
+<path d="M22 125H105L120 98L132 144L149 60L165 125H366L382 90L395 137L419 68L436 125H524" stroke="var(--a)" stroke-width="5" fill="none"/>
+</svg><canvas class="mesh" width="400" height="400" data-kind="ball" aria-hidden="true"></canvas></div>`
+function form(screen=false){return `<form id="${screen?'screen':'join'}" class="stack"><label>Código da sala<input name="code" required maxlength="5" minlength="5" placeholder="ABCDE" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase"></label><button class="primary">${screen?'Projetar sala':'Entrar com o código'}</button></form>`}
+function home(){
+ $('#label').textContent='Fisiologia Humana'
+ page(`<section class="hero">${tag('Fisiologia Humana · Unidade 0'+unit)}<h1>VAR <span>do ${heart?'Coração':'Fôlego'}</span></h1><p>${heart?'Pressão, fluxo e batimentos':'Ventilação, gases e exercício'} em campo. Convença os rivais ou descubra o blefe.</p>${pitch}</section><div class="stack">${box('<h2>Participar</h2>'+form())}${box('<h2>Conduzir</h2>'+btn('teacher','Entrar como professor','primary')+btn('screen','Abrir telão'))}</div>`,'home','home')
+ N.boot().catch(()=>{})
+}
+function settings(){
+ $('#label').textContent='Painel do professor'
+ const saved=localStorage.getItem(last)||''
+ page(box(`<div class="spread"><h2>Preparar a partida</h2>${btn('logout','Sair da conta')}</div>
+ <form id="config" class="stack"><div class="cols"><label>Limite de alunos<input id="seats" type="number" min="4" max="70" value="35" required></label><label>Times<select id="n">${[7,6,5,4,3,2].map(n=>'<option>'+n+'</option>').join('')}</select></label>
+ <label>Ritmo<select id="preset"><option>Rápido</option><option selected>Confortável</option><option>Ampliado</option><option>Personalizado</option></select></label>
+ <label>Após o VAR<select id="auto"><option>Eu avanço</option><option>Automático</option></select></label></div>
+ ${tag('Tempo por etapa • segundos')}<div class="cols">${E.steps.map((f,i)=>`<label>${E.labels[f]}<input type="number" class="time" min="5" max="600" value="${E.presets[1][i]}" required></label>`).join('')}</div>
+ <div class="spread"><label>Meta total (min)<input type="number" id="goal" min="6" max="100" value="20"></label>${btn('fit','Distribuir tempo')}<b id="estimate" class="ok"></b></div>
+ <small>Inclui 4 min para entrada e fechamento, mais a eleição e um mando por time. Pausas e revisão manual podem ampliar a duração. Mantenha o painel ativo. Acrescente 3 a 5 minutos para a reflexão escrita.</small>
+ <button class="primary">Criar sala</button></form>
+ <details ${saved?'open':''}><summary>Retomar sala</summary><form class="stack" id="resume"><label>Código<input name="code" maxlength="5" required value="${esc(saved)}"></label><button>Retomar</button></form></details>`),'','config')
+ $('#config').oninput=e=>{if(e.target.id==='preset'&&E.presets[e.target.selectedIndex])times().forEach((x,i)=>x.value=E.presets[e.target.selectedIndex][i]);if(e.target.className==='time')$('#preset').selectedIndex=3;estimate()}
+ estimate()
+}
+const times=()=>[...document.querySelectorAll('.time')]
+function estimate(){
+ const a=times().map(x=>+x.value),seconds=240+a[0]+Number($('#n').value)*a.slice(1).reduce((a,b)=>a+b,0)
+ $('#estimate').textContent='≈ '+Math.floor(seconds/60)+' min '+seconds%60+' s'
+}
+function fit(){
+ const a=times(),target=(60*Number($('#goal').value)-240-a[0].value)/Number($('#n').value)
+ if(!$('#goal').checkValidity()||target<30||target>3600)return tell('Ajuste a meta para caberem todas as etapas.')
+ const total=a.slice(1).reduce((v,x)=>v+Math.max(5,+x.value),0)
+ for(const x of a.slice(1))x.value=Math.min(600,Math.max(5,Math.round(target*Math.max(5,+x.value)/total)))
+ let diff=Math.round(target)-a.slice(1).reduce((v,x)=>v+Number(x.value),0)
+ while(diff)for(const x of a.slice(1)){const n=+x.value+Math.sign(diff);if(n>=5&&n<=600){x.value=n;diff-=Math.sign(diff)}}
+ $('#preset').selectedIndex=3;estimate()
+}
+const link=()=>base+'?sala='+code
+const screenLink=()=>'<a class="btn" target="_blank" rel="noopener" href="?telao='+code+'">Abrir telão ↗</a>'
+function invite(){
+ qr ||= codeSVG(link())
+ return '<div class="center stack">'+tag(title+' · Código da sala')+'<div class="digits">'+code+'</div>'+qr+(role==='host'?row(btn('copy','Copiar link')+screenLink()):'')+'</div>'
+}
+async function teacher(){await N.boot();uidTeacher=await N.teacher();settings()}
+async function conduct(c){
+ code=c;role='host';localStorage.setItem(last,c);history.replaceState({},'',base+'?professor='+c)
+ host=await N.host(c,uidTeacher,(state,now)=>{clock=now;s=E.project(state);render(state)},fail)
+}
+async function connect(c,tv){
+ uid=await N.identify();await N.check(c);code=c
+ history.replaceState({},'',base+(tv?'?telao=':'?sala=')+c)
+ role=tv?'tv':'player'
+ N.watch(N.pub(c),x=>{if(x){s=x;render()}},fail)
+ if(!tv)N.watch(N.view(c,uid),x=>{me=x;pending=false;if(me?.rejected)tell('Escolha fora do prazo ou já registrada. Confira o estado do lance.');render()},fail)
+}
+let icon=-1
+function updateIcons(){
+ const occupied=s.count<E.icons.length?s.taken:[]
+ if(occupied.includes(icon))icon=-1
+ for(const b of document.querySelectorAll('[data-a="icon"]')){
+  const i=+b.dataset.v
+  b.disabled=occupied.includes(i)
+  b.setAttribute('aria-pressed',String(icon===i))
+  b.setAttribute('aria-label',E.iconNames[i]+(b.disabled?' · em uso':''))
+  b.title=b.getAttribute('aria-label')
+ }
+ $('#identity button.primary').disabled=icon<0
+ $('#chosen').textContent=icon<0?'Escolha sua figurinha':E.icons[icon]+' '+E.iconNames[icon]
+ $('#warning').textContent=me?.error||(me?.out?'Você foi retirado da sala.':s.phase!=='lobby'||s.locked?'Novas entradas fechadas.':'')
+}
+function identify(){
+ if(!$('#identity'))page(box(`<h2>Sala ${code}</h2><div class="warn" role="status" id="warning"></div>
+ <form id="identity" class="stack"><label>Apelido<input maxlength="16" required name="name" autocomplete="nickname" placeholder="Como quer aparecer?"></label>
+ <strong id="chosen" aria-live="polite"></strong>
+ <div class="stickers" role="group" aria-label="Escolha uma figurinha">${E.icons.map((v,i)=>btn('icon',v,'',i)).join('')}</div>
+ <button class="primary">Confirmar entrada</button>
+ <small>Seu apelido e sua figurinha aparecem para a turma. Evite dados pessoais. Os votos individuais ficam no painel docente. A sala permanece salva no Firebase.</small></form>`),'narrow','id')
+ updateIcons()
+}
+function tick(){
+ const el=$('.clock');if(!el||!s)return
+ let left=Math.max(0,E.left(s,clock()))
+ el.textContent=s.paused?'Pausa':left<=0&&s.phase==='feedback'&&!s.cfg.auto?'Debate':Math.ceil(left/1000)+' s'
+ $('progress').value=Math.max(0,Math.min(1,left/s.limit))
+}
+setInterval(tick,200)
+function teams(){
+ return '<div class="teams">'+s.teams.map((t,i)=>`<div class="tile"><b>${t.name}</b> ${i===me?.team?'★':''}<div>${t.names.map((x,j)=>(!j&&!['formation','election'].includes(s.phase)?'Cap. ':'')+esc(x)).join('<br>')}</div></div>`).join('')+'</div>'
+}
+function lobby(state){
+ if(role==='player')return box('<h2>'+esc(me.name)+', você entrou!</h2><p>Aguarde o sorteio. A votação para capitão será no seu celular.</p>'+tag(s.count+' participantes'))
+ const admin=role==='host'
+ return '<div class="two">'+box(invite())+box(`<h2>${s.count} / ${s.cfg.seats} participantes</h2><p>${s.cfg.n} times · ${s.locked?'Entrada fechada':'Entrada aberta'}</p>`+(admin?btn('lock',s.locked?'Reabrir entrada':'Fechar novas entradas')+btn('draw','Sortear times','primary')+'<small>Mínimo de '+s.cfg.n*2+' alunos. Confira os times antes de iniciar.</small><details><summary>Conferir ou retirar participantes</summary>'+row(Object.values(state.people).map(p=>btn('out','× '+esc(p.name),'',p.k)).join(''))+'</details>'+btn('back','Configurações / outra sala'):'<p>Leia o QR ou informe o código no seu celular. Fique com a equipe sorteada.</p>'))+'</div>'
+}
+function controls(state){
+ const f=s.phase
+ if(f==='formation')return row(btn('next','Iniciar eleição','primary')+btn('reset','Voltar ao sorteio')+screenLink())
+ if(f==='end')return row(btn('csv','Exportar CSV')+btn('back','Nova partida')+btn('logout','Sair da conta'))
+ return row(btn('pause',s.paused?'Retomar':'Pausar','primary')+btn('minus','−10 s')+btn('plus','+15 s')+btn('minute','+1 min')+(!s.paused?btn('next',f==='feedback'?'Concluir revisão':'Avançar','primary'):'')+btn('auto',s.cfg.auto?'VAR automático':'VAR manual'))+
+ row((['theme','read','prepare'].includes(f)?btn('swap','Passar ao suplente'):'')+(f==='feedback'&&state.pool.length>=s.cfg.n-s.round+2?btn('redo','Anular e repor'):'')+screenLink()+btn('end','Encerrar partida'))+
+ '<details><summary>Sala · '+code+' · participantes e convite</summary>'+invite()+teams()+'</details>'
+}
+function verdict(n){return n===1?'Gol':n===0?'Bola Fora':'Sem decisão'}
+const paths=heart?['Raio ↑|Resistência ↓','70 → 100 bpm|4,9 → 7 L/min','Valvas fechadas|Pressão ↑','Atraso no nó AV|Tempo para encher','Exercício dinâmico|Sistólica ↑','Compressão + valvas|Retorno favorecido','Distensão ↓|Descarga aferente ↓','Enchimento ↑|Ejeção ↑']:['Expansão|Pressão alveolar ↓|Ar entra','12 × 500|20 × 300|6 L/min','12 × 350|4,2 L/min','Recuo elástico|Volume ↓|Ar sai','PO₂ alveolar maior|O₂ difunde ao sangue','O₂ no sangue|Predomínio ligado à Hb','Produção de CO₂ ↑|PaCO₂ ↑','Resistência ↓|Fluxo ↑']
+function replay(r,i){
+ const h=me?.history?.[i],correct=r.goal?r.yes:r.no
+ return `<div class="stack"><h2 class="${r.goal?'ok':'warn'}">${r.goal?'Gol confirmado':'Bola Fora · lance corrigido'}</h2>${s.phase==="feedback"?"<p>"+r.q+"</p>":""}<strong>${r.correct}</strong>
+ <div class="visual"><canvas class="mesh" width="400" height="400" aria-hidden="true"></canvas><div class="replay">${(r.path||paths[r.idx]).split('|').map(x=>'<b>'+x+'</b>').join(' → ')}</div></div><p>${r.why}</p>
+ <small>${r.yes} Gol · ${r.no} Bola Fora · ${correct} acertos em ${r.yes+r.no} votos válidos</small>
+ ${h?'<div class="tile">'+(h.host?'Sua previsão — '+(h.answer??'não registrada')+'<br>Sua sugestão — '+(h.aim??'não registrada')+'<br>O time defendeu — '+r.phrase:'Seu voto — '+verdict(h.answer)+' · Time — '+verdict(r.verdict[me.team]))+'<br>'+(h.answer==null?'Sem resposta individual':h.hit?'Você acertou':'Reveja sua previsão')+' · Time +'+r.delta[me.team]+'</div>':''}</div>`
+}
+function exitTask(){
+ const a=me.exit||[],stage=a.length,k=E.idFor(uid)
+ let out=(me.review==='Rever mecanismo e evidência'?'<p class="warn">O professor pediu revisão. Retome a diferença entre frequência e volume. Que dado pode contrariar sua hipótese?</p>':'')+'<h2>Seu lance individual</h2><small>Sem pontos. Seu professor pode ler a justificativa. Evite dados pessoais.</small>'
+ for(let i=0;i<=Math.min(stage,2);i++){
+  const [q,r]=E.challenge(unit,k,i)
+  const prompts=[['Sua previsão','Como a mudança causa esse efeito?','Que dado sustenta sua explicação e por quê?'],['O que manteria ou corrigiria no primeiro caso? Por quê?','Previsão para o novo caso','Qual mecanismo explica o resultado? Que parte da estrutura torna isso possível?','Compare os dados. Qual o limite da conclusão e como testaria outra hipótese?'],['O que manteria ou corrigiria? Identifique a fonte de um possível erro. Explique a um atleta, com dados, o que o relógio sozinho não mostra.']][i]
+  if(i<stage)out+='<details><summary>'+(i<2?'Caso '+(i+1):'Revisão final')+'</summary>'+(i<2?q:'')+a[i].map((w,j)=>'<p>'+prompts[j]+' — '+esc(w)+'</p>').join('')+'</details>'
+  else out+='<form class="stack" id="exitForm">'+(i<2?'<b>'+q+'</b>':'')+prompts.map(x=>'<label>'+x+'<textarea required minlength="4" maxlength="400" rows="2"></textarea></label>').join('')+'<button class="primary">'+(i<2?'Registrar e comparar':'Concluir reflexão')+'</button></form>'
+  if(i<stage&&i<2)out+='<p class="ok">'+r.replace(/(\d)\.(\d)/g,'$1,$2')+'</p>'
+ }
+ return box(out+(stage===3?'<b class="ok">Reflexão registrada. '+(me.review||'A análise das justificativas cabe ao professor.')+'</b>':''))
+}
+function ranking(){
+ const a=[...s.teams].sort((a,b)=>b.score-a.score||b.away-a.away)
+ const winners=a.filter(x=>x.score===a[0].score&&x.away===a[0].away)
+ const log=s.log,total=log.reduce((v,r)=>v+r.yes+r.no,0),hits=log.reduce((v,r)=>v+(r.goal?r.yes:r.no),0),possible=log.reduce((v,r)=>v+s.count-s.teams[r.home].names.length,0)
+ const worst=log.filter(r=>r.yes+r.no).sort((a,b)=>(a.goal?a.yes:a.no)/(a.yes+a.no)-(b.goal?b.yes:b.no)/(b.yes+b.no))[0]
+ return box(tag((log.length===s.cfg.n?'Tempo regulamentar':'Encerrada pelo professor')+' · '+log.length+' de '+s.cfg.n+' lances')+
+ (!log.length?'<h2>Partida sem lances concluídos</h2>':'<h2>'+(a.some(t=>t.score)?(winners.length>1?'Empate · ':'Vitória · ')+winners.map(x=>x.name).join(' e '):'Sem pontos distribuídos')+'</h2><small>Pontos totais, depois acertos como visitante. Igualdade nos dois critérios divide a posição.</small>'+
+ '<div class="teams">'+a.map(t=>'<div class="tile"><b>'+t.name+'</b><br>'+t.score+' pts · '+t.away+' fora<div class="bar" style="width:'+t.score/(2*(s.cfg.n-1))*100+'%"></div></div>').join('')+'</div>'+
+ '<p>Julgamentos individuais · '+hits+' acertos em '+total+' votos. '+(possible-total)+' sem voto em '+possible+' oportunidades. O placar também premia a persuasão.</p>'+
+ (worst?'<details><summary>Menor proporção de acertos · '+worst.topic+'</summary>'+worst.q+replay(worst,log.indexOf(worst))+'</details>':'')+
+ '<details><summary>Rever todos os lances</summary>'+log.map((r,i)=>'<details><summary>'+(i+1)+' · '+r.topic+'</summary>'+r.q+'<p>Frase defendida — '+r.phrase+'</p>'+replay(r,i)+'</details>').join('')+'</details>'))+
+ (role==='player'&&log.length?exitTask():role!=='player'&&log.length?box('<h2>Agora, cada um por si</h2><p>Abra o caso final no celular. O que muda quando '+(heart?'o volume por batimento':'o volume por ciclo')+' também varia? Registre sua previsão antes de conferir.</p>'):'')
+}
+function actions(){
+ const f=s.phase,team=s.teams[me.team],captain=team.names[0]===me.name
+ if(me.seq!==s.seq)return '<p>Sincronizando…</p>'
+ if(me.pick!=null)return '<div class="tile ok">Registrado · '+esc(me.selected)+'</div>'
+ if(!me.opts.length)return ''
+ const instruction={election:'Vote em um colega para capitão.',theme:'Escolha o tema do lance.',read:'Qual é a verdadeira? Responda por você.',prepare:captain?'Qual frase o time vai defender?':'Sugira uma frase ao capitão.',vote:'Julgue a frase projetada.'}[f]
+ return '<strong>'+instruction+'</strong>'+me.opts.map(([k,v],i)=>btn('option',esc(v)+(f==='prepare'?' ('+me.suggestions[i]+')':''),draft===i?'primary':'',i)).join('')+
+ (pending?'<p>Enviando…</p>':draft!=null?btn('send','Confirmar escolha','primary'):'<small>Selecione e confirme.</small>')
+}
+function render(state){
+ if(!s)return
+ const f=s.phase,player=role==='player',admin=role==='host'
+ if(player&&(!me||me.out||me.error))return identify()
+ if(player&&me.seq!==s.seq)return
+ if(prev!==f+s.seq){draft=null;pending=false}
+ $('#label').textContent=title+' · '+code
+ let html='',team=s.teams[me?.team],own=team&&me.team===s.home,homeTeam=s.teams[s.home]
+ if(f==='lobby')html=lobby(state)
+ else if(f==='formation')html=box('<h2>Encontre seu time'+(team?' · '+team.name:'')+'</h2><p>Fiquem juntos. A seguir, votem pelo celular.</p>'+teams())
+ else if(f==='end')html=ranking()+(admin?box('<h2>Reflexões individuais</h2>'+Object.values(state.people).filter(p=>p.exit?.length===3).length+' de '+s.count+' concluídas. Mantenha o painel aberto até a entrega. As respostas ficam no CSV privado. Reserve 3 a 5 minutos extras. Considere a tarefa demonstrada apenas se mecanismo, evidência, revisão e aplicação ao novo caso forem coerentes. Respostas copiadas ou sem justificativa pedem retomada.'):'')
+ else{
+ const intro=team?tag(esc(me.name)+' · '+team.name+(f!=='election'?(team.names[0]===me.name?' · Capitão':team.names[1]===me.name?' · Suplente':'') :'')):''
+ const head='<div class="spread"><h2>'+E.labels[f]+(homeTeam?' · '+homeTeam.name+' · '+(s.round+1)+'/'+s.cfg.n:'')+'</h2><span class="clock"></span></div><progress max="1" aria-label="Tempo restante"></progress>'
+ let body=''
+ if(f==='election')body='<p>Sem voto em si mesmo. Empate entre líderes ou falta de quórum leva a sorteio. '+s.done+'/'+s.count+' votos.</p>'+(player?'':teams())
+ else if(f==='theme')body='<h2>Capitão · '+esc(homeTeam.names[0])+'</h2><p>O mandante escolhe o tema. Preparem a encenação.</p>'+(player?'<p>Seu capitão · '+esc(team.names[0])+' · Suplente · '+esc(team.names[1])+'</p>':teams())
+ else if(f==='feedback')body=replay(s.log.at(-1),s.log.length-1)+'<div class="teams">'+s.teams.map((t,i)=>'<div class="tile">'+t.name+' · '+t.score+' <b>+'+s.log.at(-1).delta[i]+'</b><br>'+(i===s.home?'Mandante':verdict(s.log.at(-1).verdict[i]))+'</div>').join('')+'</div>'
+ else body=tag(s.topic)+'<h2 class="question">'+s.q+'</h2>'+(s.phrase?'<div class="visual"><canvas class="mesh" width="400" height="400" aria-hidden="true"></canvas><div class="quote">'+s.phrase+'</div></div>':'')+
+ (f==='vote'?'<p>'+s.done+' / '+(s.count-homeTeam.names.length)+' votos · '+(own?'Aguarde o VAR.':'Gol = verdade · Bola Fora = blefe')+'</p>':f==='act'?'<p>'+(s.fallback?'Escolha de reserva. ':'')+(own?'Defendam a frase.':'Observe a encenação. Julgue a frase em destaque.')+'</p>':!own?'<p>Qual seria sua resposta? O mandante prepara a jogada.</p>':'')
+ html=box(intro+head+(s.paused?'<h2>Partida pausada</h2>':body+(player?actions():'')))
+ }
+ if(admin&&f!=='lobby')html=box(controls(state))+html
+ if(admin&&f==='end'&&s.log.length)html+=box('<h2>Revisão docente · privada</h2><p>Confira previsão, mudança causal, dado e transferência. O envio sozinho não comprova compreensão.</p>'+Object.values(state.people).filter(p=>p.exit?.length).map(p=>'<details><summary>'+esc(p.name)+' · '+p.exit.length+'/3 · '+(p.review||'A analisar')+'</summary>'+p.exit.map((a,i)=>'<div class="tile">'+(i===2?'Revisão final':E.challenge(unit,p.k,i)[0])+a.map(w=>'<p>'+esc(w)+'</p>').join('')+'</div>').join('')+(p.exit.length===3?row(btn('accept','Raciocínio demonstrado','',p.k)+btn('retry','Pedir revisão','',p.k)):'')+'</details>').join(''))
+ if(f==='end'&&!admin)html+=btn('back','Voltar à entrada')
+ page('<div class="stack">'+html+'</div>',player?'narrow':role==='tv'?'tv':'',f+s.seq)
+ if(admin)reportState=state
+}
+function csv(){
+ const rows=[['Apelido','Time','Lance','Tema','Papel','Previsão ou voto','Sugestão','Gabarito','Acertou','Pontos do time','Caso individual','Respostas','Pergunta','Frase defendida','Veredito']]
+ for(const p of Object.values(reportState.people)){
+ const name=[p.name,s.teams[p.team].name]
+ p.history.forEach((h,i)=>rows.push([...name,i+1,s.log[i].topic,h.host?'Mandante':'Visitante',h.host?h.answer:verdict(h.answer),h.aim,s.log[i].correct,h.answer==null?'':h.hit?'Sim':'Não',s.log[i].delta[p.team],'','',s.log[i].q,s.log[i].phrase,verdict(s.log[i].goal)]))
+ if(p.previous)rows.push([...name,'','','','','','','','','Revisão anterior',p.previous.join(' / ')])
+ if(p.review)rows.push([...name,'','','','','','','','','Parecer',p.review])
+ p.exit?.forEach((words,j)=>rows.push([...name,'','','','','','','','',j<2?E.challenge(unit,p.k,j)[0]:'Revisão final',words.join(' / ')]))
+ }
+ const data=rows.map(r=>rows[0].map((_,j)=>r[j]).map(v=>'"'+String(v??'').replace(/^(\s*[=+@-])/,"'$1").replaceAll('"','""')+'"').join(';')).join('\r\n')
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+data],{type:'text/csv;charset=utf-8'}));a.download='VAR-'+code+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+}
+app.onsubmit=async e=>{
+ e.preventDefault()
+ const f=e.target,d=Object.fromEntries(new FormData(f)),c=d.code?.trim().toUpperCase(),b=f.querySelector('button:not([type=button])')
+ b.disabled=true
+ try{
+ switch(f.id){
+ case 'join':case 'screen':await connect(c,f.id==='screen');break
+ case 'identity':
+  if(!d.name.trim())throw Error('Informe o apelido.')
+  await N.request(code,uid,{cmd:'enter',name:d.name.trim(),icon});tell('Entrada solicitada. Aguarde o painel do professor.');break
+ case 'config':{
+  const cfg={unit,n:+$('#n').value,seats:+$('#seats').value,auto:!!$('#auto').selectedIndex,time:times().map(x=>+x.value)}
+  if(cfg.seats<cfg.n*2)throw Error('Reserve no mínimo dois alunos por time.')
+  await conduct(await N.create(cfg,uidTeacher));break
+ }
+ case 'resume':await conduct(c);break
+ case 'exitForm':{
+ const words=[...f.querySelectorAll('textarea')].map(el=>el.value.trim())
+ if(words.some(w=>w.length<4||!/[a-zà-ú]/i.test(w)))throw Error('Complete cada resposta.')
+ if(new Set(words.map(x=>x.toLowerCase())).size<words.length)throw Error('Diferencie sua previsão, o mecanismo e a evidência.')
+ await N.request(code,uid,{cmd:'exit',stage:me.exit.length,words});tell('Aguardando registro do professor…');break
+ }
+ }
+ }catch(err){fail(err)}finally{b.disabled=false}
+}
+app.onclick=async e=>{
+ const b=e.target.closest('[data-a]');if(!b)return
+ const {a,v}=b.dataset
+ try{
+ switch(a){
+ case 'icon':icon=+v;return updateIcons()
+ case 'fit':return fit()
+ case 'teacher':return await teacher()
+ case 'screen':return page(box('<h2>Abrir telão</h2>'+form(true)+btn('back','Voltar')),'narrow','screen')
+ case 'back':location.href=base;return
+ case 'logout':await N.signOut();location.href=base;return
+ case 'copy':await navigator.clipboard.writeText(link());return tell('Link copiado.')
+ case 'csv':return csv()
+ case 'accept':case 'retry':return host.command(a,v)
+ case 'option':if(!pending){draft=+v;render();if(innerWidth<700)document.querySelector('[data-a=send]')?.scrollIntoView({block:'nearest'})}return
+ case 'send':{
+  if(pending||draft==null)return
+  const key=me.opts[draft][0];pending=true;render()
+  await N.request(code,uid,{cmd:'pick',key,seq:s.seq});return
+ }
+ case 'minus':case 'plus':case 'minute':return host.command('time',a==='minus'?-10:a==='minute'?60:15)
+ case 'draw':if(s.count<s.cfg.n*2)return tell('São necessários ao menos dois alunos por time.');break
+ case 'next':if(['vote','election'].includes(s.phase)&&s.done<(s.phase==='vote'?s.count-s.teams[s.home].names.length:s.count)&&E.left(s,clock())>0&&!confirm('Ainda há votos pendentes. Avançar?'))return;break
+ case 'redo':case 'end':case 'out':if(!confirm(({redo:'Anular o lance e seus pontos?',end:'Encerrar agora e manter apenas lances concluídos?',out:'Retirar este participante?'})[a]))return;break
+ }
+ host?.command(a,v)
+ }catch(err){fail(err);if(role==='player'&&me)render()}
+}
+$('#full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{document.body.classList.toggle('expanded');scrollTo(0,0);tell('Modo ampliado. Toque novamente para voltar.')}}
+$('#audio').textContent='♪'
+$('#audio').onclick=async()=>{audio??=new AudioContext();if($('#audio').getAttribute('aria-pressed')==='true')await audio.suspend();else await audio.resume();$('#audio').setAttribute('aria-pressed',audio.state==='running');tell(audio.state==='running'?'Som ligado':'Som desligado')}
+$('#info').onclick=()=>{
+ $('#pop').innerHTML='<div class="stack"><h2 id="popTitle">'+title+'</h2><p>Um celular por aluno. Entrem pelo código ou QR. Reúnam os times sorteados e votem em um colega. Sem maioria de participantes, o sistema sorteia. Em empate, sorteia entre líderes.</p><p>Cada time manda uma vez. O capitão escolhe o tema. Identifiquem a verdade antes de ver as etiquetas. Sugiram um blefe ou verdade e o capitão confirma a frase para encenar.</p><p>Rivais votam em segredo. Cada time com mais da metade dos membros votando vale 1 ponto. Se acertar, ganha o ponto. Se errar, o mandante ganha. Em empate de votos, vale o voto do capitão, depois o do suplente ou o primeiro da ordem sorteada que votou.</p><p>O VAR explica o mecanismo. No final, resolva os casos individuais sem pontuação. Para voltar, use a mesma sala e o mesmo navegador.</p><form method="dialog"><button>Entendi</button></form></div>'
+ $('#pop').showModal()
+}
+window.addEventListener('offline',()=>tell('Sem conexão. Aguarde a rede antes de confirmar.'))
+window.addEventListener('online',()=>tell('Rede disponível. Confira a confirmação da sua escolha.'))
+const params=new URLSearchParams(location.search)
+async function start(){
+ if(params.has('professor')){await N.boot();uidTeacher=await N.teacher();return conduct(params.get('professor'))}
+ if(params.has('sala')||params.has('telao'))return connect((params.get('sala')||params.get('telao')||'').toUpperCase(),params.has('telao'))
+ home()
+}
+start().catch(e=>{home();fail(e)})
