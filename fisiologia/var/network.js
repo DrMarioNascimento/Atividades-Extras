@@ -141,11 +141,11 @@ export async function host(c,uid,onState,fail){
         }
         if(action&&action.seq===s.seq){
           const {cmd,arg,auto}=action
-          const stale=auto&&(s.paused||E.left(s,clock())>0)
+          const stale=auto&&!E.due(s,clock())
           if(!stale&&E.control(s,cmd,clock(),arg)){
             changed=true
             if(['accept','retry'].includes(cmd))views.set(arg.slice(2),s.people[arg]);else shared=true
-            if(!['out','lock','auto','time','accept','retry'].includes(cmd))for(const [key,p] of Object.entries(s.people))views.set(key.slice(2),p)
+            if(!['out','lock','mode','time','penalty','accept','retry'].includes(cmd))for(const [key,p] of Object.entries(s.people))views.set(key.slice(2),p)
             if(cmd==='out')views.set(arg.slice(2),s.people[arg]||{out:true})
           }
         }
@@ -185,9 +185,7 @@ export async function host(c,uid,onState,fail){
   },fail)
   const tick=setInterval(()=>{
     if(closed||running||state.paused||['end','lobby','formation'].includes(state.phase))return
-    if(state.phase==='election'&&Object.values(state.people).every(p=>p.pick!=null)){command('next');return}
-    if(state.phase==='feedback'&&!state.cfg.auto)return
-    if(E.elapsed(state,clock())>=state.limit+(E.active(state)?700:0))command('next',null,true)
+    if(E.due(state,clock()))command('next',null,true)
   },150)
   report()
   return {command,close(){closed=true;stop();monitor();clearInterval(tick);clearTimeout(wakeup)}}

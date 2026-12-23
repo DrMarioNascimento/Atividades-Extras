@@ -1,12 +1,12 @@
 export const icons=['🦊', '🐨', '🦉', '🐙', '🦁', '🐼', '🐝', '🐯', '🐱', '🐰', '🐻', '🐧', '🦋', '🐢', '🐬', '🦈', '🦅', '🐘', '🦒', '🐵', '🦄', '🐞', '🦜', '🐳', '🔬', '🧬', '🦴', '💪', '⚡', '🧠', '🫀', '🫁', '🧪', '🚀', '🌟', '🔥', '🏆', '⚽', '🏀', '🍀']
 export const iconNames=['Raposa', 'Coala', 'Coruja', 'Polvo', 'Leão', 'Panda', 'Abelha', 'Tigre', 'Gato', 'Coelho', 'Urso', 'Pinguim', 'Borboleta', 'Tartaruga', 'Golfinho', 'Tubarão', 'Águia', 'Elefante', 'Girafa', 'Macaco', 'Unicórnio', 'Joaninha', 'Papagaio', 'Baleia', 'Microscópio', 'DNA', 'Osso', 'Braço', 'Raio', 'Cérebro', 'Coração', 'Pulmões', 'Tubo de ensaio', 'Foguete', 'Estrela', 'Fogo', 'Troféu', 'Bola de futebol', 'Bola de basquete', 'Trevo']
-import {cards} from './cards.js'
+import {cards,legacy} from './cards.js'
 export const labels={election:'Eleição',theme:'Tema',read:'Leitura',prepare:'Estratégia',act:'Encenação',vote:'Votação',feedback:'Revisão'}
 export const steps=Object.keys(labels)
-export const presets=[[20,5,10,10,30,10,25],[30,10,15,20,45,15,30],[45,15,25,30,60,20,45]]
+export const presets=[[20,5,10,10,30,10,25],[30,10,20,25,40,15,30],[45,15,25,30,60,20,45]]
 export const names=['Falcões','Lobos','Tubarões','Panteras','Águias','Dragões','Onças']
 export const idFor=id=>'p_'+id
-export const fresh=(cfg,seed)=>({cfg,seed,phase:'lobby',people:{},rev:0,seq:0,teams:[],round:0,log:[],pool:cards[cfg.unit].map((_,i)=>i)})
+export const fresh=(cfg,seed)=>({cfg:{...cfg,bank:2},seed,phase:'lobby',people:{},rev:0,seq:0,teams:[],round:0,log:[],pool:cards[cfg.unit].map((_,i)=>i)})
 export const elapsed=(s,t)=>(s.paused?s.stop:t)-s.start
 export const left=(s,t)=>s.limit-elapsed(s,t)
 export const active=s=>['election','theme','read','prepare','vote'].includes(s.phase)
@@ -17,7 +17,12 @@ function shuffle(s,list){
  return a
 }
 const all=s=>Object.values(s.people)
-const card=s=>cards[s.cfg.unit][s.idx]
+const bank=s=>(s.cfg.bank===2?cards:legacy)[s.cfg.unit]
+const card=s=>bank(s)[s.idx]
+const valid=(s,i)=>i===0||(s.cfg.bank===2&&i===1)
+export const manual=s=>s.cfg.manual===true
+export const waits=s=>manual(s)||(s.phase==='feedback'&&!s.cfg.auto)
+export const due=(s,t)=>steps.includes(s.phase)&&!s.paused&&!waits(s)&&elapsed(s,t)>=s.limit+(active(s)?700:0)
 const home=s=>s.teams[s.home]
 export function enter(s,id,m,t){
  const k=idFor(id),alias=String(m.name||'').trim().replace(/[<>\x00-\x1f]/g,'').slice(0,22)
@@ -35,7 +40,7 @@ function set(s,phase,t){
  for(const p of all(s)){delete p.pick;delete p.rejected}
 }
 function begin(s,t){
- s.home=s.order[s.round];s.options=shuffle(s,s.pool).slice(0,3)
+ s.penalty=null;s.home=s.order[s.round];s.options=shuffle(s,s.pool).slice(0,3)
  s.idx=null;s.chosen=null;s.fallback=false;s.predictions={};s.suggestions={}
  set(s,'theme',t)
 }
@@ -54,17 +59,17 @@ export function choices(s,p){
  const phase=s.phase,team=s.teams[p.team]
  if(phase==='election')return team.ids.filter(k=>k!==p.k).map(k=>[k,s.people[k].name])
  if(p.team!==s.home)return phase==='vote'?[[1,'Gol · Verdade'],[0,'Bola Fora · Blefe']]:[]
- if(phase==='theme'&&team.ids[0]===p.k)return s.options.map(i=>[i,cards[s.cfg.unit][i].t])
- if(['read','prepare'].includes(phase))return s.perm.map((i,j)=>[j,(phase==='read'?'':i?'Blefe · ':'Verdade · ')+card(s).a[i]])
+ if(phase==='theme'&&team.ids[0]===p.k)return s.options.map(i=>[i,bank(s)[i].t])
+ if(['read','prepare'].includes(phase))return s.perm.map((i,j)=>[j,card(s).a[i]])
  return []
 }
 export function answer(s,id,m,t){
  const p=s.people[idFor(id)]
- if(!p||s.seq!==m.seq||p.pick!=null||t<s.start||left(s,t)<0||!choices(s,p).some(([v])=>v===m.key))return false
+ if(!p||s.seq!==m.seq||p.pick!=null||t<s.start||(!manual(s)&&left(s,t)<0)||!choices(s,p).some(([v])=>v===m.key))return false
  p.pick=m.key;return true
 }
 function review(s,t){
- const goal=Number(s.chosen===0),c=card(s),delta=s.teams.map(()=>0)
+ const goal=Number(valid(s,s.chosen)),c=card(s),delta=s.teams.map(()=>0)
  let yes=0,no=0
  const verdict=s.teams.map((team,i)=>{
   if(i===s.home)return null
@@ -76,14 +81,17 @@ function review(s,t){
   delta[v===goal?i:s.home]++
   return v
  })
- const r={home:s.home,idx:s.idx,topic:c.t,path:c.path||'',q:c.q,phrase:c.a[s.chosen],correct:c.a[0],why:c.why,goal,yes,no,verdict,delta}
+ const penalty=s.penalty||null
+ delta[s.home]-=penalty?.points||0
+ const r={penalty,home:s.home,idx:s.idx,topic:c.t,path:c.path||'',q:c.q,phrase:c.a[s.chosen],correct:goal?c.a[s.chosen]:c.a[0],truths:c.a.filter((_,i)=>valid(s,i)),why:c.why,goal,yes,no,verdict,delta}
  s.log.push(r)
  for(const p of all(s)){
   const host=p.team===s.home
-  p.history.push({host,answer:host?c.a[s.perm[s.predictions[p.k]]]??null:p.pick??null,aim:host?c.a[s.perm[s.suggestions[p.k]]]||null:null,hit:host?s.perm[s.predictions[p.k]]===0:p.pick===goal})
+  p.history.push({host,answer:host?c.a[s.perm[s.predictions[p.k]]]??null:p.pick??null,aim:host?c.a[s.perm[s.suggestions[p.k]]]||null:null,hit:host?valid(s,s.perm[s.predictions[p.k]]):p.pick===goal})
  }
  set(s,'feedback',t)
 }
+export const reasons=['Inverteu a missão','Alterou a afirmação','Revelou o gabarito','Reincidência no lance']
 export function control(s,cmd,t,arg){
  const f=s.phase
  if(f==='end'){
@@ -105,9 +113,29 @@ export function control(s,cmd,t,arg){
   s.order=shuffle(s,s.teams.map((_,i)=>i));set(s,'formation',t);return true
  }
  if(f==='lobby')return false
+ if(cmd==='penalty'){
+  if(!['act','vote','feedback'].includes(f)||arg?.round!==s.round||![0,1,2].includes(arg.points)||!reasons.includes(arg.reason))return false
+  const pen=arg.points?{points:arg.points,reason:arg.reason}:null
+  if(f==='feedback'){
+   const r=s.log.at(-1)
+   r.delta[r.home]+=(r.penalty?.points||0)-arg.points
+   r.penalty=pen
+  }
+  s.penalty=pen
+  return true
+ }
  if(cmd==='pause'){if(s.paused)s.start+=t-s.stop;else s.stop=t;s.paused=!s.paused;return true}
- if(cmd==='time'){s.limit=Math.max(1000,Math.max(elapsed(s,t),s.limit)+arg*1000);return true}
- if(cmd==='auto'){s.cfg.auto=!s.cfg.auto;return true}
+ if(cmd==='time'){
+  if(s.phase==='act'&&arg<0&&s.limit<=30000)return false
+  s.limit=Math.max(s.phase==='act'?30000:1000,Math.max(elapsed(s,t),s.limit)+arg*1000);return true
+ }
+ if(cmd==='mode'){
+  if(!['manual','timed','guided'].includes(arg))return false
+  const before=waits(s)
+  s.cfg.manual=arg==='manual';s.cfg.auto=arg==='timed'
+  if(before&&!waits(s))s.limit=elapsed(s,t)+1000*s.cfg.time[steps.indexOf(f)]
+  return true
+ }
  if(cmd==='swap'&&home(s)&&['theme','read','prepare'].includes(f)){
   const a=home(s).ids;a.push(a.shift());s.limit+=10000;return true
  }
@@ -122,14 +150,15 @@ export function control(s,cmd,t,arg){
   case 'election':elect(s);begin(s,t);break
   case 'theme':
    s.idx=cap.pick??s.options[0];s.pool=s.pool.filter(i=>i!==s.idx)
-   s.perm=shuffle(s,[0,1,2]);set(s,'read',t);break
+   s.perm=shuffle(s,card(s).a.map((_,i)=>i));set(s,'read',t);break
   case 'read':
    for(const k of home(s).ids)if(s.people[k].pick!=null)s.predictions[k]=s.people[k].pick
    set(s,'prepare',t);break
   case 'prepare':{
    for(const k of home(s).ids)if(s.people[k].pick!=null)s.suggestions[k]=s.people[k].pick
    const j=cap.pick??s.people[home(s).ids[1]].pick
-   s.chosen=s.perm[j]??(random(s)<.5?0:random(s)<.5?1:2)
+   const wantTruth=random(s)<.5
+   s.chosen=s.perm[j]??s.perm.find(i=>valid(s,i)===wantTruth)
    s.fallback=cap.pick==null
    set(s,'act',t);if(j==null)s.limit+=5000;break
   }
@@ -145,13 +174,16 @@ export function project(s){
  return {locked:!!s.locked,phase,seq,start:start||0,limit:limit||0,paused,stop,round,log,cfg,home:s.home??null,
   teams:teams.map(({name,ids,lottery},i)=>({name,lottery:!!lottery,names:ids.map(k=>s.people[k].name),score:log.reduce((v,r)=>v+r.delta[i],0),away:log.filter(r=>i!==r.home&&r.delta[i]).length})),
   taken:phase==='lobby'?all(s).map(p=>p.icon):[],count:all(s).length,done:all(s).filter(p=>p.pick!=null).length,
-  topic:card(s)?.t||'',q:card(s)?.q||'',phrase:s.chosen!=null?card(s).a[s.chosen]:'',fallback:!!s.fallback}
+  topic:card(s)?.t||'',q:card(s)?.q||'',phrase:phase==='vote'&&s.chosen!=null?card(s).a[s.chosen]:'',fallback:false}
 }
 export function personal(s,p){
  if(!p)return {out:true}
  const {name,team,history}=p
  const opts=choices(s,p)
- return {name,team,history,review:p.review||'',exit:p.exit||[],seq:s.seq,opts,pick:p.pick??null,selected:opts.find(([v])=>v===p.pick)?.[1]||'',
+ const attacking=team===s.home
+ const mission=attacking&&s.phase==='act'?{phrase:card(s).a[s.chosen],truth:valid(s,s.chosen),fallback:s.fallback}:null
+ const marks=attacking&&s.phase==='prepare'?s.perm.map(i=>valid(s,i)):[]
+ return {mission,marks,name,team,history,review:p.review||'',exit:p.exit||[],seq:s.seq,opts,pick:p.pick??null,selected:opts.find(([v])=>v===p.pick)?.[1]||'',
   suggestions:s.phase==='prepare'&&team===s.home?opts.map(([j])=>home(s).ids.filter(k=>s.people[k].pick===j).length):[]}
 }
 export function challenge(unit,k,stage){

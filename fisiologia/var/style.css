@@ -79,3 +79,16 @@ select{height:50px;line-height:normal;padding:0 10px}
 .stickers button:disabled{filter:grayscale(1);opacity:.35;cursor:default}
 #warning:empty{display:none}
 @media(max-width:495px){.stickers{grid-template-columns:repeat(auto-fit,minmax(44px,1fr));gap:5px}.stickers button{font-size:23px}}
+
+.hint,.mission,.referee,.penalty{padding:12px 15px;border-radius:14px;background:#061b30;border:1px solid #456380}
+.mission,.referee{display:grid;gap:8px}
+.mission b,.penalty{color:#ffdb8e}
+.mission strong{color:#9bf8db}
+.choice{text-align:left;line-height:1.25}
+.choice small{display:block;color:white;font-size:.77em;margin-bottom:4px}
+.truth{background:linear-gradient(#157459,#094431);border-color:#7df7c7}
+.bluff,.red{background:linear-gradient(#ac3850,#742035);border-color:#ff8ca0}
+.yellow{background:linear-gradient(#ffeb8b,#ffbf35);color:#111828}
+.picked{outline:3px solid #ffda73;outline-offset:2px}
+.clock{font-size:clamp(22px,3vw,31px)}
+@media(max-width:700px){#app:has(.choice) .stack{gap:9px}.choice{padding:9px;font-size:15px}.choice small{font-size:12px}#app:has(.choice) .panel{padding:11px}[data-a=send]{position:sticky;bottom:9px}}

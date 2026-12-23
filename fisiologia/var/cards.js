@@ -1,4 +1,4 @@
-export const cards={
+export const legacy={
   "4": [
     {
       "t": "Hemodinâmica",
@@ -246,6 +246,309 @@ export const cards={
         "Do sangue para o tecido.",
         "Do tecido para o sangue.",
         "Não há difusão enquanto a hemoglobina transporta O₂."
+      ],
+      "why": "O gradiente de pressão parcial favorece a saída de O₂ do sangue. A hemoglobina libera parte do oxigênio à medida que o dissolvido difunde.",
+      "path": "PO₂ maior no sangue|O₂ para o tecido"
+    }
+  ]
+}
+
+export const cards={
+  "4": [
+    {
+      "t": "Hemodinâmica",
+      "q": "Durante a corrida, uma arteríola do músculo ativo se dilata. O que muda nesse vaso se o comprimento e a viscosidade do sangue permanecem iguais?",
+      "a": [
+        "A resistência diminui porque o raio interno da arteríola aumentou.",
+        "Com a mesma diferença de pressão, passa mais sangue por segundo.",
+        "A resistência aumenta porque agora passa mais sangue pelo vaso.",
+        "Com a mesma diferença de pressão, o fluxo cai porque o vaso ficou mais largo.",
+        "A resistência permanece igual enquanto a pressão de entrada não mudar."
+      ],
+      "why": "O raio maior reduz a resistência. Se a diferença de pressão for mantida, o fluxo aumenta. Fluxo é volume por tempo, e não a velocidade de uma hemácia."
+    },
+    {
+      "t": "Débito cardíaco",
+      "q": "No aquecimento, a frequência cardíaca passa de 70 para 100 bpm. O coração continua ejetando 70 mL por batimento. O que mudou no bombeamento?",
+      "a": [
+        "O coração passou a bombear 7 litros de sangue por minuto.",
+        "A cada minuto, o coração bombeia 2,1 litros a mais que antes.",
+        "O débito ficou em 4,9 L/min porque a ejeção por batimento não mudou.",
+        "O débito caiu porque o coração passou a ter menos tempo para encher.",
+        "O novo débito é de 2,1 L/min, calculado pelos 30 batimentos extras."
+      ],
+      "why": "Antes, 70 × 70 = 4.900 mL/min. Depois, 100 × 70 = 7.000 mL/min. O aumento foi de 2,1 L/min. O enunciado mantém o volume por batimento constante."
+    },
+    {
+      "t": "Ciclo cardíaco",
+      "q": "O ventrículo esquerdo acaba de entrar na contração isovolumétrica. O que está acontecendo com o sangue e as valvas?",
+      "a": [
+        "A pressão ventricular sobe enquanto a mitral e a aórtica estão fechadas.",
+        "O ventrículo já se contrai, mas ainda não ejeta sangue para a aorta.",
+        "A valva aórtica se abre no mesmo instante em que a mitral se fecha.",
+        "A valva mitral continua aberta para completar o enchimento ventricular.",
+        "A pressão ventricular fica constante porque o volume de sangue não muda."
+      ],
+      "why": "Entre o fechamento da mitral e a abertura da aórtica, a pressão aumenta sem mudança de volume. A ejeção começa quando a pressão ventricular supera a pressão aórtica."
+    },
+    {
+      "t": "Condução elétrica",
+      "q": "Em ritmo sinusal normal, por que os ventrículos são ativados depois dos átrios?",
+      "a": [
+        "No nó atrioventricular, o impulso se propaga mais devagar que no músculo atrial.",
+        "O sinal percorre os átrios antes de seguir pelo feixe de His até os ventrículos.",
+        "O sinal só sai do nó sinusal depois que os átrios terminam de se contrair.",
+        "O nó atrioventricular espera a valva mitral fechar para conduzir o sinal.",
+        "A maior parte do atraso ocorre nas fibras de Purkinje, que conduzem lentamente."
+      ],
+      "why": "O impulso nasce no nó sinusal, percorre os átrios e sofre atraso no nó atrioventricular. O sistema His-Purkinje distribui rapidamente a ativação ventricular."
+    },
+    {
+      "t": "Pressão arterial",
+      "q": "Um adulto saudável sai do repouso e mantém uma pedalada moderada. Que resposta da pressão arterial é esperada durante o exercício?",
+      "a": [
+        "A pressão sistólica costuma subir com o aumento do débito cardíaco.",
+        "A sistólica pode subir enquanto a diastólica fica perto do valor de repouso.",
+        "A sistólica costuma cair porque as arteríolas dos músculos se dilatam.",
+        "A sistólica fica no valor de repouso porque o barorreflexo impede a elevação.",
+        "A diastólica costuma subir na mesma proporção que a sistólica."
+      ],
+      "why": "Na pedalada dinâmica, o coração aumenta o débito e os músculos ativos recebem mais fluxo. A sistólica costuma subir. A diastólica geralmente muda pouco ou cai discretamente."
+    },
+    {
+      "t": "Retorno venoso",
+      "q": "Uma pessoa volta a caminhar depois de ficar em pé, parada. Como a panturrilha e as valvas venosas ajudam o sangue a retornar ao coração?",
+      "a": [
+        "Ao contrair, a panturrilha comprime as veias profundas e impulsiona o sangue.",
+        "Ao relaxar, a panturrilha permite que as veias se encham de novo, e as valvas limitam o refluxo.",
+        "Na contração, as valvas se abrem nos dois sentidos para diminuir a resistência.",
+        "As valvas se contraem em sequência e produzem a força que empurra o sangue.",
+        "A principal força que empurra o sangue para cima ocorre quando a panturrilha relaxa."
+      ],
+      "why": "A contração muscular comprime as veias. As valvas competentes limitam o fluxo para trás. O relaxamento facilita o reenchimento para o próximo passo."
+    },
+    {
+      "t": "Barorreflexo",
+      "q": "Logo que uma pessoa se levanta, a pressão no seio carotídeo cai. O que acontece nos primeiros instantes, antes de a pressão se recuperar?",
+      "a": [
+        "Os barorreceptores enviam menos impulsos por segundo ao tronco encefálico.",
+        "A parede do seio carotídeo se distende menos e o reflexo favorece maior atividade simpática.",
+        "Os barorreceptores disparam mais impulsos para avisar que a pressão caiu.",
+        "Os barorreceptores só mudam a frequência de disparo depois que o coração acelera.",
+        "A redução da pressão aumenta a ação vagal sobre o coração e diminui a frequência cardíaca."
+      ],
+      "why": "Menor pressão local reduz a distensão e a descarga dos barorreceptores. A resposta reflexa aumenta a atividade simpática e reduz a influência vagal cardíaca."
+    },
+    {
+      "t": "Enchimento ventricular",
+      "q": "Em um coração saudável, o ventrículo esquerdo recebe mais sangue e termina a diástole mais cheio. Na faixa fisiológica, com contratilidade e pós-carga constantes, o que se espera?",
+      "a": [
+        "O ventrículo tende a ejetar mais sangue por batimento.",
+        "O maior estiramento inicial das fibras favorece maior força na contração seguinte.",
+        "A ejeção por batimento fica igual porque a contratilidade não mudou.",
+        "O volume ejetado diminui porque o sangue extra ocupa o espaço de contração.",
+        "O aumento do enchimento só eleva a ejeção se a frequência cardíaca também subir."
+      ],
+      "why": "Pelo mecanismo de Frank-Starling, o enchimento modifica o comprimento inicial das fibras e favorece maior força e ejeção. Isso pode ocorrer sem mudança da contratilidade."
+    },
+    {
+      "t": "Gradiente de pressão",
+      "q": "A diferença de pressão entre as extremidades de um leito vascular cai de 60 para 30 mmHg. A resistência inicialmente permanece constante. O que acontece com o fluxo médio e como ele poderia voltar ao valor inicial?",
+      "a": [
+        "O fluxo médio cai para metade do valor inicial.",
+        "Para recuperar o fluxo inicial com 30 mmHg de diferença, a resistência teria de cair à metade.",
+        "O fluxo dobra para compensar a queda da diferença de pressão.",
+        "O fluxo fica igual porque a resistência vascular não se alterou.",
+        "Para recuperar o fluxo inicial com 30 mmHg de diferença, a resistência teria de dobrar."
+      ],
+      "why": "O fluxo médio é a diferença de pressão dividida pela resistência. Se só o numerador cai à metade, o fluxo também cai à metade. Reduzir ambos à metade preserva o fluxo.",
+      "path": "Gradiente ÷ 2|Fluxo ÷ 2"
+    },
+    {
+      "t": "Volume sistólico",
+      "q": "O ventrículo esquerdo contém 125 mL no fim da diástole e 50 mL no fim da sístole. O que esses valores revelam sobre a ejeção desse batimento?",
+      "a": [
+        "O ventrículo ejetou 75 mL de sangue nesse batimento.",
+        "O ventrículo ejetou 60% do sangue que continha no fim da diástole.",
+        "O ventrículo ejetou 50 mL, o volume medido no fim da sístole.",
+        "O ventrículo ejetou 40% do volume que tinha antes da contração.",
+        "O ventrículo ejetou 125 mL e os 50 mL já pertencem ao próximo enchimento."
+      ],
+      "why": "O volume sistólico é 125 − 50 = 75 mL. A fração de ejeção é 75 ÷ 125 = 60%. Os 50 mL restantes representam 40% do volume inicial.",
+      "path": "125 − 50|75 mL"
+    },
+    {
+      "t": "Duração do ciclo",
+      "q": "Durante uma série de exercício, a frequência cardíaca passa de 60 para 120 bpm. Como muda o tempo disponível para cada ciclo cardíaco?",
+      "a": [
+        "Em média, cada ciclo passa a durar meio segundo.",
+        "A diástole costuma encurtar proporcionalmente mais do que a sístole.",
+        "O ciclo passa a durar dois segundos porque o coração trabalha em dobro.",
+        "A duração do ciclo continua igual e apenas a força de contração aumenta.",
+        "A sístole e a diástole precisam encurtar exatamente pela metade."
+      ],
+      "why": "A duração média é 60 segundos divididos pelos batimentos por minuto. O ciclo cai de 1 para 0,5 s. A divisão desse tempo entre sístole e diástole não é fixa.",
+      "path": "60 s ÷ 120|0,5 s por ciclo"
+    },
+    {
+      "t": "Percurso do sangue",
+      "q": "Uma hemácia sai do ventrículo direito em direção aos pulmões. Que caminho ela percorre até alcançar os capilares pulmonares?",
+      "a": [
+        "Ela atravessa a valva pulmonar antes de entrar no tronco pulmonar.",
+        "Ela percorre ramos das artérias pulmonares levando sangue relativamente pobre em oxigênio.",
+        "Ela atravessa a valva tricúspide para sair do ventrículo direito.",
+        "Ela segue pelas veias pulmonares até chegar aos capilares dos alvéolos.",
+        "Ela passa primeiro pela aorta e depois entra no tronco pulmonar."
+      ],
+      "why": "A saída do ventrículo direito leva à valva pulmonar, ao tronco e às artérias pulmonares. As veias pulmonares fazem o retorno ao átrio esquerdo, após a troca gasosa.",
+      "path": "Ventrículo direito|Valva pulmonar|Tronco pulmonar"
+    }
+  ],
+  "5": [
+    {
+      "t": "Mecânica ventilatória",
+      "q": "Durante a inspiração tranquila, que relação entre as pressões explica a entrada do ar?",
+      "a": [
+        "A expansão pulmonar reduz a pressão alveolar abaixo da atmosférica.",
+        "A pressão atmosférica é maior que a alveolar enquanto o ar entra.",
+        "A pressão alveolar supera a atmosférica e puxa o ar para dentro.",
+        "As pressões ficam iguais durante toda a entrada de ar.",
+        "A pressão alveolar só diminui depois que o ar para de entrar."
+      ],
+      "why": "A expansão reduz a pressão alveolar. O ar entra pelo gradiente. Ao fim da inspiração sem fluxo, as pressões se igualam."
+    },
+    {
+      "t": "Ventilação minuto",
+      "q": "Uma pessoa faz 12 respirações por minuto com 500 mL por ciclo. Passa a 20 com 300 mL. E a ventilação minuto?",
+      "a": [
+        "Permanece em 6 L/min.",
+        "Nos dois padrões passam 6 litros de ar por minuto pelas vias aéreas.",
+        "Aumenta porque a frequência subiu.",
+        "Diminui porque cada ciclo ficou menor.",
+        "A ventilação minuto cai para 3 L/min ao descontar o espaço morto."
+      ],
+      "why": "Os dois produtos valem 6.000 mL/min. Para avaliar a ventilação alveolar, ainda precisamos descontar o espaço morto."
+    },
+    {
+      "t": "Espaço morto",
+      "q": "Com 150 mL de espaço morto por ciclo, compare a ventilação alveolar de 12 ciclos/min de 500 mL com 20 ciclos/min de 300 mL.",
+      "a": [
+        "Os 12 ciclos mais profundos renovam mais ar nos alvéolos a cada minuto.",
+        "O padrão de 20 ciclos renova 1,2 litro a menos por minuto nos alvéolos.",
+        "Os 20 ciclos mais rápidos renovam mais ar nos alvéolos a cada minuto.",
+        "Ambos ventilam igualmente os alvéolos.",
+        "No padrão de 12 ciclos chegam 6 litros por minuto à região de troca."
+      ],
+      "why": "Desconte 150 mL antes de multiplicar. Chegam 4,2 contra 3,0 L/min de ar novo à região de troca."
+    },
+    {
+      "t": "Expiração",
+      "q": "Em repouso, como o ar sai na expiração tranquila de um adulto saudável?",
+      "a": [
+        "O recuo elástico reduz o volume pulmonar.",
+        "O relaxamento dos músculos inspiratórios permite que a pressão alveolar supere a atmosférica.",
+        "O diafragma se contrai e empurra o ar para cima.",
+        "Os abdominais precisam se contrair em cada ciclo.",
+        "O ar sai quando a pressão nos alvéolos cai abaixo da atmosférica."
+      ],
+      "why": "O relaxamento inspiratório permite o recuo elástico. A pressão alveolar supera a atmosférica durante a saída de ar."
+    },
+    {
+      "t": "Hematose",
+      "q": "No início do capilar pulmonar, a PO₂ do sangue é menor que a alveolar. O que move o O₂ através da membrana?",
+      "a": [
+        "Difusão a favor do gradiente de pressão parcial.",
+        "O oxigênio se desloca do alvéolo para o sangue por difusão passiva.",
+        "Transporte ativo realizado pela hemoglobina.",
+        "A pressão do sangue força O₂ para o alvéolo.",
+        "A saída de CO₂ transporta o oxigênio para dentro do sangue pelo mesmo mecanismo de troca."
+      ],
+      "why": "O oxigênio difunde-se do alvéolo para o sangue. A pressão hidrostática do sangue não determina o sentido dessa difusão."
+    },
+    {
+      "t": "Transporte de O₂",
+      "q": "Em condições habituais, como viaja a maior parte do oxigênio no sangue arterial?",
+      "a": [
+        "Ligada à hemoglobina nas hemácias.",
+        "A maior parte viaja dentro das hemácias, associada ao ferro do grupo heme.",
+        "Dissolvida diretamente no plasma.",
+        "Convertida em bicarbonato nas hemácias.",
+        "A maior parte circula ligada às proteínas do plasma."
+      ],
+      "why": "A maior fração está ligada à hemoglobina. O oxigênio dissolvido determina a PO₂. Bicarbonato é uma forma de transporte de CO₂."
+    },
+    {
+      "t": "Controle ventilatório",
+      "q": "Se a produção de CO₂ aumenta e a ventilação alveolar fica fixa, para onde tende a PaCO₂ após estabilização?",
+      "a": [
+        "A PaCO₂ sobe até o novo equilíbrio entre produção e eliminação de CO₂.",
+        "A pressão de CO₂ no sangue arterial aumenta porque há mais CO₂ produzido para a mesma ventilação alveolar.",
+        "Cai porque o músculo consome CO₂.",
+        "Fica igual porque a ventilação é a mesma.",
+        "Ela cai porque a difusão pulmonar acelera na mesma medida que a produção de CO₂."
+      ],
+      "why": "A PaCO₂ depende da relação entre produção de CO₂ e ventilação alveolar. Mais produção com a mesma ventilação eleva essa relação."
+    },
+    {
+      "t": "Vias aéreas",
+      "q": "Mantido o mesmo gradiente de pressão, o que ocorre com o fluxo de ar se a resistência das vias aéreas cai?",
+      "a": [
+        "O fluxo aumenta.",
+        "Passa mais ar por unidade de tempo, mesmo sem aumentar a diferença de pressão.",
+        "O fluxo diminui porque há menos atrito.",
+        "O fluxo não muda sem maior pressão.",
+        "O fluxo cai na mesma proporção que a resistência."
+      ],
+      "why": "Para o mesmo gradiente, uma resistência menor permite maior fluxo. Fluxo é volume por tempo, diferente de velocidade local."
+    },
+    {
+      "t": "Fim da inspiração",
+      "q": "Ao fim da inspiração tranquila, com via aérea aberta e fluxo zero, como está a pressão alveolar?",
+      "a": [
+        "Igual à atmosférica.",
+        "O volume pulmonar ainda está acima do valor de repouso, mesmo sem gradiente de pressão para entrada de ar.",
+        "Menor que a atmosférica porque os pulmões estão cheios.",
+        "Maior que a atmosférica para manter o ar preso.",
+        "A pressão alveolar se iguala à intrapleural porque o fluxo parou."
+      ],
+      "why": "Sem fluxo e com a via aberta, o gradiente entre alvéolos e ambiente é zero. Volume pulmonar alto não exige fluxo contínuo.",
+      "path": "Fluxo zero|Gradiente zero"
+    },
+    {
+      "t": "Diafragma",
+      "q": "Qual é o efeito da contração do diafragma na inspiração tranquila?",
+      "a": [
+        "A cúpula desce e aumenta a dimensão vertical do tórax.",
+        "O aumento de volume do tórax favorece a queda da pressão alveolar e a entrada de ar.",
+        "A cúpula sobe e comprime os pulmões.",
+        "O músculo relaxa enquanto puxa o ar.",
+        "A contração do diafragma reduz a dimensão vertical do tórax."
+      ],
+      "why": "Ao encurtar, o diafragma desloca a cúpula para baixo. O aumento de volume favorece a entrada de ar.",
+      "path": "Contração|Cúpula desce|Volume ↑"
+    },
+    {
+      "t": "Difusão",
+      "q": "Em um modelo com área e gradiente de pressão parcial fixos, a espessura da barreira de difusão dobra. E a taxa de difusão do mesmo gás?",
+      "a": [
+        "Cai à metade.",
+        "Para manter a taxa original com a barreira mais espessa, seria preciso dobrar a área, preservando o gradiente.",
+        "Dobra porque há mais tecido.",
+        "Não muda porque o gradiente é o mesmo.",
+        "A passagem de gás cai para um quarto por causa da distância maior."
+      ],
+      "why": "Pela lei de Fick, a taxa é inversamente proporcional à espessura, mantidas as demais condições.",
+      "path": "Espessura × 2|Taxa ÷ 2"
+    },
+    {
+      "t": "Troca nos tecidos",
+      "q": "Em músculo ativo, a PO₂ do tecido está abaixo da PO₂ no capilar sistêmico. Qual o sentido líquido da difusão de O₂?",
+      "a": [
+        "Do sangue para o tecido.",
+        "O oxigênio dissolvido sai do capilar e parte do oxigênio ligado à hemoglobina se desprende.",
+        "Do tecido para o sangue.",
+        "Não há difusão enquanto a hemoglobina transporta O₂.",
+        "O oxigênio só passa ao músculo quando toda a hemoglobina perde sua carga."
       ],
       "why": "O gradiente de pressão parcial favorece a saída de O₂ do sangue. A hemoglobina libera parte do oxigênio à medida que o dissolvido difunde.",
       "path": "PO₂ maior no sangue|O₂ para o tecido"

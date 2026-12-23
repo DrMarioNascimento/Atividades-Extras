@@ -38,7 +38,7 @@ for(const unit of [4,5])for(const series of [1,2])for(const role of ['capitão',
     if(j===1||j===6)index=0
     if(j===2)index=s.round%opts.length
     if(j===3)index=opts.map(o=>Number(o[1].match(/\d+/)?.[0]||0)).indexOf(Math.max(...opts.map(o=>Number(o[1].match(/\d+/)?.[0]||0))))
-    if(j===5&&f==='prepare')index=s.perm.findIndex(x=>x>0)
+    if(j===5&&f==='prepare')index=s.perm.findIndex(x=>x>=2)
     if(j===0&&f==='vote'&&!s.people[id].missed){s.people[id].missed=true;continue}
     const other=structuredClone(s)
     assert(E.answer(other,user,{seq:s.seq,key:opts[(index+1)%opts.length][0]},t+1))
@@ -67,7 +67,7 @@ for(const unit of [4,5])for(const series of [1,2])for(const role of ['capitão',
  assert.equal(E.project(s).teams.reduce((a,b)=>a+b.score,0),42)
  assert.equal(p.history.length,7)
  assert.equal(s.log.reduce((a,r)=>a+r.yes+r.no,0),j===0?209:210)
- for(const [i,h] of p.history.entries())assert.equal(h.hit,h.host?h.answer===s.log[i].correct:h.answer===s.log[i].goal)
+ for(const [i,h] of p.history.entries())assert.equal(h.hit,h.host?s.log[i].truths.includes(h.answer):h.answer===s.log[i].goal)
  assert(!E.exitAnswer(s,user,{stage:0,words:['cópia','cópia','cópia']}))
  assert(!E.exitAnswer(s,user,{stage:0,words:['9999','1111','2222']}))
  const [qa,ra]=E.challenge(unit,id,0),[qb,rb]=E.challenge(unit,id,1)
@@ -87,7 +87,7 @@ for(const unit of [4,5])for(const series of [1,2])for(const role of ['capitão',
  results.push({unit,series,role,profile:profiles[j],seed,opportunities,recorded,variants,returns,c1})
 }
 for(const unit of [4,5]){
- for(const c of cards[unit])assert.equal(new Set(c.a).size,3)
+ for(const c of cards[unit])assert.equal(new Set(c.a).size,5)
  for(const n of [4,34,35,36,70]){
   const s=E.fresh({unit,n:n===4?2:7,seats:n,time:E.presets[1]},n)
   for(let i=0;i<n;i++)E.enter(s,''+i,{name:'Nome'+i,icon:i%40},0)
