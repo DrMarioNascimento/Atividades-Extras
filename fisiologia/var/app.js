@@ -8,13 +8,14 @@ const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll
 const btn=(a,t,style='',val='')=>'<button type="button" class="'+style+'" data-a="'+a+'" data-v="'+esc(val)+'">'+t+'</button>'
 const box=x=>'<section class="panel stack">'+x+'</section>',tag=t=>'<div class="kicker">'+t+'</div>'
 const row=x=>'<div class="row">'+x+'</div>'
-let reportState
+let reportState,seen=new Map(),exchangeFrom=''
 let role='',uid='',code='',host,s,me,draft=null,pending=false,prev='',audio,notice,qr='',uidTeacher
 let clock=Date.now
 function tell(x){clearTimeout(notice);$('#notice').hidden=false;$('#notice').textContent=x;notice=setTimeout(()=>$('#notice').hidden=true,5400)}
 function fail(e){pending=false;console.error(e);tell(e.code?'Falha de conexão ou permissão. Confira sua conta e a rede. '+e.code:e.message)}
 function page(html,cls='narrow',key=''){
  let focus=document.activeElement,ref=focus?.dataset?.a,v=focus?.dataset?.v
+ const managing=$('#management')?.open
  const open=[...app.querySelectorAll('details')].map(x=>x.open)
  app.className=cls;app.innerHTML=html
  if(prev!==key){
@@ -26,7 +27,8 @@ function page(html,cls='narrow',key=''){
   app.querySelectorAll('details').forEach((x,i)=>{if(open[i])x.open=true})
   if(ref)[...app.querySelectorAll('button')].find(x=>x.dataset.a===ref&&x.dataset.v===v)?.focus({preventScroll:true})
  }
- tick();animate()
+ if(managing&&$('#management'))$('#management').open=true
+ tick();signals();animate()
 }
 const pitch=`<div class="stadium"><svg class="pitch" viewBox="0 0 540 225" aria-hidden="true">
 <defs><linearGradient id="grass" x2="0" y2="1"><stop stop-color="#133856"/><stop offset="1" stop-color="#0c6472"/></linearGradient>
@@ -40,7 +42,7 @@ const pitch=`<div class="stadium"><svg class="pitch" viewBox="0 0 540 225" aria-
 function form(screen=false){return `<form id="${screen?'screen':'join'}" class="stack"><label>Código da sala<input name="code" required maxlength="5" minlength="5" placeholder="ABCDE" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase"></label><button class="primary">${screen?'Projetar sala':'Entrar com o código'}</button></form>`}
 function home(){
  $('#label').textContent='Fisiologia Humana'
- page(`<section class="hero">${tag('Fisiologia Humana · Unidade 0'+unit)}<h1>VAR <span>do ${heart?'Coração':'Fôlego'}</span></h1><p>${heart?'Pressão, fluxo e batimentos':'Ventilação, gases e exercício'} em campo. Convença os rivais ou descubra o blefe.</p>${pitch}</section><div class="stack">${box('<h2>Participar</h2>'+form())}${box('<h2>Conduzir</h2>'+btn('teacher','Entrar como professor','primary')+btn('screen','Abrir telão'))}</div>`,'home','home')
+ page(`<section class="hero">${tag('Fisiologia Humana · Unidade 0'+unit)}<h1>VAR <span>do ${heart?'Coração':'Fôlego'}</span></h1><p>${heart?'Pressão, fluxo e batimentos':'Ventilação, gases e exercício'} em campo. Convença os rivais ou descubra o blefe.</p>${pitch}</section><div class="stack">${box('<h2>Participar</h2>'+form())}${box('<h2>Conduzir</h2>'+btn('teacher','🔒 Entrar como professor','primary')+btn('screen','Abrir telão'))}</div>`,'home','home')
  N.boot().catch(()=>{})
 }
 function settings(){
@@ -86,13 +88,24 @@ function invite(){
 async function teacher(){await N.boot();uidTeacher=await N.teacher();settings()}
 async function conduct(c){
  code=c;role='host';localStorage.setItem(last,c);history.replaceState({},'',base+'?professor='+c)
- host=await N.host(c,uidTeacher,(state,now)=>{clock=now;s=E.project(state);render(state)},fail)
+ host=await N.host(c,uidTeacher,(state,now,signals)=>{seen=signals;clock=now;s=E.project(state);render(state)},fail)
 }
 async function connect(c,tv){
  uid=await N.identify();await N.check(c);code=c
  history.replaceState({},'',base+(tv?'?telao=':'?sala=')+c)
  role=tv?'tv':'player'
  N.watch(N.pub(c),x=>{if(x){s=x;render()}},fail)
+ if(!tv){
+  let sending=false
+  const ping=async()=>{
+   if(sending||!navigator.onLine||!me?.name||s?.phase==='end')return
+   sending=true
+   try{await N.request(c,uid,{cmd:'ping'})}catch{}finally{sending=false}
+  }
+  setInterval(ping,40000)
+  window.addEventListener('online',ping)
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)ping()})
+ }
  if(!tv)N.watch(N.view(c,uid),x=>{me=x;pending=false;if(me?.rejected)tell('Escolha fora do prazo ou já registrada. Confira o estado do lance.');render()},fail)
 }
 let icon=-1
@@ -108,7 +121,7 @@ function updateIcons(){
  }
  $('#identity button.primary').disabled=icon<0
  $('#chosen').textContent=icon<0?'Escolha sua figurinha':E.icons[icon]+' '+E.iconNames[icon]
- $('#warning').textContent=me?.error||(me?.out?'Você foi retirado da sala.':s.phase!=='lobby'||s.locked?'Novas entradas fechadas.':'')
+ $('#warning').textContent=me?.error||(s.phase==='end'?'Partida encerrada. Peça um novo código.':s.phase==='lobby'&&s.count>=s.cfg.seats?'Sala lotada. Consulte o professor.':'')||(me?.out?'Você foi retirado da sala.':s.phase!=='lobby'||s.locked?'Novas entradas fechadas.':'')
 }
 function identify(){
  if(!$('#identity'))page(box(`<h2>Sala ${code}</h2><div class="warn" role="status" id="warning"></div>
@@ -129,10 +142,37 @@ setInterval(tick,200)
 function teams(){
  return '<div class="teams">'+s.teams.map((t,i)=>`<div class="tile"><b>${t.name}</b> ${i===me?.team?'★':''}<div>${t.names.map((x,j)=>(!j&&!['formation','election'].includes(s.phase)?'Cap. ':'')+esc(x)).join('<br>')}</div></div>`).join('')+'</div>'
 }
+function signals(){
+ if(role!=='host'||!reportState)return
+ let offline=0
+ for(const el of app.querySelectorAll('[data-signal]')){
+  const k=el.dataset.signal,last=Math.max(seen.get(k)||0,reportState.people[k]?.last||0)
+  const status=E.signal(last,clock())
+  el.textContent=status;el.className=status==='Sem sinal'?'warn':'ok'
+  if(status==='Sem sinal')offline++
+ }
+ if($('#absent'))$('#absent').textContent=offline?' · '+offline+' sem sinal':''
+}
+setInterval(signals,3000)
+function roster(state,lobby=false){
+ const list=Object.values(state.people)
+ return '<details id="management"><summary>'+(lobby?'Conferir ou retirar participantes':'Gerenciar participantes')+'<span id="absent"></span></summary><small>Sem sinal após 90 s sem contato. A vaga permanece reservada. '+(lobby?'':'Retirar cancela o voto da fase e mantém o histórico. O próximo da equipe assume a função. Ao liberar a volta, o aluno retorna no mesmo navegador, no fim da lista.')+'</small>'+list.map(p=>{
+  const team=state.teams[p.team],rank=team?.ids.indexOf(p.k)
+  const title=team?team.name+(s.phase==='election'?'':rank===0?' · Capitão':rank===1?' · Suplente':''):''
+  return '<div class="spread member"><div>'+esc(p.name)+'<small>'+title+' '+(p.out?'Vaga reservada':'<span data-signal="'+esc(p.k)+'"></span>')+'</small></div>'+
+  (p.out?btn('restore','Liberar volta','',p.k):team?.ids.length===1?'<small>Último do time</small>':btn('out','Retirar','',p.k))+'</div>'
+ }).join('')+'</details>'
+}
+function formation(state){
+ const a=state.people[exchangeFrom]
+ return '<details><summary>Ajustar equipes</summary><small>Escolha um aluno e depois outro de uma equipe diferente. A troca preserva o tamanho dos times.</small>'+
+ (a?row('Trocar '+esc(a.name)+btn('exchange','Cancelar')):'')+
+ state.teams.map((t,i)=>a?.team===i?'':'<h3>'+t.name+'</h3>'+row(t.ids.map(k=>btn('exchange',esc(state.people[k].name),'',k)).join(''))).join('')+'</details>'
+}
 function lobby(state){
  if(role==='player')return box('<h2>'+esc(me.name)+', você entrou!</h2><p>Aguarde o sorteio. A votação para capitão será no seu celular.</p>'+tag(s.count+' participantes'))
  const admin=role==='host'
- return '<div class="two">'+box(invite())+box(`<h2>${s.count} / ${s.cfg.seats} participantes</h2><p>${s.cfg.n} times · ${s.locked?'Entrada fechada':'Entrada aberta'}</p>`+(admin?btn('lock',s.locked?'Reabrir entrada':'Fechar novas entradas')+btn('draw','Sortear times','primary')+'<small>Mínimo de '+s.cfg.n*2+' alunos. Confira os times antes de iniciar.</small><details><summary>Conferir ou retirar participantes</summary>'+row(Object.values(state.people).map(p=>btn('out','× '+esc(p.name),'',p.k)).join(''))+'</details>'+btn('back','Configurações / outra sala'):'<p>Leia o QR ou informe o código no seu celular. Fique com a equipe sorteada.</p>'))+'</div>'
+ return '<div class="two">'+box(invite())+box(`<h2>${s.count} / ${s.cfg.seats} participantes</h2><p>${s.cfg.n} times · ${s.locked?'Entrada fechada':'Entrada aberta'}</p>`+(admin?btn('lock',s.locked?'Reabrir entrada':'Fechar novas entradas')+btn('draw','Sortear times','primary')+'<small>Mínimo de '+s.cfg.n*2+' alunos. Confira os times antes de iniciar.</small>'+roster(state,true)+btn('back','Configurações / outra sala'):'<p>Leia o QR ou informe o código no seu celular. Fique com a equipe sorteada.</p>'))+'</div>'
 }
 const signed=v=>v<0?'−'+Math.abs(v):'+'+v
 const cardLabel=v=>v===1?'🟨 Amarelo −1':'🟥 Vermelho −2'
@@ -151,11 +191,11 @@ function referee(state){
 }
 function controls(state){
  const f=s.phase
- if(f==='formation')return row(btn('next','Iniciar eleição','primary')+btn('reset','Voltar ao sorteio')+screenLink())
+ if(f==='formation')return row(btn('next','Iniciar eleição','primary')+btn('reset','Voltar ao sorteio')+screenLink())+formation(state)
  if(f==='end')return row(btn('csv','Exportar CSV')+btn('back','Nova partida')+btn('logout','Sair da conta'))
  return row(btn('pause',s.paused?'Retomar':'Pausar','primary')+(f==='act'&&s.limit<=30000?'':btn('minus','−10 s'))+btn('plus','+15 s')+btn('minute','+1 min')+(!s.paused?btn('next',phaseButton[f],'primary'):'')+btn('mode',s.cfg.manual?'Ativar automático':'Ativar manual','',s.cfg.manual?'timed':'manual'))+
  row((['theme','read','prepare'].includes(f)?btn('swap','Passar ao suplente'):'')+(f==='feedback'&&state.pool.length>=s.cfg.n-s.round+2?btn('redo','Anular e repor'):'')+screenLink()+btn('end','Encerrar partida'))+
- referee(state)+'<details><summary>Sala · '+code+' · participantes e convite</summary>'+invite()+teams()+'</details>'
+ referee(state)+roster(state)+'<details><summary>Sala · '+code+' · participantes e convite</summary>'+invite()+teams()+'</details>'
 }
 function verdict(n){return n===1?'Gol':n===0?'Bola Fora':'Sem decisão'}
 const paths=heart?['Raio ↑|Resistência ↓','70 → 100 bpm|4,9 → 7 L/min','Valvas fechadas|Pressão ↑','Atraso no nó AV|Tempo para encher','Exercício dinâmico|Sistólica ↑','Compressão + valvas|Retorno favorecido','Distensão ↓|Descarga aferente ↓','Enchimento ↑|Ejeção ↑']:['Expansão|Pressão alveolar ↓|Ar entra','12 × 500|20 × 300|6 L/min','12 × 350|4,2 L/min','Recuo elástico|Volume ↓|Ar sai','PO₂ alveolar maior|O₂ difunde ao sangue','O₂ no sangue|Predomínio ligado à Hb','Produção de CO₂ ↑|PaCO₂ ↑','Resistência ↓|Fluxo ↑']
@@ -182,7 +222,7 @@ function exitTask(){
 function ranking(){
  const a=[...s.teams].sort((a,b)=>b.score-a.score||b.away-a.away)
  const winners=a.filter(x=>x.score===a[0].score&&x.away===a[0].away)
- const log=s.log,total=log.reduce((v,r)=>v+r.yes+r.no,0),hits=log.reduce((v,r)=>v+(r.goal?r.yes:r.no),0),possible=log.reduce((v,r)=>v+s.count-s.teams[r.home].names.length,0)
+ const log=s.log,total=log.reduce((v,r)=>v+r.yes+r.no,0),hits=log.reduce((v,r)=>v+(r.goal?r.yes:r.no),0),possible=log.reduce((v,r)=>v+(r.eligible??(s.count-s.teams[r.home].names.length)),0)
  const worst=log.filter(r=>r.yes+r.no).sort((a,b)=>(a.goal?a.yes:a.no)/(a.yes+a.no)-(b.goal?b.yes:b.no)/(b.yes+b.no))[0]
  return box(tag((log.length===s.cfg.n?'Tempo regulamentar':'Encerrada pelo professor')+' · '+log.length+' de '+s.cfg.n+' lances')+
  (!log.length?'<h2>Partida sem lances concluídos</h2>':'<h2>'+(a.some(t=>t.score)?(winners.length>1?'Empate · ':'Vitória · ')+winners.map(x=>x.name).join(' e '):'Sem pontos distribuídos')+'</h2><small>Pontos totais, depois acertos na defesa. Igualdade nos dois critérios divide a posição.</small>'+
@@ -210,6 +250,7 @@ function actions(){
 function render(state){
  if(!s)return
  const f=s.phase,player=role==='player',admin=role==='host'
+ if(player&&me?.reserved)return page(box('<h2>Vaga reservada</h2><p>Você foi retirado da partida. Peça ao professor para liberar sua volta e mantenha esta página aberta.</p>'),'narrow','reserved')
  if(player&&(!me||me.out||me.error))return identify()
  if(player&&me.seq!==s.seq)return
  if(prev!==f+s.seq){draft=null;pending=false}
@@ -223,7 +264,7 @@ function render(state){
  const head='<div class="spread"><h2>'+E.labels[f]+(homeTeam?' · '+homeTeam.name+' · '+(s.round+1)+'/'+s.cfg.n:'')+'</h2><span class="clock"></span></div><progress max="1" aria-label="Tempo restante"></progress>'
  let body=''
  if(f==='election')body='<p>Sem voto em si mesmo. Empate entre líderes ou falta de quórum leva a sorteio. '+s.done+'/'+s.count+' votos.</p>'+(player?'':teams())
- else if(f==='theme')body='<h2>Capitão · '+esc(homeTeam.names[0])+'</h2><p>O time atacante escolhe o tema. Preparem a encenação.</p>'+(player?'<p>Seu capitão · '+esc(team.names[0])+' · Suplente · '+esc(team.names[1])+'</p>':teams())
+ else if(f==='theme')body='<h2>Capitão · '+esc(homeTeam.names[0])+'</h2><p>O time atacante escolhe o tema. Preparem a encenação.</p>'+(player?'<p>Seu capitão · '+esc(team.names[0])+' · Suplente · '+esc(team.names[1]||'Sem suplente')+'</p>':teams())
  else if(f==='feedback')body=replay(s.log.at(-1),s.log.length-1)+'<div class="teams">'+s.teams.map((t,i)=>'<div class="tile">'+t.name+' · '+t.score+' <b>'+signed(s.log.at(-1).delta[i])+'</b><br>'+(i===s.home?'Atacante':verdict(s.log.at(-1).verdict[i]))+'</div>').join('')+'</div>'
  else body=tag(s.topic)+'<h2 class="question">'+s.q+'</h2>'+(s.phrase?'<div class="visual"><canvas class="mesh" width="400" height="400" aria-hidden="true"></canvas><div class="quote">'+s.phrase+'</div></div>':'')+
  (f==='vote'?'<p>'+s.done+' / '+(s.count-homeTeam.names.length)+' votos · '+(own?'Aguarde o VAR.':'Gol = verdadeira · Bola Fora = falsa. Julgue a frase. Se o time errar, o ponto vai ao atacante.')+'</p>':
@@ -236,6 +277,7 @@ function render(state){
  if(f==='end'&&!admin)html+=btn('back','Voltar à entrada')
  page('<div class="stack">'+html+'</div>',player?'narrow':role==='tv'?'tv':'',f+s.seq)
  if(admin)reportState=state
+ if(admin)signals()
 }
 function csv(){
  const rows=[['Apelido','Time','Lance','Tema','Papel','Previsão ou voto','Sugestão','Gabarito','Acertou','Pontos líquidos do time','Caso individual','Respostas','Pergunta','Frase defendida','Veredito','Cartão do atacante','Desconto do time','Motivo']]
@@ -246,7 +288,7 @@ function csv(){
  if(p.review)rows.push([...name,'','','','','','','','','Parecer',p.review])
  p.exit?.forEach((words,j)=>rows.push([...name,'','','','','','','','',j<2?E.challenge(unit,p.k,j)[0]:'Revisão final',words.join(' / ')]))
  }
- const data=rows.map(r=>rows[0].map((_,j)=>r[j]).map(v=>'"'+String(v??'').replace(/^(\s*[=+@-])/,"'$1").replaceAll('"','""')+'"').join(';')).join('\r\n')
+ const data=rows.map(r=>rows[0].map((_,j)=>r[j]).map(v=>'"'+(typeof v==='number'?String(v):String(v??'').replace(/^(\s*[=+@-])/,"'$1")).replaceAll('"','""')+'"').join(';')).join('\r\n')
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+data],{type:'text/csv;charset=utf-8'}));a.download='VAR-'+code+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
 }
 app.onsubmit=async e=>{
@@ -279,6 +321,14 @@ app.onclick=async e=>{
  const {a,v}=b.dataset
  try{
  switch(a){
+ case 'exchange':{
+  const first=reportState.people[exchangeFrom]
+  if(!first||!v){exchangeFrom=v;return render(reportState)}
+  if(!confirm('Trocar '+first.name+' e '+reportState.people[v].name+' de equipe?'))return
+  exchangeFrom=''
+  return host.command('exchange',{a:first.k,b:v})
+ }
+ case 'restore':return host.command('restore',v)
  case 'icon':icon=+v;return updateIcons()
  case 'fit':return fit()
  case 'teacher':return await teacher()
@@ -307,10 +357,10 @@ app.onclick=async e=>{
   pop.showModal();return
  }
  case 'minus':case 'plus':case 'minute':return host.command('time',a==='minus'?-10:a==='minute'?60:15)
- case 'draw':if(s.count<s.cfg.n*2)return tell('São necessários ao menos dois alunos por time.');break
+ case 'draw':exchangeFrom='';if(s.count<s.cfg.n*2)return tell('São necessários ao menos dois alunos por time.');break
  case 'next':if(['theme','prepare'].includes(s.phase)&&reportState.people[reportState.teams[s.home].ids[0]].pick==null&&!confirm('O capitão ainda não confirmou. Usar a escolha de reserva?'))return
  if(['vote','election'].includes(s.phase)&&s.done<(s.phase==='vote'?s.count-s.teams[s.home].names.length:s.count)&&(E.manual(s)||E.left(s,clock())>0)&&!confirm('Ainda há votos pendentes. Avançar?'))return;break
- case 'redo':case 'end':case 'out':if(!confirm(({redo:'Anular o lance e seus pontos?',end:'Encerrar agora e manter apenas lances concluídos?',out:'Retirar este participante?'})[a]))return;break
+ case 'redo':case 'end':case 'out':if(!confirm(({redo:'Anular o lance e seus pontos?',end:'Encerrar agora e manter apenas lances concluídos?',out:'Retirar '+reportState.people[v]?.name+'? '+(s.phase==='lobby'?'Poderá entrar novamente se a sala estiver aberta.':'A escolha da fase será cancelada. O histórico será preservado.')})[a]))return;break
  }
  host?.command(a,v)
  }catch(err){fail(err);if(role==='player'&&me)render()}

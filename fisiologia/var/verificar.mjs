@@ -20,6 +20,32 @@ for(const unit of [4,5])for(const series of [1,2])for(const role of ['capitão',
   const ix=sorted.indexOf(k)
   assert(vote(p,sorted[[1,0,0,0,1][ix]]))
  }
+ let observed=0,pivotal=0,votes=0
+ function contrast(){
+  const pp=s.people[id],f=s.phase
+  if(pp.pick==null)return
+  function effect(z){
+   const q=z.people[id]
+   if(f==='prepare'&&z.teams[q.team].ids[0]!==id)return E.personal(z,z.people[z.teams[q.team].ids[0]]).suggestions
+   assert(E.control(z,'next',t+100))
+   if(f==='election')return z.teams[q.team].ids.slice(0,2)
+   if(f==='theme')return z.idx
+   if(f==='prepare')return z.chosen
+   if(f==='read')return z.perm[z.predictions[id]]<2
+   return [q.history.at(-1).hit,z.log.at(-1).delta]
+  }
+  let base=effect(structuredClone(s))
+  if(f==='vote')votes++
+  for(let [key] of E.choices(s,pp)){
+   if(key===pp.pick)continue
+   let z=structuredClone(s);delete z.people[id].pick
+   assert(E.answer(z,user,{seq:z.seq,key},t+1))
+   const change=effect(z)
+   if(f==='vote'&&JSON.stringify(change[1])!==JSON.stringify(base[1]))pivotal++
+   if(JSON.stringify(change)!==JSON.stringify(base)){observed++;break}
+  }
+ }
+ contrast()
  cmd('next')
  assert.equal(s.teams[j%7].ids[role==='capitão'?0:role==='suplente'?1:2]===id,role!=='integrante'||s.teams[j%7].ids.indexOf(id)===2)
  let opportunities=1,recorded=1,variants=1,returns=1,types=new Set(['eleição']),backup=0
@@ -53,7 +79,7 @@ for(const unit of [4,5])for(const series of [1,2])for(const role of ['capitão',
     returns++
    }
   }
-  const clone=JSON.parse(JSON.stringify(s))
+  contrast();const clone=JSON.parse(JSON.stringify(s))
   assert.deepEqual(E.personal(clone,clone.people[id]),E.personal(s,s.people[id]))
   s=clone
   const pub=E.project(s)
@@ -83,8 +109,8 @@ for(const unit of [4,5])for(const series of [1,2])for(const role of ['capitão',
  assert(exit(2,['Preciso confrontar o volume por ciclo com a frequência.']))
  assert.equal(p.review,'Reenviado para análise')
  assert.equal(p.exit[0][0],attempts[j]);assert(!JSON.stringify(E.project(s)).includes(attempts[j]))
- const c1=(recorded+variants*2+returns)/opportunities+Math.min(1,types.size/4)
- results.push({unit,series,role,profile:profiles[j],seed,opportunities,recorded,variants,returns,c1})
+ const c1=(recorded+observed*2+returns)/opportunities+Math.min(1,types.size/4)
+ results.push({unit,series,role,profile:profiles[j],seed,opportunities,recorded,variants,returns,observed,votes,pivotal,c1})
 }
 for(const unit of [4,5]){
  for(const c of cards[unit])assert.equal(new Set(c.a).size,5)

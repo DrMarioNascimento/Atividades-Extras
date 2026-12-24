@@ -98,8 +98,8 @@ export async function host(c,uid,onState,fail){
     return s
   })
   let running=false,closed=false,wakeup,stop=()=>{},automatic=false
-  const inbox=new Map(),commands=[]
-  const report=()=>onState(state,clock)
+  const inbox=new Map(),commands=[],seen=new Map()
+  const report=()=>onState(state,clock,seen)
   function schedule(ms=100){if(!wakeup&&!closed)wakeup=setTimeout(()=>{wakeup=null;flush()},ms)}
   function command(cmd,arg,auto=false){
     if(closed)return
@@ -124,6 +124,7 @@ export async function host(c,uid,onState,fail){
           let msg
           try{msg=decode(data)}catch{continue}
           if(!msg||!Number.isFinite(at))continue
+          if(p&&!p.out)seen.set(k,Math.max(seen.get(k)||0,at))
           if(msg.cmd==='enter'){
             const error=E.enter(s,id,msg,at)
             views.set(id,error?{error}:s.people[k])
@@ -131,8 +132,8 @@ export async function host(c,uid,onState,fail){
           }else if(msg.cmd==='exit'&&p){
             if(E.exitAnswer(s,id,msg))changed=true
             views.set(id,p)
-          }else if(msg.cmd==='ping'&&p&&!p.out){
-            p.last=Math.max(p.last,at);changed=true
+          }else if(msg.cmd==='ping'){
+            continue
           }else if(msg.cmd==='pick'&&p&&!p.out){
             const sent=E.answer(s,id,msg,at)
             if(sent)changed=shared=true
@@ -153,16 +154,17 @@ export async function host(c,uid,onState,fail){
         if(shared)t.set(doc(pub(c)),encode(E.project(s)))
         if(shared&&s.phase==='prepare')for(const k of s.teams[s.home].ids)views.set(k.slice(2),s.people[k])
         for(const [id,value] of views){
-          const data=value.error||value.out?value:E.personal(s,s.people[E.idFor(id)])
+          const data=value.error?value:E.personal(s,s.people[E.idFor(id)])
           if(value.rejected)data.rejected=true
           t.set(doc(view(c,id)),{uid:id,...encode(data)})
         }
         return s
       })
+      const refresh=updated.rev!==state.rev
       state=updated
       for(const p of packets)inbox.delete(p.ref.id)
       if(action)commands.shift()
-      report()
+      if(refresh)report()
     }catch(e){
       if(/outra aba/.test(e.message)||e.code==='permission-denied'){closed=true;stop()}
       fail(e)
