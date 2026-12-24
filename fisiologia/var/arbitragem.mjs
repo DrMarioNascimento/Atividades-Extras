@@ -34,8 +34,8 @@ for(const unit of [4,5]) for(const idx of cards[unit].keys()) for(let k=0;k<5;k+
  for(const key of def)assert(send(key,v))
  command()
  const score=()=>E.project(s).teams[s.home].score,win=Number((k<2)!==Boolean(v))
- assert.equal(score(),win-1)
- pen(2);pen(2);assert.equal(score(),win-2)
+ assert.equal(score(),-1)
+ pen(2);pen(2);assert.equal(score(),-2)
  pen(0);assert.equal(score(),win)
  assert.equal(E.project(s).teams[1-s.home].score,1-win)
  pen(2);command('redo');assert.equal(score(),0);assert(!s.penalty)
@@ -48,3 +48,37 @@ for(const unit of [4,5]) for(const idx of cards[unit].keys()) for(let k=0;k<5;k+
  tested++
 }
 console.log(tested,'combinações de carta, alternativa e voto verificadas')
+
+for(const unit of [4,5])for(const phase of ['act','vote','feedback'])for(let fooled=0;fooled<=6;fooled++){
+ const s=E.fresh({unit,seats:35,n:7,time:E.presets[1],manual:true},42)
+ let t=0
+ for(let i=0;i<35;i++)assert(!E.enter(s,i,{name:'Aluno '+i,icon:i},t))
+ const cmd=(c='next',arg)=>assert(E.control(s,c,++t,arg))
+ const pen=points=>cmd('penalty',{round:s.round,points,reason:E.reasons[0]})
+ cmd('draw')
+ // Uma rodada anterior com um ponto por defensor.
+ for(let round=0;round<2;round++){
+  while(s.phase!=='act')cmd()
+  const before=E.project(s).teams.map(t=>t.score)
+  if(round&&phase==='act')pen(1)
+  const truth=Number(E.personal(s,s.people[s.teams[s.home].ids[0]]).mission.truth)
+  cmd()
+  if(round&&phase==='vote')pen(1)
+  const defense=s.teams.filter((_,i)=>i!==s.home)
+  defense.forEach((team,i)=>{
+   for(const id of team.ids)assert(E.answer(s,id.slice(2),{seq:s.seq,key:round&&i<fooled?1-truth:truth},++t))
+  })
+  cmd()
+  if(!round){cmd();continue}
+  if(phase==='feedback')pen(1)
+  for(const points of [1,2,2,1,0,2,0]){
+   pen(points)
+   const r=s.log.at(-1)
+   assert.equal(r.delta[s.home],points?-points:fooled)
+   assert.equal(r.penalty?.cancelled??0,points?fooled:0)
+   assert.equal(E.project(s).teams[s.home].score,before[s.home]+r.delta[s.home])
+   assert.deepEqual(r.delta.filter((_,i)=>i!==s.home),defense.map((_,i)=>Number(i>=fooled)))
+  }
+ }
+}
+console.log('42 cenários de arbitragem em turmas de 35 alunos')

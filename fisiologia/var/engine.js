@@ -70,6 +70,12 @@ export function answer(s,id,m,t){
  if(!p||s.seq!==m.seq||p.pick!=null||t<s.start||(!manual(s)&&left(s,t)<0)||!choices(s,p).some(([v])=>v===m.key))return false
  p.pick=m.key;return true
 }
+// Sempre recalcular a partir dos vereditos, inclusive ao trocar ou retirar o cartão.
+function scoreAttack(r,penalty){
+ const earned=r.verdict.filter(v=>v!=null&&v!==r.goal).length
+ r.penalty=penalty?{...penalty,cancelled:earned}:null
+ r.delta[r.home]=penalty?-penalty.points:earned
+}
 function review(s,t){
  const goal=Number(valid(s,s.chosen)),c=card(s),delta=s.teams.map(()=>0)
  let yes=0,no=0
@@ -80,12 +86,11 @@ function review(s,t){
   yes+=y;no+=votes.length-y
   if(votes.length<=team.ids.length/2)return null
   const v=y*2===votes.length?votes[0]:Number(y*2>votes.length)
-  delta[v===goal?i:s.home]++
+  if(v===goal)delta[i]++
   return v
  })
- const penalty=s.penalty||null
- delta[s.home]-=penalty?.points||0
- const r={eligible:all(s).filter(p=>!p.out&&p.team!==s.home).length,penalty,home:s.home,idx:s.idx,topic:c.t,path:c.path||'',q:c.q,phrase:c.a[s.chosen],correct:goal?c.a[s.chosen]:c.a[0],truths:c.a.filter((_,i)=>valid(s,i)),why:c.why,goal,yes,no,verdict,delta}
+ const r={eligible:all(s).filter(p=>!p.out&&p.team!==s.home).length,home:s.home,idx:s.idx,topic:c.t,path:c.path||'',q:c.q,phrase:c.a[s.chosen],correct:goal?c.a[s.chosen]:c.a[0],truths:c.a.filter((_,i)=>valid(s,i)),why:c.why,goal,yes,no,verdict,delta}
+ scoreAttack(r,s.penalty)
  s.log.push(r)
  for(const p of all(s)){
   const host=p.team===s.home
@@ -143,8 +148,7 @@ export function control(s,cmd,t,arg){
   const pen=arg.points?{points:arg.points,reason:arg.reason}:null
   if(f==='feedback'){
    const r=s.log.at(-1)
-   r.delta[r.home]+=(r.penalty?.points||0)-arg.points
-   r.penalty=pen
+   scoreAttack(r,pen)
   }
   s.penalty=pen
   return true
