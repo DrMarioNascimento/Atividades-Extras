@@ -139,8 +139,15 @@ function tick(){
  $('progress').value=Math.max(0,Math.min(1,left/s.limit))
 }
 setInterval(tick,200)
+const tones=['#ff717f','#70b5ff','#cf97ff','#ffda69','#60edaa','#ffab62','#58e7fa']
+function badge(team,size=''){
+ const i=E.teamNames[unit].indexOf(team.name)
+ if(i<0)return esc(team.name)
+ const color=tones[heart?i:[1,4,5,2,3,6,0][i]]
+ return '<span class="club '+size+'" style="--club:'+color+';--pos:'+(i*100/6)+'%"><span class="crest" aria-hidden="true"></span><span>'+esc(team.name)+'</span></span>'
+}
 function teams(){
- return '<div class="teams">'+s.teams.map((t,i)=>`<div class="tile"><b>${t.name}</b> ${i===me?.team?'★':''}<div>${t.names.map((x,j)=>(!j&&!['formation','election'].includes(s.phase)?'Cap. ':'')+esc(x)).join('<br>')}</div></div>`).join('')+'</div>'
+ return '<div class="teams">'+s.teams.map((t,i)=>`<div class="tile squad${i===me?.team?' mine':''}">${badge(t,'shield')}${i===me?.team?'<small>★ Seu time</small>':''}<div>${t.names.map((x,j)=>(!j&&!['formation','election'].includes(s.phase)?'Cap. ':'')+esc(x)).join('<br>')}</div></div>`).join('')+'</div>'
 }
 function signals(){
  if(role!=='host'||!reportState)return
@@ -167,7 +174,7 @@ function formation(state){
  const a=state.people[exchangeFrom]
  return '<details><summary>Ajustar equipes</summary><small>Escolha um aluno e depois outro de uma equipe diferente. A troca preserva o tamanho dos times.</small>'+
  (a?row('Trocar '+esc(a.name)+btn('exchange','Cancelar')):'')+
- state.teams.map((t,i)=>a?.team===i?'':'<h3>'+t.name+'</h3>'+row(t.ids.map(k=>btn('exchange',esc(state.people[k].name),'',k)).join(''))).join('')+'</details>'
+ state.teams.map((t,i)=>a?.team===i?'':'<h3>'+badge(t)+'</h3>'+row(t.ids.map(k=>btn('exchange',esc(state.people[k].name),'',k)).join(''))).join('')+'</details>'
 }
 function lobby(state){
  if(role==='player')return box('<h2>'+esc(me.name)+', você entrou!</h2><p>Aguarde o sorteio. A votação para capitão será no seu celular.</p>'+tag(s.count+' participantes'))
@@ -203,7 +210,7 @@ function replay(r,i){
  const h=me?.history?.[i],correct=r.goal?r.yes:r.no
  return `<div class="stack"><h2 class="${r.goal?'ok':'warn'}">${r.goal?'Gol confirmado':'Bola Fora · lance corrigido'}</h2>${s.phase==="feedback"?"<p>"+r.q+"</p>":""}<strong>${r.correct}</strong>
  <div class="visual"><canvas class="mesh" width="400" height="400" aria-hidden="true"></canvas><div class="replay">${(r.path||paths[r.idx]).split('|').map(x=>'<b>'+x+'</b>').join(' → ')}</div></div><p>${r.why}</p>
- ${r.penalty?'<div class="penalty">'+cardLabel(r.penalty.points)+' · '+s.teams[r.home].name+' · '+r.penalty.reason+(r.penalty.bonus?'<br>Cada defesa recebe +'+r.penalty.bonus+' de bônus, além de +1 se acertou.':'')+(r.penalty.cancelled!=null?'<br>Ganhos anulados · '+r.penalty.cancelled+' pts · Saldo do ataque no lance · '+signed(r.delta[r.home]):'')+'</div>':''}
+ ${r.penalty?'<div class="penalty">'+cardLabel(r.penalty.points)+' · '+badge(s.teams[r.home])+' · '+r.penalty.reason+(r.penalty.bonus?'<br>Cada defesa recebe +'+r.penalty.bonus+' de bônus, além de +1 se acertou.':'')+(r.penalty.cancelled!=null?'<br>Ganhos anulados · '+r.penalty.cancelled+' pts · Saldo do ataque no lance · '+signed(r.delta[r.home]):'')+'</div>':''}
  <small>${r.yes} Gol · ${r.no} Bola Fora · ${correct} acertos em ${r.yes+r.no} votos válidos</small>
  ${h?'<div class="tile">'+(h.host?'Sua previsão — '+(h.answer??'não registrada')+'<br>Sua sugestão — '+(h.aim??'não registrada')+'<br>O time defendeu — '+r.phrase:'Seu voto — '+verdict(h.answer)+' · Time — '+verdict(r.verdict[me.team]))+'<br>'+(h.answer==null?'Sem resposta individual':h.hit?'Você acertou':'Reveja sua previsão')+' · Time '+signed(r.delta[me.team])+'</div>':''}</div>`
 }
@@ -225,8 +232,8 @@ function ranking(){
  const log=s.log,total=log.reduce((v,r)=>v+r.yes+r.no,0),hits=log.reduce((v,r)=>v+(r.goal?r.yes:r.no),0),possible=log.reduce((v,r)=>v+(r.eligible??(s.count-s.teams[r.home].names.length)),0)
  const worst=log.filter(r=>r.yes+r.no).sort((a,b)=>(a.goal?a.yes:a.no)/(a.yes+a.no)-(b.goal?b.yes:b.no)/(b.yes+b.no))[0]
  return box(tag((log.length===s.cfg.n?'Tempo regulamentar':'Encerrada pelo professor')+' · '+log.length+' de '+s.cfg.n+' lances')+
- (!log.length?'<h2>Partida sem lances concluídos</h2>':'<h2>'+(a.some(t=>t.score)?(winners.length>1?'Empate · ':'Vitória · ')+winners.map(x=>x.name).join(' e '):'Sem pontos distribuídos')+'</h2><small>Pontos totais, depois acertos na defesa. Igualdade nos dois critérios divide a posição.</small>'+
- '<div class="teams">'+a.map(t=>'<div class="tile"><b>'+t.name+'</b><br>'+t.score+' pts · '+t.away+' na defesa<div class="bar" style="width:'+Math.max(0,t.score)/Math.max(1,a[0].score)*100+'%"></div></div>').join('')+'</div>'+
+ (!log.length?'<h2>Partida sem lances concluídos</h2>':'<h2>'+(a.some(t=>t.score)?(winners.length>1?'Empate · ':'Vitória · ')+winners.map(x=>badge(x,'winner')).join(' e '):'Sem pontos distribuídos')+'</h2><small>Pontos totais, depois acertos na defesa. Igualdade nos dois critérios divide a posição.</small>'+
+ '<div class="teams">'+a.map(t=>'<div class="tile squad">'+badge(t,'shield')+'<br>'+t.score+' pts · '+t.away+' na defesa<div class="bar" style="width:'+Math.max(0,t.score)/Math.max(1,a[0].score)*100+'%"></div></div>').join('')+'</div>'+
  '<p>Julgamentos individuais · '+hits+' acertos em '+total+' votos. '+(possible-total)+' sem voto em '+possible+' oportunidades. O placar também premia a persuasão.</p>'+
  (worst?'<details><summary>Menor proporção de acertos · '+worst.topic+'</summary>'+worst.q+replay(worst,log.indexOf(worst))+'</details>':'')+
  '<details><summary>Rever todos os lances</summary>'+log.map((r,i)=>'<details><summary>'+(i+1)+' · '+r.topic+'</summary>'+r.q+'<p>Frase defendida — '+r.phrase+'</p>'+replay(r,i)+'</details>').join('')+'</details>'))+
@@ -257,15 +264,15 @@ function render(state){
  $('#label').textContent=title+' · '+code
  let html='',team=s.teams[me?.team],own=team&&me.team===s.home,homeTeam=s.teams[s.home]
  if(f==='lobby')html=lobby(state)
- else if(f==='formation')html=box('<h2>Encontre seu time'+(team?' · '+team.name:'')+'</h2><p>Fiquem juntos. A seguir, votem pelo celular.</p><div class="hint">O atacante tenta enganar. Cada time defensor que acertar o julgamento coletivo ganha 1 ponto. Se o time errar, o ponto vai ao atacante. A frase aparece para a defesa só na votação. Se o ataque receber cartão, perde os ganhos do lance e termina a rodada com −1 (amarelo) ou −2 (vermelho). Cada defesa soma +1 no amarelo ou +2 no vermelho, além do ponto por acerto.</div>'+teams())
+ else if(f==='formation')html=box('<h2>Encontre seu time'+(team?' · '+badge(team):'')+'</h2><p>Fiquem juntos. A seguir, votem pelo celular.</p><div class="hint">O atacante tenta enganar. Cada time defensor que acertar o julgamento coletivo ganha 1 ponto. Se o time errar, o ponto vai ao atacante. A frase aparece para a defesa só na votação. Se o ataque receber cartão, perde os ganhos do lance e termina a rodada com −1 (amarelo) ou −2 (vermelho). Cada defesa soma +1 no amarelo ou +2 no vermelho, além do ponto por acerto.</div>'+teams())
  else if(f==='end')html=ranking()+(admin?box('<h2>Reflexões individuais</h2>'+Object.values(state.people).filter(p=>p.exit?.length===3).length+' de '+s.count+' concluídas. Mantenha o painel aberto até a entrega. As respostas ficam no CSV privado. Reserve 3 a 5 minutos extras. Considere a tarefa demonstrada apenas se mecanismo, evidência, revisão e aplicação ao novo caso forem coerentes. Respostas copiadas ou sem justificativa pedem retomada.'):'')
  else{
- const intro=team?tag(esc(me.name)+' · '+team.name+(f!=='election'?(team.names[0]===me.name?' · Capitão':team.names[1]===me.name?' · Suplente':'') :'')):''
- const head='<div class="spread"><h2>'+E.labels[f]+(homeTeam?' · '+homeTeam.name+' · '+(s.round+1)+'/'+s.cfg.n:'')+'</h2><span class="clock"></span></div><progress max="1" aria-label="Tempo restante"></progress>'
+ const intro=team?tag(esc(me.name)+' · '+badge(team)+(f!=='election'?(team.names[0]===me.name?' · Capitão':team.names[1]===me.name?' · Suplente':'') :'')):''
+ const head='<div class="spread"><h2>'+E.labels[f]+(homeTeam?' · '+(f==='theme'?'':badge(homeTeam)+' · ')+(s.round+1)+'/'+s.cfg.n:'')+'</h2><span class="clock"></span></div><progress max="1" aria-label="Tempo restante"></progress>'
  let body=''
  if(f==='election')body='<p>Sem voto em si mesmo. Empate entre líderes ou falta de quórum leva a sorteio. '+s.done+'/'+s.count+' votos.</p>'+(player?'':teams())
- else if(f==='theme')body='<h2>Capitão · '+esc(homeTeam.names[0])+'</h2><p>O time atacante escolhe o tema. Preparem a encenação.</p>'+(player?'<p>Seu capitão · '+esc(team.names[0])+' · Suplente · '+esc(team.names[1]||'Sem suplente')+'</p>':teams())
- else if(f==='feedback')body=replay(s.log.at(-1),s.log.length-1)+'<div class="teams">'+s.teams.map((t,i)=>'<div class="tile">'+t.name+' · '+t.score+' <b>'+signed(s.log.at(-1).delta[i])+'</b><br>'+(i===s.home?'Atacante':verdict(s.log.at(-1).verdict[i]))+'</div>').join('')+'</div>'
+ else if(f==='theme')body='<div class="attack">'+badge(homeTeam,'heroClub')+'<div>'+tag('Atacante da rodada')+'<strong>Capitão · '+esc(homeTeam.names[0])+'</strong><p>Escolham o tema e preparem a encenação.</p></div></div>'+(player?'<p>Seu capitão · '+esc(team.names[0])+' · Suplente · '+esc(team.names[1]||'Sem suplente')+'</p>':teams())
+ else if(f==='feedback')body=replay(s.log.at(-1),s.log.length-1)+'<div class="teams">'+s.teams.map((t,i)=>'<div class="tile squad">'+badge(t,'scoreClub')+'<br>'+t.score+' pts <b>'+signed(s.log.at(-1).delta[i])+'</b><br>'+(i===s.home?'Atacante':verdict(s.log.at(-1).verdict[i]))+'</div>').join('')+'</div>'
  else body=tag(s.topic)+'<h2 class="question">'+s.q+'</h2>'+(s.phrase?'<div class="visual"><canvas class="mesh" width="400" height="400" aria-hidden="true"></canvas><div class="quote">'+s.phrase+'</div></div>':'')+
  (f==='vote'?'<p>'+s.done+' / '+(s.count-homeTeam.names.length)+' votos · '+(own?'Aguarde o VAR.':'Gol = verdadeira · Bola Fora = falsa. Julgue a frase. Se o time errar, o ponto vai ao atacante.')+'</p>':
  f==='act'?(own?tag('Missão secreta · time atacante')+mission(me.mission):'<div class="hint">Encenação de '+homeTeam.name+' · Ouça a história. A frase e a votação serão liberadas na próxima fase.</div>'):

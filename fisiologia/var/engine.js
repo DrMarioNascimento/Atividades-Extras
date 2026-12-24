@@ -4,7 +4,10 @@ import {cards,legacy} from './cards.js'
 export const labels={election:'Eleição',theme:'Tema',read:'Leitura',prepare:'Estratégia',act:'Encenação',vote:'Votação',feedback:'Revisão'}
 export const steps=Object.keys(labels)
 export const presets=[[20,5,10,10,30,10,25],[30,10,20,25,40,15,30],[45,15,25,30,60,20,45]]
-export const names=['Falcões','Lobos','Tubarões','Panteras','Águias','Dragões','Onças']
+export const teamNames={
+ 4:['Aorta','Ventrículos','Átrios','Coronárias','Capilares','Arteríolas','Veias Cavas'],
+ 5:['Alvéolos','Brônquios','Bronquíolos','Diafragma','Pneumócitos','Pleuras','Traqueia']
+}
 export const idFor=id=>'p_'+id
 export const fresh=(cfg,seed)=>({cfg:{...cfg,bank:2},seed,phase:'lobby',people:{},rev:0,seq:0,teams:[],round:0,log:[],pool:cards[cfg.unit].map((_,i)=>i)})
 export const elapsed=(s,t)=>(s.paused?s.stop:t)-s.start
@@ -138,7 +141,7 @@ export function control(s,cmd,t,arg){
  if(cmd==='draw'&&f==='lobby'){
   const n=s.cfg.n
   if(all(s).length<2*n)return false
-  s.teams=names.slice(0,n).map(name=>({name,ids:[]}))
+  s.teams=teamNames[s.cfg.unit].slice(0,n).map(name=>({name,ids:[]}))
   shuffle(s,Object.keys(s.people)).forEach((k,i)=>{s.people[k].team=i%n;s.teams[i%n].ids.push(k)})
   s.order=shuffle(s,s.teams.map((_,i)=>i));set(s,'formation',t);return true
  }

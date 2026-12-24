@@ -93,3 +93,19 @@ select{height:50px;line-height:normal;padding:0 10px}
 .clock{font-size:clamp(22px,3vw,31px)}
 @media(max-width:700px){#app:has(.choice) .stack{gap:9px}.choice{padding:9px;font-size:15px}.choice small{font-size:12px}#app:has(.choice) .panel{padding:11px}[data-a=send]{position:sticky;bottom:9px}}
 .member{padding:.45rem 0;border-bottom:1px solid #85b5dd40;overflow-wrap:anywhere}.member small{display:block}.member button{flex:none}
+.club{display:inline-flex;align-items:center;gap:.32em;vertical-align:middle;color:var(--club);font-weight:850;max-width:100%;line-height:1.15;letter-spacing:0;text-transform:none}
+.crest{display:inline-block;flex:none;width:1.8em;aspect-ratio:1;background:url(escudos.webp) var(--pos) 0 /700% 200% no-repeat;filter:drop-shadow(0 3px 3px #0008)}
+body[data-unit="5"] .crest{background-position-y:100%}
+.squad{text-align:center;overflow-wrap:anywhere;min-width:0}
+.squad.mine{border-color:var(--g);box-shadow:0 0 16px #55ffbc26}
+.squad small{display:block;color:var(--g);font-weight:800}
+.shield,.scoreClub{flex-direction:column;gap:.22em;margin-bottom:.38em;font-size:clamp(14px,1.12vw,20px)}
+.shield .crest{width:clamp(54px,5.2vw,96px)}
+.scoreClub .crest{width:clamp(32px,3vw,60px)}
+.attack{display:flex;align-items:center;justify-content:center;gap:clamp(12px,2vw,36px);flex-wrap:wrap;padding:6px 0;background:linear-gradient(90deg,transparent,#07192c99,transparent)}
+.heroClub{font:clamp(32px,3.6vw,68px)/1 Race,Impact,sans-serif;text-transform:uppercase}
+.heroClub .crest{width:2.25em;filter:drop-shadow(0 0 12px color-mix(in srgb,var(--club) 35%,transparent))}
+.winner .crest{width:2em}
+@media(prefers-reduced-motion:no-preference){.heroClub .crest{animation:salute .6s ease-out both}}
+@keyframes salute{from{transform:perspective(400px) rotateY(-70deg) scale(.72)}to{transform:perspective(400px) rotateY(0) scale(1)}}
+@media(max-width:720px){.attack{text-align:center}.club{overflow-wrap:anywhere}.heroClub{font-size:clamp(22px,7.5vw,32px)}.heroClub .crest{width:2em}.squad .club{flex-direction:row}.squad .crest{width:42px}.squad{font-size:15px}.shield,.scoreClub{font-size:16px}}
