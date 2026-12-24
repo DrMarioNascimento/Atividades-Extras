@@ -261,7 +261,7 @@ export const cards={
       "a": [
         "O nervo libera acetilcolina, que se liga a receptores na membrana da fibra.",
         "A entrada de Ca²⁺ no terminal do nervo provoca a saída da acetilcolina.",
-        "O impulso elétrico salta direto do nervo para a fibra, sem mensageiro químico.",
+        "O impulso elétrico passa do nervo para a fibra pelo contato direto das membranas.",
         "A acetilcolina entra na fibra e se liga à troponina para iniciar a contração.",
         "O Ca²⁺ sai do nervo, atravessa a fenda e se liga à actina da fibra."
       ],
@@ -275,7 +275,7 @@ export const cards={
         "O impulso entra pelos túbulos T e o retículo libera Ca²⁺ dentro da fibra.",
         "O Ca²⁺ se liga à troponina e a tropomiosina descobre os locais da actina.",
         "O Ca²⁺ se liga à miosina e encurta o filamento grosso do sarcômero.",
-        "O impulso faz a actina encurtar, sem precisar de Ca²⁺ dentro da fibra.",
+        "O impulso faz a actina encurtar e o Ca²⁺ entra depois, para o relaxamento.",
         "O Ca²⁺ que inicia a contração vem quase todo de fora da fibra esquelética."
       ],
       "why": "No músculo esquelético, o Ca²⁺ da contração vem do retículo sarcoplasmático. Ele se liga à troponina, a tropomiosina muda de posição e a miosina alcança a actina.",
@@ -302,7 +302,7 @@ export const cards={
         "A quebra do ATP rearma a cabeça da miosina para uma nova puxada.",
         "A ligação do ATP prende ainda mais a cabeça da miosina na actina.",
         "A quebra do ATP encurta o filamento de actina e puxa o disco Z.",
-        "O ATP não muda nada, pois a miosina puxa e solta sem gastar energia."
+        "A ligação do ATP à troponina descobre os locais da actina."
       ],
       "why": "Primeiro o ATP se liga e a miosina solta a actina. Depois a quebra do ATP reposiciona a cabeça da miosina. Sem ATP, as pontes ficam presas e o músculo enrijece.",
       "path": "ATP se liga|Miosina solta|Nova puxada"
@@ -313,7 +313,7 @@ export const cards={
       "a": [
         "A bomba do retículo recolhe o Ca²⁺ e gasta ATP nesse transporte.",
         "Com menos Ca²⁺ na troponina, a tropomiosina volta a cobrir a actina.",
-        "O Ca²⁺ volta para o retículo sozinho, sem bomba e sem gasto de ATP.",
+        "O Ca²⁺ volta para o retículo por difusão, a favor da concentração.",
         "O Ca²⁺ continua alto e a fibra relaxa porque a actina se desgasta.",
         "O nervo envia um segundo impulso que manda a fibra esquelética relaxar."
       ],
@@ -340,8 +340,8 @@ export const cards={
         "As contrações se somam e a força passa a de um abalo isolado.",
         "Com estímulos bem próximos, a força quase não oscila entre um e outro.",
         "Os potenciais de ação se somam e cada um fica mais alto que o anterior.",
-        "A força diminui porque a fibra só responde ao primeiro estímulo.",
-        "A fibra relaxa por completo entre os estímulos, mesmo quando eles se aproximam."
+        "A força diminui porque a fibra responde ao primeiro estímulo e ignora os outros.",
+        "A força fica igual à de um abalo isolado, pois a fibra relaxa entre os estímulos."
       ],
       "why": "O impulso elétrico dura pouco e a contração dura mais. Se outro estímulo chega antes do relaxamento, a força se soma. Os potenciais de ação continuam separados.",
       "path": "Estímulos próximos|Contrações se somam|Força ↑"
@@ -352,7 +352,7 @@ export const cards={
       "a": [
         "A força ativa cai porque a actina e a miosina se sobrepõem menos.",
         "A tensão passiva sobe porque estruturas elásticas, como a titina, são esticadas.",
-        "A força ativa sobe sem limite, pois músculo mais esticado puxa mais forte.",
+        "A força ativa sobe porque o músculo mais esticado forma mais pontes.",
         "A força ativa não muda porque o estímulo que chega à fibra é o mesmo.",
         "A tensão passiva some porque os filamentos quase não se encontram."
       ],
@@ -379,7 +379,7 @@ export const cards={
         "As fibras tipo I resistem mais à fadiga e costumam ter mais mitocôndrias.",
         "As fibras tipo II desenvolvem força mais rápido que as do tipo I.",
         "As fibras tipo I contraem mais rápido e por isso dominam os 100 metros.",
-        "As fibras tipo II têm mais mioglobina e dependem só do oxigênio.",
+        "As fibras tipo II têm mais mioglobina e usam mais oxigênio que as do tipo I.",
         "As fibras tipo I cansam primeiro porque quase não têm mitocôndrias."
       ],
       "why": "As fibras tipo I usam bem o oxigênio e sustentam esforços longos. As do tipo II são mais rápidas e potentes, e em geral cansam antes. Todo músculo mistura os dois tipos.",
@@ -392,7 +392,7 @@ export const cards={
         "A fosfocreatina refaz o ATP muito rápido nos primeiros segundos.",
         "A quebra da glicose sem usar oxigênio também ajuda a refazer o ATP.",
         "A gordura é a principal fonte, pois refaz o ATP mais rápido que as outras.",
-        "A fibra só começa a refazer o ATP depois que chega mais oxigênio.",
+        "A fibra espera chegar mais oxigênio para começar a refazer o ATP.",
         "A fosfocreatina se liga à miosina e toma o lugar do ATP na puxada."
       ],
       "why": "A fosfocreatina doa fosfato e refaz o ATP quase na hora. A glicólise também acelera logo no início. A gordura rende muito ATP, mas em ritmo lento demais para o tiro.",
@@ -404,7 +404,7 @@ export const cards={
       "a": [
         "O sistema nervoso passa a ativar melhor os músculos do exercício.",
         "O aumento das fibras ganha peso no resultado com mais tempo de treino.",
-        "O número de fibras musculares dobra já nas primeiras sessões.",
+        "O número de fibras musculares cresce bastante já nas primeiras sessões.",
         "Cada filamento de actina fica mais comprido e puxa mais forte.",
         "A gordura do corpo vira músculo e aumenta a força em poucas semanas."
       ],
