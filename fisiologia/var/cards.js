@@ -407,7 +407,7 @@ export const cards={
   "5": [
     {
       "t": "Mecânica ventilatória",
-      "q": "Durante a inspiração tranquila, que relação entre as pressões explica a entrada do ar?",
+      "q": "Sentada no banco antes do treino, uma pessoa inspira devagar. Que relação entre as pressões explica a entrada do ar?",
       "a": [
         "A expansão pulmonar reduz a pressão alveolar abaixo da atmosférica.",
         "A pressão atmosférica é maior que a alveolar enquanto o ar entra.",
@@ -419,136 +419,136 @@ export const cards={
     },
     {
       "t": "Ventilação minuto",
-      "q": "Uma pessoa faz 12 respirações por minuto com 500 mL por ciclo. Passa a 20 com 300 mL. E a ventilação minuto?",
+      "q": "Antes do treino, uma pessoa faz 12 respirações por minuto com 500 mL em cada uma. Depois passa a 20 respirações de 300 mL. O que acontece com a ventilação minuto?",
       "a": [
-        "Permanece em 6 L/min.",
-        "Nos dois padrões passam 6 litros de ar por minuto pelas vias aéreas.",
-        "Aumenta porque a frequência subiu.",
-        "Diminui porque cada ciclo ficou menor.",
-        "A ventilação minuto cai para 3 L/min ao descontar o espaço morto."
+        "A ventilação minuto não muda e continua em 6 litros por minuto.",
+        "As respirações extras compensam exatamente o volume menor de cada uma.",
+        "A ventilação minuto aumenta porque a pessoa passou a respirar mais vezes.",
+        "A ventilação minuto diminui porque cada respiração leva menos ar.",
+        "A ventilação minuto cai para 3 L/min quando se desconta o espaço morto."
       ],
       "why": "Os dois produtos valem 6.000 mL/min. Para avaliar a ventilação alveolar, ainda precisamos descontar o espaço morto."
     },
     {
       "t": "Espaço morto",
-      "q": "Com 150 mL de espaço morto por ciclo, compare a ventilação alveolar de 12 ciclos/min de 500 mL com 20 ciclos/min de 300 mL.",
+      "q": "Em repouso, compare dois jeitos de respirar, com 150 mL de espaço morto por ciclo. Um faz 12 ciclos por minuto de 500 mL. O outro faz 20 ciclos de 300 mL. Qual ventila melhor os alvéolos?",
       "a": [
         "Os 12 ciclos mais profundos renovam mais ar nos alvéolos a cada minuto.",
-        "O padrão de 20 ciclos renova 1,2 litro a menos por minuto nos alvéolos.",
+        "O padrão de 20 ciclos leva 1,2 litro a menos de ar novo por minuto aos alvéolos.",
         "Os 20 ciclos mais rápidos renovam mais ar nos alvéolos a cada minuto.",
-        "Ambos ventilam igualmente os alvéolos.",
-        "No padrão de 12 ciclos chegam 6 litros por minuto à região de troca."
+        "Os dois padrões ventilam os alvéolos por igual, pois movem 6 litros por minuto.",
+        "No padrão de 12 ciclos, os 6 litros por minuto chegam inteiros à região de troca."
       ],
       "why": "Desconte 150 mL antes de multiplicar. Chegam 4,2 contra 3,0 L/min de ar novo à região de troca."
     },
     {
       "t": "Expiração",
-      "q": "Em repouso, como o ar sai na expiração tranquila de um adulto saudável?",
+      "q": "Deitada no colchonete, em repouso, uma pessoa saudável solta o ar sem fazer força. Como esse ar sai?",
       "a": [
-        "O recuo elástico reduz o volume pulmonar.",
-        "O relaxamento dos músculos inspiratórios permite que a pressão alveolar supere a atmosférica.",
-        "O diafragma se contrai e empurra o ar para cima.",
-        "Os abdominais precisam se contrair em cada ciclo.",
+        "O pulmão esticado diminui de volume por recuo elástico e o ar sai.",
+        "O diafragma relaxa e a pressão nos alvéolos fica um pouco acima da atmosférica.",
+        "O diafragma se contrai e empurra o ar dos pulmões para cima.",
+        "Os músculos abdominais precisam se contrair a cada vez que o ar sai.",
         "O ar sai quando a pressão nos alvéolos cai abaixo da atmosférica."
       ],
       "why": "O relaxamento inspiratório permite o recuo elástico. A pressão alveolar supera a atmosférica durante a saída de ar."
     },
     {
       "t": "Hematose",
-      "q": "No início do capilar pulmonar, a PO₂ do sangue é menor que a alveolar. O que move o O₂ através da membrana?",
+      "q": "O sangue que volta dos músculos chega ao pulmão com PO₂ menor que a do alvéolo. O que faz o O₂ passar para o sangue?",
       "a": [
-        "Difusão a favor do gradiente de pressão parcial.",
-        "O oxigênio se desloca do alvéolo para o sangue por difusão passiva.",
-        "Transporte ativo realizado pela hemoglobina.",
-        "A pressão do sangue força O₂ para o alvéolo.",
-        "A saída de CO₂ transporta o oxigênio para dentro do sangue pelo mesmo mecanismo de troca."
+        "O O₂ passa por difusão, da maior para a menor pressão parcial.",
+        "O O₂ atravessa a membrana sem gasto de ATP no transporte.",
+        "A hemoglobina puxa o O₂ do alvéolo por transporte ativo, com gasto de ATP.",
+        "A pressão do sangue no capilar é a força que move o O₂ pela membrana.",
+        "O CO₂ que sai do sangue traz o O₂ para dentro no mesmo transportador."
       ],
       "why": "O oxigênio difunde-se do alvéolo para o sangue. A pressão hidrostática do sangue não determina o sentido dessa difusão."
     },
     {
       "t": "Transporte de O₂",
-      "q": "Em condições habituais, como viaja a maior parte do oxigênio no sangue arterial?",
+      "q": "Uma pessoa saudável pedala ao nível do mar. Como viaja a maior parte do oxigênio no sangue arterial dela?",
       "a": [
-        "Ligada à hemoglobina nas hemácias.",
-        "A maior parte viaja dentro das hemácias, associada ao ferro do grupo heme.",
-        "Dissolvida diretamente no plasma.",
-        "Convertida em bicarbonato nas hemácias.",
-        "A maior parte circula ligada às proteínas do plasma."
+        "A maior parte do O₂ viaja ligada à hemoglobina, dentro das hemácias.",
+        "Só uma pequena parte do O₂ viaja dissolvida diretamente no plasma.",
+        "A maior parte do O₂ viaja dissolvida diretamente no plasma.",
+        "A maior parte do O₂ vira bicarbonato dentro das hemácias.",
+        "A maior parte do O₂ circula ligada às proteínas do plasma."
       ],
       "why": "A maior fração está ligada à hemoglobina. O oxigênio dissolvido determina a PO₂. Bicarbonato é uma forma de transporte de CO₂."
     },
     {
       "t": "Controle ventilatório",
-      "q": "Se a produção de CO₂ aumenta e a ventilação alveolar fica fixa, para onde tende a PaCO₂ após estabilização?",
+      "q": "O músculo produz mais CO₂, mas a ventilação alveolar fica travada no mesmo valor. Depois que tudo se estabiliza, o que acontece com a PaCO₂?",
       "a": [
-        "A PaCO₂ sobe até o novo equilíbrio entre produção e eliminação de CO₂.",
-        "A pressão de CO₂ no sangue arterial aumenta porque há mais CO₂ produzido para a mesma ventilação alveolar.",
-        "Cai porque o músculo consome CO₂.",
-        "Fica igual porque a ventilação é a mesma.",
-        "Ela cai porque a difusão pulmonar acelera na mesma medida que a produção de CO₂."
+        "A PaCO₂ sobe até a eliminação de CO₂ se igualar à nova produção.",
+        "Para manter a PaCO₂, a ventilação alveolar teria de subir junto com a produção.",
+        "A PaCO₂ cai porque o músculo em atividade consome CO₂.",
+        "A PaCO₂ fica igual porque a ventilação alveolar não mudou.",
+        "A PaCO₂ cai porque a difusão no pulmão acelera junto com a produção de CO₂."
       ],
       "why": "A PaCO₂ depende da relação entre produção de CO₂ e ventilação alveolar. Mais produção com a mesma ventilação eleva essa relação."
     },
     {
       "t": "Vias aéreas",
-      "q": "Mantido o mesmo gradiente de pressão, o que ocorre com o fluxo de ar se a resistência das vias aéreas cai?",
+      "q": "No exercício, os brônquios se dilatam e a resistência das vias aéreas cai. Com a mesma diferença de pressão, o que acontece com o fluxo de ar?",
       "a": [
-        "O fluxo aumenta.",
-        "Passa mais ar por unidade de tempo, mesmo sem aumentar a diferença de pressão.",
-        "O fluxo diminui porque há menos atrito.",
-        "O fluxo não muda sem maior pressão.",
-        "O fluxo cai na mesma proporção que a resistência."
+        "O fluxo de ar aumenta porque o caminho oferece menos resistência.",
+        "Passa mais ar por segundo, mesmo sem aumentar a diferença de pressão.",
+        "O fluxo de ar diminui porque o ar encontra menos atrito para avançar.",
+        "O fluxo de ar só aumenta se a diferença de pressão também aumentar.",
+        "O fluxo de ar cai na mesma proporção que a resistência das vias aéreas."
       ],
       "why": "Para o mesmo gradiente, uma resistência menor permite maior fluxo. Fluxo é volume por tempo, diferente de velocidade local."
     },
     {
       "t": "Fim da inspiração",
-      "q": "Ao fim da inspiração tranquila, com via aérea aberta e fluxo zero, como está a pressão alveolar?",
+      "q": "No fim de uma inspiração tranquila, a via aérea está aberta e o ar parou de entrar. Como estão os alvéolos nesse instante?",
       "a": [
-        "Igual à atmosférica.",
-        "O volume pulmonar ainda está acima do valor de repouso, mesmo sem gradiente de pressão para entrada de ar.",
-        "Menor que a atmosférica porque os pulmões estão cheios.",
-        "Maior que a atmosférica para manter o ar preso.",
-        "A pressão alveolar se iguala à intrapleural porque o fluxo parou."
+        "A pressão alveolar está igual à atmosférica, por isso o ar parou de entrar.",
+        "Os pulmões guardam mais ar que no fim da expiração, mesmo sem fluxo.",
+        "A pressão alveolar está abaixo da atmosférica porque os pulmões estão cheios.",
+        "A pressão alveolar está acima da atmosférica para manter o ar preso.",
+        "A pressão alveolar se iguala à intrapleural assim que o fluxo para."
       ],
       "why": "Sem fluxo e com a via aberta, o gradiente entre alvéolos e ambiente é zero. Volume pulmonar alto não exige fluxo contínuo.",
       "path": "Fluxo zero|Gradiente zero"
     },
     {
       "t": "Diafragma",
-      "q": "Qual é o efeito da contração do diafragma na inspiração tranquila?",
+      "q": "Em um exercício de respiração, a pessoa põe a mão na barriga e inspira. O que a contração do diafragma provoca?",
       "a": [
-        "A cúpula desce e aumenta a dimensão vertical do tórax.",
-        "O aumento de volume do tórax favorece a queda da pressão alveolar e a entrada de ar.",
-        "A cúpula sobe e comprime os pulmões.",
-        "O músculo relaxa enquanto puxa o ar.",
-        "A contração do diafragma reduz a dimensão vertical do tórax."
+        "A cúpula do diafragma desce e o tórax ganha altura por dentro.",
+        "O tórax aumenta de volume, a pressão alveolar cai e o ar entra.",
+        "A cúpula do diafragma sobe e comprime a base dos pulmões.",
+        "O diafragma relaxa enquanto puxa o ar para dentro dos pulmões.",
+        "O tórax perde altura por dentro e isso empurra a barriga para fora."
       ],
       "why": "Ao encurtar, o diafragma desloca a cúpula para baixo. O aumento de volume favorece a entrada de ar.",
       "path": "Contração|Cúpula desce|Volume ↑"
     },
     {
       "t": "Difusão",
-      "q": "Em um modelo com área e gradiente de pressão parcial fixos, a espessura da barreira de difusão dobra. E a taxa de difusão do mesmo gás?",
+      "q": "Em um modelo, a barreira entre o alvéolo e o sangue dobra de espessura. A área e a diferença de pressão parcial continuam iguais. O que acontece com a passagem do gás?",
       "a": [
-        "Cai à metade.",
-        "Para manter a taxa original com a barreira mais espessa, seria preciso dobrar a área, preservando o gradiente.",
-        "Dobra porque há mais tecido.",
-        "Não muda porque o gradiente é o mesmo.",
-        "A passagem de gás cai para um quarto por causa da distância maior."
+        "A quantidade de gás que passa por minuto cai à metade.",
+        "Para recuperar a taxa inicial com essa diferença de pressão, a área teria de dobrar.",
+        "A passagem do gás dobra porque há mais tecido para atravessar.",
+        "A passagem do gás não muda porque a diferença de pressão parcial é a mesma.",
+        "A passagem do gás cai para um quarto porque a distância dobrou."
       ],
       "why": "Pela lei de Fick, a taxa é inversamente proporcional à espessura, mantidas as demais condições.",
       "path": "Espessura × 2|Taxa ÷ 2"
     },
     {
       "t": "Troca nos tecidos",
-      "q": "Em músculo ativo, a PO₂ do tecido está abaixo da PO₂ no capilar sistêmico. Qual o sentido líquido da difusão de O₂?",
+      "q": "Na corrida, o músculo consome oxigênio e a PO₂ do tecido fica abaixo da PO₂ do capilar. Para onde vai o O₂?",
       "a": [
-        "Do sangue para o tecido.",
-        "O oxigênio dissolvido sai do capilar e parte do oxigênio ligado à hemoglobina se desprende.",
-        "Do tecido para o sangue.",
-        "Não há difusão enquanto a hemoglobina transporta O₂.",
-        "O oxigênio só passa ao músculo quando toda a hemoglobina perde sua carga."
+        "O O₂ sai do sangue e se difunde para o músculo que o consome.",
+        "O O₂ dissolvido deixa o capilar e a hemoglobina solta parte do que carrega.",
+        "O O₂ sai do músculo e se difunde para o sangue do capilar.",
+        "O O₂ não se difunde enquanto a hemoglobina estiver no capilar.",
+        "O O₂ só passa ao músculo depois que a hemoglobina perde toda a carga."
       ],
       "why": "O gradiente de pressão parcial favorece a saída de O₂ do sangue. A hemoglobina libera parte do oxigênio à medida que o dissolvido difunde.",
       "path": "PO₂ maior no sangue|O₂ para o tecido"

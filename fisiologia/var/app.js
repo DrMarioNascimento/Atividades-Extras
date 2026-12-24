@@ -1,6 +1,9 @@
 import {animate} from './scene.js'
 import * as E from './engine.js'
-import * as N from './network.js'
+import * as Real from './network.js'
+import * as Fake from './simnet.js'
+const SIM=new URLSearchParams(location.search).has('sim')&&window.parent!==window
+const N=SIM?Fake:Real
 import {codeSVG} from '../ion-race/qr.js'
 const $=s=>document.querySelector(s), app=$('#app'),unit=+document.body.dataset.unit,heart=unit===4
 const title='VAR do '+(heart?'Coração':'Fôlego'),base=location.href.split(/[?#]/)[0],last='varTeacher'+unit
@@ -11,6 +14,7 @@ const row=x=>'<div class="row">'+x+'</div>'
 let reportState,seen=new Map(),exchangeFrom=''
 let role='',uid='',code='',host,s,me,draft=null,pending=false,prev='',audio,notice,qr='',uidTeacher
 let clock=Date.now
+const home0=SIM?base+'?sim&u='+encodeURIComponent(new URLSearchParams(location.search).get('u')||'x'):base
 function tell(x){clearTimeout(notice);$('#notice').hidden=false;$('#notice').textContent=x;notice=setTimeout(()=>$('#notice').hidden=true,5400)}
 function fail(e){pending=false;console.error(e);tell(e.code?'Falha de conexão ou permissão. Confira sua conta e a rede. '+e.code:e.message)}
 function page(html,cls='narrow',key=''){
@@ -42,7 +46,7 @@ const pitch=`<div class="stadium"><svg class="pitch" viewBox="0 0 540 225" aria-
 function form(screen=false){return `<form id="${screen?'screen':'join'}" class="stack"><label>Código da sala<input name="code" required maxlength="5" minlength="5" placeholder="ABCDE" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase"></label><button class="primary">${screen?'Projetar sala':'Entrar com o código'}</button></form>`}
 function home(){
  $('#label').textContent='Fisiologia Humana'
- page(`<section class="hero">${tag('Fisiologia Humana · Unidade 0'+unit)}<h1>VAR <span>do ${heart?'Coração':'Fôlego'}</span></h1><p>${heart?'Pressão, fluxo e batimentos':'Ventilação, gases e exercício'} em campo. Convença os rivais ou descubra o blefe.</p>${pitch}</section><div class="stack">${box('<h2>Participar</h2>'+form())}${box('<h2>Conduzir</h2>'+btn('teacher','🔒 Entrar como professor','primary')+btn('screen','Abrir telão'))}</div>`,'home','home')
+ page(`<section class="hero">${tag('Fisiologia Humana · Unidade 0'+unit)}<h1>VAR <span>do ${heart?'Coração':'Fôlego'}</span></h1><p>${heart?'Pressão, fluxo e batimentos':'Ventilação, gases e exercício'} em campo. Convença os rivais ou descubra o blefe.</p>${pitch}</section><div class="stack">${box('<h2>Participar</h2>'+form())}${box('<h2>Conduzir</h2>'+btn('teacher','🔒 Só o Professor tem a chave','teacherkey')+btn('screen','Abrir telão'))}</div>`,'home','home')
  N.boot().catch(()=>{})
 }
 function settings(){
@@ -50,8 +54,10 @@ function settings(){
  const saved=localStorage.getItem(last)||''
  page(box(`<div class="spread"><h2>Preparar a partida</h2>${btn('logout','Sair da conta')}</div>
  <form id="config" class="stack"><div class="cols"><label>Limite de alunos<input id="seats" type="number" min="4" max="70" value="35" required></label><label>Times<select id="n">${[7,6,5,4,3,2].map(n=>'<option>'+n+'</option>').join('')}</select></label>
+ <label>Como você conduz<select id="display"><option value="celular">Só celular</option><option value="ambos" selected>Celular + telão</option></select></label>
  <label>Ritmo<select id="preset"><option>Rápido</option><option selected>Confortável</option><option>Ampliado</option><option>Personalizado</option></select></label>
  <label>Avanço das fases<select id="auto"><option value="manual">Manual · primeira aula</option><option value="timed">Automático</option><option value="guided">Manual só no VAR</option></select></label></div>
+ <div class="hint" id="displayHelp"></div>
  <div class="hint" id="guidance"></div>
  ${tag('Tempo por etapa • segundos')}<div class="cols">${E.steps.map((f,i)=>`<label>${E.labels[f]}<input type="number" class="time" min="${f==='act'?30:5}" max="600" value="${E.presets[1][i]}" required></label>`).join('')}</div>
  <div class="spread"><label>Meta total (min)<input type="number" id="goal" min="6" max="100" value="20"></label>${btn('fit','Distribuir tempo')}<b id="estimate" class="ok"></b></div>
@@ -63,6 +69,7 @@ function settings(){
 }
 const times=()=>[...document.querySelectorAll('.time')]
 function estimate(){
+ $('#displayHelp').textContent=$('#display').value==='celular'?'Você comanda pelo celular, sem telão. A sala já nasce aberta. O QR e o código ficam no seu celular.':'Você comanda pelo celular e a turma vê o telão. A sala nasce fechada. Abra o telão e toque em Liberar entrada.'
  $('#guidance').textContent=({manual:'Você avança cada fase. O relógio é uma sugestão. A turma continua interagindo depois do zero.',timed:'O relógio encerra cada fase. Você pode pausar, dar mais tempo ou voltar ao manual.',guided:'Avanço automático até a revisão do VAR. Só você inicia o próximo lance.'})[$('#auto').value]+' A frase e os votos só aparecem aos defensores depois da encenação (sugestão de 40 s).'
 
  const a=times().map(x=>+x.value),seconds=240+a[0]+Number($('#n').value)*a.slice(1).reduce((a,b)=>a+b,0)
@@ -80,14 +87,14 @@ function fit(){
  $('#preset').selectedIndex=3;estimate()
 }
 const link=()=>base+'?sala='+code
-const screenLink=()=>'<a class="btn" target="_blank" rel="noopener" href="?telao='+code+'">Abrir telão ↗</a>'
+const screenLink=()=>SIM||s?.cfg.display==='celular'?'':'<a class="btn" target="_blank" rel="noopener" href="?telao='+code+'">Abrir telão ↗</a>'
 function invite(){
  qr ||= codeSVG(link())
  return '<div class="center stack">'+tag(title+' · Código da sala')+'<div class="digits">'+code+'</div>'+qr+(role==='host'?row(btn('copy','Copiar link')+screenLink()):'')+'</div>'
 }
 async function teacher(){await N.boot();uidTeacher=await N.teacher();settings()}
 async function conduct(c){
- code=c;role='host';localStorage.setItem(last,c);history.replaceState({},'',base+'?professor='+c)
+ code=c;role='host';if(!SIM)localStorage.setItem(last,c);history.replaceState({},'',base+'?professor='+c)
  host=await N.host(c,uidTeacher,(state,now,signals)=>{seen=signals;clock=now;s=E.project(state);render(state)},fail)
 }
 async function connect(c,tv){
@@ -121,11 +128,11 @@ function updateIcons(){
  }
  $('#identity button.primary').disabled=icon<0
  $('#chosen').textContent=icon<0?'Escolha sua figurinha':E.icons[icon]+' '+E.iconNames[icon]
- $('#warning').textContent=me?.error||(s.phase==='end'?'Partida encerrada. Peça um novo código.':s.phase==='lobby'&&s.count>=s.cfg.seats?'Sala lotada. Consulte o professor.':'')||(me?.out?'Você foi retirado da sala.':s.phase!=='lobby'||s.locked?'Novas entradas fechadas.':'')
+ $('#warning').textContent=me?.error||(s.phase==='end'?'Partida encerrada. Peça um novo código.':s.phase==='lobby'&&s.count>=s.cfg.seats?'Sala lotada. Consulte o professor.':'')||(me?.out?'Você foi retirado da sala.':s.phase!=='lobby'?'Novas entradas fechadas.':s.locked?'Aguarde o professor liberar a entrada.':'')
 }
 function identify(){
  if(!$('#identity'))page(box(`<h2>Sala ${code}</h2><div class="warn" role="status" id="warning"></div>
- <form id="identity" class="stack"><label>Apelido<input maxlength="16" required name="name" autocomplete="nickname" placeholder="Como quer aparecer?"></label>
+ <form id="identity" class="stack"><label>Apelido<input minlength="2" maxlength="16" required name="name" autocomplete="nickname" placeholder="Como quer aparecer?"></label>
  <strong id="chosen" aria-live="polite"></strong>
  <div class="stickers" role="group" aria-label="Escolha uma figurinha">${E.icons.map((v,i)=>btn('icon',v,'',i)).join('')}</div>
  <button class="primary">Confirmar entrada</button>
@@ -179,7 +186,7 @@ function formation(state){
 function lobby(state){
  if(role==='player')return box('<h2>'+esc(me.name)+', você entrou!</h2><p>Aguarde o sorteio. A votação para capitão será no seu celular.</p>'+tag(s.count+' participantes'))
  const admin=role==='host'
- return '<div class="two">'+box(invite())+box(`<h2>${s.count} / ${s.cfg.seats} participantes</h2><p>${s.cfg.n} times · ${s.locked?'Entrada fechada':'Entrada aberta'}</p>`+(admin?btn('lock',s.locked?'Reabrir entrada':'Fechar novas entradas')+btn('draw','Sortear times','primary')+'<small>Mínimo de '+s.cfg.n*2+' alunos. Confira os times antes de iniciar.</small>'+roster(state,true)+btn('back','Configurações / outra sala'):'<p>Leia o QR ou informe o código no seu celular. Fique com a equipe sorteada.</p>'))+'</div>'
+ return '<div class="two">'+box(invite())+box(`<h2>${s.count} / ${s.cfg.seats} participantes</h2><p>${s.cfg.n} times · ${s.locked?'Entrada fechada':'Entrada aberta'}</p>`+(admin?btn('lock',s.locked?(s.count?'Reabrir entrada':'Liberar entrada'):'Fechar novas entradas',s.locked?'primary':'')+btn('draw','Sortear times','primary')+'<small>Mínimo de '+s.cfg.n*2+' alunos. Confira os times antes de iniciar.</small>'+roster(state,true)+btn('back','Configurações / outra sala'):'<p>Leia o QR ou informe o código no seu celular. Fique com a equipe sorteada.</p>'))+'</div>'
 }
 const signed=v=>v<0?'−'+Math.abs(v):'+'+v
 const cardLabel=v=>v===1?'🟨 Amarelo −1':'🟥 Vermelho −2'
@@ -259,6 +266,7 @@ function render(state){
  const f=s.phase,player=role==='player',admin=role==='host'
  if(player&&me?.reserved)return page(box('<h2>Vaga reservada</h2><p>Você foi retirado da partida. Peça ao professor para liberar sua volta e mantenha esta página aberta.</p>'),'narrow','reserved')
  if(player&&(!me||me.out||me.error))return identify()
+ if(player&&f!=='end')manualOnce()
  if(player&&me.seq!==s.seq)return
  if(prev!==f+s.seq){draft=null;pending=false}
  $('#label').textContent=title+' · '+code
@@ -309,7 +317,7 @@ app.onsubmit=async e=>{
   if(!d.name.trim())throw Error('Informe o apelido.')
   await N.request(code,uid,{cmd:'enter',name:d.name.trim(),icon});tell('Entrada solicitada. Aguarde o painel do professor.');break
  case 'config':{
-  const cfg={unit,n:+$('#n').value,seats:+$('#seats').value,manual:$('#auto').value==='manual',auto:$('#auto').value==='timed',time:times().map(x=>+x.value)}
+  const cfg={unit,display:$('#display').value,n:+$('#n').value,seats:+$('#seats').value,manual:$('#auto').value==='manual',auto:$('#auto').value==='timed',time:times().map(x=>+x.value)}
   if(cfg.seats<cfg.n*2)throw Error('Reserve no mínimo dois alunos por time.')
   await conduct(await N.create(cfg,uidTeacher));break
  }
@@ -340,8 +348,8 @@ app.onclick=async e=>{
  case 'fit':return fit()
  case 'teacher':return await teacher()
  case 'screen':return page(box('<h2>Abrir telão</h2>'+form(true)+btn('back','Voltar')),'narrow','screen')
- case 'back':location.href=base;return
- case 'logout':await N.signOut();location.href=base;return
+ case 'back':location.href=home0;return
+ case 'logout':await N.signOut();location.href=home0;return
  case 'copy':await navigator.clipboard.writeText(link());return tell('Link copiado.')
  case 'csv':return csv()
  case 'accept':case 'retry':return host.command(a,v)
@@ -375,10 +383,14 @@ app.onclick=async e=>{
 $('#full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{document.body.classList.toggle('expanded');scrollTo(0,0);tell('Modo ampliado. Toque novamente para voltar.')}}
 $('#audio').textContent='♪'
 $('#audio').onclick=async()=>{audio??=new AudioContext();if($('#audio').getAttribute('aria-pressed')==='true')await audio.suspend();else await audio.resume();$('#audio').setAttribute('aria-pressed',audio.state==='running');tell(audio.state==='running'?'Som ligado':'Som desligado')}
-$('#info').onclick=()=>{
- $('#pop').innerHTML='<div class="stack"><h2 id="popTitle">'+title+'</h2><p>Um celular por aluno. Entrem pelo código ou QR. Reúnam os times sorteados e votem em um colega. Sem maioria de participantes, o sistema sorteia. Em empate, sorteia entre líderes.</p><p>Cada time ataca uma vez. O capitão escolhe o tema. Indiquem uma verdade antes de ver as etiquetas. Sugiram um blefe ou verdade e o capitão confirma a frase para encenar.</p><p>O atacante quer induzir o erro. Encenem uma verdade como se fosse falsa ou uma falsidade como se fosse verdadeira. Os defensores recebem a frase só após a encenação e votam em segredo. Cada time com mais da metade dos membros votando vale 1 ponto. Se acertar, ganha o ponto. Se errar, o time atacante ganha. Em empate de votos, vale o voto do capitão, depois o do suplente ou o primeiro da ordem sorteada que votou.</p><p>Só o ataque pode receber cartão. O cartão anula todos os ganhos do lance. O saldo da rodada fica em −1 com amarelo ou −2 com vermelho, mesmo se ninguém cair no blefe. Todas as defesas recebem +1 no amarelo ou +2 no vermelho, mesmo sem voto. O acerto coletivo vale mais 1 ponto. Só acertos contam no desempate. Mudar a frase, revelar o gabarito ou inverter a missão são infrações. Não enganar ninguém não é falta. O VAR explica o mecanismo. No final, resolva os casos individuais sem pontuação. Para voltar, use a mesma sala e o mesmo navegador.</p><form method="dialog"><button>Entendi</button></form></div>'
- $('#pop').showModal()
+// Manual curto: abre sozinho na primeira entrada do aluno e fica no "i". As regras completas ficam recolhidas.
+function manual(){
+ $('#pop').innerHTML='<div class="stack"><h2 id="popTitle">Como jogar</h2><p><strong>Nesta atividade você vive o papel de um membro de um time do '+title+'.</strong></p><ul class="rules"><li>⚽ <b>No ataque</b>, seu time recebe uma frase verdadeira ou falsa e encena uma história para fazer os rivais votarem errado.</li><li>🛡️ <b>Na defesa</b>, você ouve a história, lê a frase e vota. Gol é verdade. Bola Fora é blefe.</li><li>📺 <b>No VAR</b>, a resposta aparece com o motivo. Quem acerta pontua. Quem cai no blefe dá o ponto ao ataque.</li></ul><p>Será que você reconhece um blefe bem contado sobre '+(heart?'o coração':'a respiração')+'?</p><details><summary>Regras completas</summary><p>Um celular por pessoa. Cada time vota em um colega para capitão. Sem maioria, o sistema sorteia. Empate entre líderes também vai a sorteio.</p><p>Cada time ataca uma vez. O capitão escolhe o tema e confirma a frase. O time sugere pelo celular.</p><p>O voto do time vale quando mais da metade vota. Em empate, vale o voto do capitão, depois o do suplente ou o do próximo da lista que votou.</p><p>Só o ataque recebe cartão, por mudar a frase, revelar a resposta ou inverter a missão. O amarelo deixa o lance em −1 e o vermelho em −2. Cada defesa ganha +1 ou +2, além do ponto por acerto. Blefe que não engana ninguém não é falta.</p><p>No final há um caso individual, sem pontos. Se a internet cair, volte pelo mesmo navegador.</p></details><form method="dialog"><button class="primary wide">Entendi</button></form></div>'
+ if(!$('#pop').open)$('#pop').showModal()
+ $('#pop').scrollTop=0
 }
+function manualOnce(){const k='var-manual-'+code;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch{if(manualOnce.seen)return}manualOnce.seen=true;manual()}
+$('#info').onclick=manual
 window.addEventListener('offline',()=>tell('Sem conexão. Aguarde a rede antes de confirmar.'))
 window.addEventListener('online',()=>tell('Rede disponível. Confira a confirmação da sua escolha.'))
 const params=new URLSearchParams(location.search)

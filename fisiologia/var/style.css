@@ -109,3 +109,11 @@ body[data-unit="5"] .crest{background-position-y:100%}
 @media(prefers-reduced-motion:no-preference){.heroClub .crest{animation:salute .6s ease-out both}}
 @keyframes salute{from{transform:perspective(400px) rotateY(-70deg) scale(.72)}to{transform:perspective(400px) rotateY(0) scale(1)}}
 @media(max-width:720px){.attack{text-align:center}.club{overflow-wrap:anywhere}.heroClub{font-size:clamp(22px,7.5vw,32px)}.heroClub .crest{width:2em}.squad .club{flex-direction:row}.squad .crest{width:42px}.squad{font-size:15px}.shield,.scoreClub{font-size:16px}}
+
+.teacherkey{background:linear-gradient(180deg,#7c4dff,#5b2fd6);color:#fff;border-color:#a68bff;box-shadow:0 5px 0 #3b1d94,0 10px 18px #0006}
+.teacherkey:active{transform:translateY(4px);box-shadow:0 1px 0 #3b1d94}
+.rules{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.rules li{padding:10px 13px;border-radius:13px;background:#081a31;border:1px solid #28506f}
+dialog{max-height:92dvh;overflow:auto}
+@media(max-width:300px){header .brand span{display:none}}
+.wide{width:100%}

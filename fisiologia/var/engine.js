@@ -9,7 +9,7 @@ export const teamNames={
  5:['Alvéolos','Brônquios','Bronquíolos','Diafragma','Pneumócitos','Pleuras','Traqueia']
 }
 export const idFor=id=>'p_'+id
-export const fresh=(cfg,seed)=>({cfg:{...cfg,bank:2},seed,phase:'lobby',people:{},rev:0,seq:0,teams:[],round:0,log:[],pool:cards[cfg.unit].map((_,i)=>i)})
+export const fresh=(cfg,seed)=>({cfg:{...cfg,bank:2},seed,phase:'lobby',locked:cfg.display==='ambos',people:{},rev:0,seq:0,teams:[],round:0,log:[],pool:cards[cfg.unit].map((_,i)=>i)})
 export const elapsed=(s,t)=>(s.paused?s.stop:t)-s.start
 export const left=(s,t)=>s.limit-elapsed(s,t)
 export const active=s=>['election','theme','read','prepare','vote'].includes(s.phase)
@@ -37,7 +37,8 @@ export function enter(s,id,m,t){
  if(!Number.isInteger(icon)||!icons[icon])return 'Escolha uma figurinha.'
  if(all(s).length<icons.length&&all(s).some(p=>p.icon===icon))return 'Figurinha ocupada. Escolha outra.'
  const name=icons[icon]+' '+alias
- if(!alias||all(s).some(p=>p.name.toLowerCase()===name.toLowerCase()))return 'Escolha outro apelido.'
+ if((alias.match(/[\p{L}\p{N}]/gu)||[]).length<2)return 'Escreva um apelido com pelo menos 2 letras.'
+ if(all(s).some(p=>p.name.toLowerCase()===name.toLowerCase()))return 'Escolha outro apelido.'
  s.people[k]={k,name,icon,last:t,team:-1,history:[]}
 }
 function set(s,phase,t){

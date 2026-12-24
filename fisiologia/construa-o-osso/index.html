@@ -991,7 +991,7 @@ body.tv-mode .entry {
   .topbar button {
     font-size: 0.75rem;
     padding: 7px;
-    min-height: 40px;
+    min-height: 44px;
   }
   .page {
     padding: 9px;
@@ -3592,7 +3592,7 @@ body[data-mode='construtor'] {
           'Por que a arquitetura trabecular pode resistir à carga com massa relativamente pequena?',
           [
             'As trabéculas se organizam conforme trajetórias de carga',
-            'Não contém matriz mineral',
+            'Ela dispensa a matriz mineral, o que deixa a rede leve',
             'Cada trabécula é uma cavidade vazia sem células'
           ],
           0,
@@ -3665,7 +3665,7 @@ body[data-mode='construtor'] {
       q: [
         [
           'Uma amostra desmineralizada tende a apresentar qual propriedade?',
-          ['Maior rigidez sob compressão', 'Ausência de toda forma', 'Maior flexibilidade e menor rigidez'],
+          ['Maior rigidez sob compressão', 'Perda total da forma do osso', 'Maior flexibilidade e menor rigidez'],
           2,
           'O colágeno contribui para resistência à tração e tenacidade; o mineral confere rigidez e resistência à compressão.',
           'Que material permanece após retirar os cristais?'
@@ -3700,8 +3700,8 @@ body[data-mode='construtor'] {
         [
           'O que os osteócitos detectam na mecanotransdução?',
           [
-            'Apenas concentração de cafeína',
-            'Somente horas de treino',
+            'A quantidade de cálcio que chega pelo sangue',
+            'O número de horas de treino somadas na semana',
             'Deformação e sinais associados ao fluxo de fluido'
           ],
           2,
@@ -3752,8 +3752,8 @@ body[data-mode='construtor'] {
           'Cálcio ingerido em uma dieta muito rica em oxalato necessariamente chega ao sangue?',
           [
             'Não; compostos pouco solúveis reduzem sua absorção',
-            'Sim, toda ingestão vira cálcio livre',
-            'Sim, desde que a calcemia esteja alta'
+            'Sim; todo cálcio ingerido vira cálcio livre no sangue',
+            'Sim; basta a calcemia estar alta durante a refeição'
           ],
           0,
           'Oxalatos podem reduzir biodisponibilidade; calcitriol favorece absorção, mas ingestão não é absorção.',
@@ -3783,8 +3783,8 @@ body[data-mode='construtor'] {
         [
           'Qual afirmação descreve melhor a calcitonina no adulto?',
           [
-            'É o principal regulador diário da calcemia',
-            'É produzida nas paratireoides quando cálcio cai',
+            'É o principal regulador diário da calcemia, acima do PTH e do calcitriol',
+            'É produzida nas paratireoides quando o cálcio do sangue cai',
             'Inibe osteoclastos; tem papel regulatório cotidiano menor que PTH/calcitriol'
           ],
           2,
@@ -3874,7 +3874,7 @@ body[data-mode='construtor'] {
           'O paciente não sente dor e o calo parece unido. Isso demonstra que…',
           [
             'Todo o processo acabou e a carga máxima é sempre segura',
-            'A placa epifisária abriu',
+            'A remodelação terminou, pois o calo já uniu as duas partes do osso',
             'A união não garante remodelação completa nem prontidão para toda carga'
           ],
           2,
@@ -3895,8 +3895,8 @@ body[data-mode='construtor'] {
           'Qual contraste é mais correto entre osteomalácia e osteoporose?',
           [
             'Osteomalácia: mineralização inadequada; osteoporose: menor massa e alteração arquitetural',
-            'Ambas são sempre inflamação sinovial',
-            'Osteoporose: ausência exclusiva de colágeno tipo I'
+            'Osteomalácia: menor massa e arquitetura alterada; osteoporose: mineralização inadequada',
+            'Osteomalácia: inflamação da sinóvia; osteoporose: ausência de colágeno tipo I'
           ],
           0,
           'Osteomalácia compromete mineralização; osteoporose envolve baixa massa e deterioração da microarquitetura.',
@@ -3926,8 +3926,8 @@ body[data-mode='construtor'] {
         [
           'Por que apófises em crescimento podem ficar vulneráveis a tração repetitiva?',
           [
-            'Não existe ação muscular na adolescência',
-            'A placa madura está sempre aberta',
+            'O músculo do adolescente ainda não transmite força ao osso pelo tendão',
+            'A placa já fundida concentra toda a tração do tendão na adolescência',
             'A interface de crescimento pode tolerar menos determinadas cargas repetidas'
           ],
           2,
@@ -3938,8 +3938,8 @@ body[data-mode='construtor'] {
           'Qual orientação geral é mais coerente sobre mochila escolar?',
           [
             'Distribuir carga nas duas alças e ajustar o peso ao jovem',
-            'Usar sempre uma alça para aumentar adaptação',
-            'Uma massa fixa é adequada para todos'
+            'Usar uma alça só, para o corpo se adaptar à carga desigual',
+            'Usar o mesmo peso de mochila para todos os jovens da turma'
           ],
           0,
           'Distribuição simétrica e carga adequada são prudentes; a carga tolerada varia entre pessoas.',
@@ -4683,7 +4683,7 @@ body[data-mode='construtor'] {
     prepare(s);
   }
   function solo(seed = 17, mode = 't14') {
-    let s = create({ seed, mode, gameMode: 'construtor' });
+    let s = create({ seed, mode, gameMode: 'construtor', display: 'celular' });
     addPlayer(s, 'solo', 'Você');
     s.players.solo.team = 0;
     s.teams = [newTeam(0, ['solo'])];

@@ -26,7 +26,7 @@ export const QUESTIONS = [
   },
   {
     id: 'rec-02', topic: 'Junção neuromuscular', kind: 'recognize',
-    prompt: 'Em um experimento, bloqueiam-se os canais de Ca²⁺ do nervo motor e o potencial de ação chega normalmente. Em qual local o Ca²⁺ entra primeiro para liberar ACh?',
+    prompt: 'Na largada, o comando do atleta passa do nervo para o músculo. Em qual local a entrada de Ca²⁺ provoca a liberação de ACh?',
     options: ['No citosol muscular, a partir do retículo', 'Nos túbulos T, após a contração', 'Na troponina, antes de passar à fenda', 'No terminal do motoneurônio'], correct: 3,
     explanation: 'A despolarização abre canais de Ca²⁺ do terminal pré-sináptico. A entrada de Ca²⁺ favorece a exocitose das vesículas.',
     distractors: ['O Ca²⁺ que regula os filamentos atua depois, em outra etapa.', 'A ativação dos túbulos T é uma etapa posterior à transmissão sináptica.', 'Troponina não libera ACh nem fornece Ca²⁺ à fenda sináptica.', 'A entrada ocorre no terminal motor, antes da liberação de ACh.'], sourceIds: ['nmj']
@@ -118,7 +118,7 @@ export const QUESTIONS = [
   {
     id: 'pre-06', topic: 'Comprimento e tensão', kind: 'predict',
     prompt: 'Um sarcômero é alongado além da região ótima, reduzindo a sobreposição actina–miosina. Com igual ativação, o que tende a ocorrer com a força ATIVA?',
-    options: ['Diminuir pela menor possibilidade de interação entre os filamentos', 'Aumentar indefinidamente com o comprimento', 'Permanecer igual em qualquer comprimento', 'Tornar-se igual à tensão passiva por definição'], correct: 0,
+    options: ['Diminuir pela menor possibilidade de interação entre os filamentos', 'Aumentar de forma contínua, acompanhando o ganho de comprimento', 'Permanecer igual, pois a ativação da fibra não mudou', 'Tornar-se igual à tensão passiva por definição'], correct: 0,
     explanation: 'A menor sobreposição pode reduzir a força ativa. A tensão passiva tem outra origem e pode aumentar no alongamento.',
     distractors: ['Menor sobreposição pode reduzir a força produzida pelas pontes cruzadas.', 'A força ativa não cresce indefinidamente ao alongar.', 'A relação comprimento–tensão depende da geometria dos filamentos.', 'Tensão ativa e passiva são componentes distintos.'], sourceIds: ['length']
   },
@@ -195,7 +195,7 @@ export const QUESTIONS = [
   {
     id: 'app-08', topic: 'Acoplamento e cálcio', kind: 'apply',
     prompt: 'Num experimento, a fibra apresenta potencial de ação normal, mas a liberação de Ca²⁺ pelo retículo foi impedida. Qual relação explica a baixa força?',
-    options: ['O potencial de ação sempre garante força máxima', 'ACh precisa entrar no núcleo para gerar força', 'A excitação elétrica ocorreu, mas a ativação dos filamentos ficou comprometida', 'Miosina é dispensável quando existe potencial de ação'], correct: 2,
+    options: ['O potencial de ação normal garante força máxima, com ou sem Ca²⁺ liberado', 'A ACh não entrou no núcleo da fibra, etapa exigida para gerar força', 'A excitação elétrica ocorreu, mas a ativação dos filamentos ficou comprometida', 'A miosina é dispensável quando existe potencial de ação na fibra'], correct: 2,
     explanation: 'O sinal elétrico precisa ser acoplado à elevação de Ca²⁺ citosólico e à ativação do filamento fino. Excitação e força não são o mesmo evento.',
     distractors: ['Um potencial de ação não garante, sozinho, liberação de Ca²⁺ e força máxima.', 'A ação da ACh ocorre em receptores de membrana, não no núcleo.', 'O bloqueio interrompe uma etapa entre excitação e interação dos filamentos.', 'A força contrátil depende da interação actina–miosina.'], sourceIds: ['troponin']
   },
@@ -258,7 +258,7 @@ export const QUESTIONS = [
   {
     id: 'ana-08', topic: 'Tipos de contração', kind: 'analyze',
     prompt: 'Em uma tarefa com articulação fixa, o ultrassom registra encurtamento de fascículos e alongamento do tecido tendíneo. Qual conclusão é sustentada?',
-    options: ['A tarefa pode ser isométrica na articulação sem comprimento fixo de cada fascículo', 'A articulação obrigatoriamente se moveu', 'Isometria impede qualquer deformação interna', 'O tendão se contraiu ativamente como uma fibra muscular'], correct: 0,
+    options: ['A tarefa pode ser isométrica na articulação sem comprimento fixo de cada fascículo', 'A articulação se moveu, pois todo fascículo que encurta gera movimento articular', 'A tarefa não é isométrica, pois isometria impede qualquer deformação interna', 'O tendão se contraiu ativamente como uma fibra muscular'], correct: 0,
     explanation: 'A posição articular mantida não exige imobilidade de todas as estruturas internas. Componentes elásticos podem alongar enquanto fascículos encurtam.',
     distractors: ['Essa leitura compatibiliza a posição externa com os registros internos.', 'O enunciado informa articulação fixa; o movimento interno não prova movimento articular.', 'A evidência descrita mostra deformação interna apesar da posição fixa.', 'Alongamento tendíneo não equivale à contração ativa de uma fibra muscular.'], sourceIds: ['isometric']
   },

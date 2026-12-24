@@ -100,7 +100,7 @@ async function lead(code){
   c=code
   if(c.length!==5)throw Error('Código incompleto. Confira os cinco caracteres.')
   mode='host';label.textContent='Professor · '+c
-  try{host=await N.host(c,uid,(s,now)=>{S=s;clock=now;render()},fail);storage('host',c)
+  try{host=await N.host(c,uid,(s,now)=>{S=s;clock=now;render()},fail);if(!SIM)storage('host',c)
     history.replaceState(null,'','?professor='+c)
     N.watchTelao(c,t=>{telaoAt=t;if(S&&S.phase==='lobby'&&mode==='host')render()},()=>{})
     setInterval(()=>{if(S&&S.phase==='lobby'&&mode==='host'&&S.cfg.display==='ambos')render()},15000)
