@@ -71,13 +71,14 @@ export function answer(s,id,m,t){
  p.pick=m.key;return true
 }
 // Sempre recalcular a partir dos vereditos, inclusive ao trocar ou retirar o cartão.
-function scoreAttack(r,penalty){
+function scoreRound(r,penalty){
  const earned=r.verdict.filter(v=>v!=null&&v!==r.goal).length
- r.penalty=penalty?{...penalty,cancelled:earned}:null
- r.delta[r.home]=penalty?-penalty.points:earned
+ const bonus=penalty?.points||0
+ r.penalty=penalty?{...penalty,cancelled:earned,bonus}:null
+ r.delta=r.verdict.map((v,i)=>i===r.home?(penalty?-bonus:earned):Number(v===r.goal)+bonus)
 }
 function review(s,t){
- const goal=Number(valid(s,s.chosen)),c=card(s),delta=s.teams.map(()=>0)
+ const goal=Number(valid(s,s.chosen)),c=card(s)
  let yes=0,no=0
  const verdict=s.teams.map((team,i)=>{
   if(i===s.home)return null
@@ -86,11 +87,10 @@ function review(s,t){
   yes+=y;no+=votes.length-y
   if(votes.length<=team.ids.length/2)return null
   const v=y*2===votes.length?votes[0]:Number(y*2>votes.length)
-  if(v===goal)delta[i]++
   return v
  })
- const r={eligible:all(s).filter(p=>!p.out&&p.team!==s.home).length,home:s.home,idx:s.idx,topic:c.t,path:c.path||'',q:c.q,phrase:c.a[s.chosen],correct:goal?c.a[s.chosen]:c.a[0],truths:c.a.filter((_,i)=>valid(s,i)),why:c.why,goal,yes,no,verdict,delta}
- scoreAttack(r,s.penalty)
+ const r={eligible:all(s).filter(p=>!p.out&&p.team!==s.home).length,home:s.home,idx:s.idx,topic:c.t,path:c.path||'',q:c.q,phrase:c.a[s.chosen],correct:goal?c.a[s.chosen]:c.a[0],truths:c.a.filter((_,i)=>valid(s,i)),why:c.why,goal,yes,no,verdict}
+ scoreRound(r,s.penalty)
  s.log.push(r)
  for(const p of all(s)){
   const host=p.team===s.home
@@ -148,7 +148,7 @@ export function control(s,cmd,t,arg){
   const pen=arg.points?{points:arg.points,reason:arg.reason}:null
   if(f==='feedback'){
    const r=s.log.at(-1)
-   scoreAttack(r,pen)
+   scoreRound(r,pen)
   }
   s.penalty=pen
   return true
@@ -201,7 +201,7 @@ export function control(s,cmd,t,arg){
 export function project(s){
  const {phase,seq,start,limit,paused=false,stop=0,round,log,cfg,teams}=s
  return {locked:!!s.locked,phase,seq,start:start||0,limit:limit||0,paused,stop,round,log,cfg,home:s.home??null,
-  teams:teams.map(({name,ids,lottery},i)=>({name,lottery:!!lottery,names:ids.map(k=>s.people[k].name),score:log.reduce((v,r)=>v+r.delta[i],0),away:log.filter(r=>i!==r.home&&r.delta[i]).length})),
+  teams:teams.map(({name,ids,lottery},i)=>({name,lottery:!!lottery,names:ids.map(k=>s.people[k].name),score:log.reduce((v,r)=>v+r.delta[i],0),away:log.filter(r=>i!==r.home&&r.verdict[i]===r.goal).length})),
   taken:phase==='lobby'?all(s).map(p=>p.icon):[],count:all(s).filter(p=>!p.out).length,done:all(s).filter(p=>p.pick!=null).length,
   topic:card(s)?.t||'',q:card(s)?.q||'',phrase:phase==='vote'&&s.chosen!=null?card(s).a[s.chosen]:'',fallback:false}
 }

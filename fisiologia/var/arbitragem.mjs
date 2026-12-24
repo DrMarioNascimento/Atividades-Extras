@@ -34,8 +34,8 @@ for(const unit of [4,5]) for(const idx of cards[unit].keys()) for(let k=0;k<5;k+
  for(const key of def)assert(send(key,v))
  command()
  const score=()=>E.project(s).teams[s.home].score,win=Number((k<2)!==Boolean(v))
- assert.equal(score(),-1)
- pen(2);pen(2);assert.equal(score(),-2)
+ assert.equal(score(),-1);assert.equal(E.project(s).teams[1-s.home].score,2-win)
+ pen(2);pen(2);assert.equal(score(),-2);assert.equal(E.project(s).teams[1-s.home].score,3-win)
  pen(0);assert.equal(score(),win)
  assert.equal(E.project(s).teams[1-s.home].score,1-win)
  pen(2);command('redo');assert.equal(score(),0);assert(!s.penalty)
@@ -73,12 +73,31 @@ for(const unit of [4,5])for(const phase of ['act','vote','feedback'])for(let foo
   if(phase==='feedback')pen(1)
   for(const points of [1,2,2,1,0,2,0]){
    pen(points)
+   for(const [i,team] of defense.entries()){
+    const j=s.teams.indexOf(team)
+    assert.equal(E.project(s).teams[j].away,Number(j!==s.log[0].home)+Number(i>=fooled))
+   }
    const r=s.log.at(-1)
    assert.equal(r.delta[s.home],points?-points:fooled)
    assert.equal(r.penalty?.cancelled??0,points?fooled:0)
    assert.equal(E.project(s).teams[s.home].score,before[s.home]+r.delta[s.home])
-   assert.deepEqual(r.delta.filter((_,i)=>i!==s.home),defense.map((_,i)=>Number(i>=fooled)))
+   assert.deepEqual(r.delta.filter((_,i)=>i!==s.home),defense.map((_,i)=>points+Number(i>=fooled)))
   }
  }
 }
 console.log('42 cenários de arbitragem em turmas de 35 alunos')
+for(const unit of [4,5]){
+ const s=E.fresh({unit,seats:35,n:7,time:E.presets[1],manual:true},23)
+ for(let i=0;i<35;i++)E.enter(s,i,{name:'Jogador '+i,icon:i},0)
+ let t=1
+ assert(E.control(s,'draw',t))
+ while(s.phase!=='vote')assert(E.control(s,'next',++t))
+ assert(E.control(s,'next',++t))
+ for(const points of [1,2,0]){
+  assert(E.control(s,'penalty',++t,{round:s.round,points,reason:E.reasons[0]}))
+  E.project(s).teams.forEach((team,i)=>{
+   assert.equal(team.away,0)
+   assert.equal(team.score,i===s.home&&points?-points:points)
+  })
+ }
+}

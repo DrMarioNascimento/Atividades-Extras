@@ -187,7 +187,7 @@ function referee(state){
  const secret=E.personal(state,state.people[state.teams[s.home].ids[0]]).mission
  return '<div class="referee">'+(secret?'<small>Privado · missão de '+t+'</small>'+mission(secret):'')+
  row('<b>Arbitragem · '+t+'</b>'+btn('penalty','🟨 Amarelo −1','yellow',1)+btn('penalty','🟥 Vermelho −2','red',2)+(pen?btn('penalty','Desfazer cartão','',0):''))+
- '<small>'+(pen?cardLabel(pen.points)+' · '+pen.reason+'. ':'')+'Um cartão por lance. A troca substitui o anterior. O ataque perde os ganhos do lance e fica com −1 ou −2. Blefe frustrado não é infração.</small></div>'
+ '<small>'+(pen?cardLabel(pen.points)+' · '+pen.reason+'. ':'')+'Um cartão por lance. A troca substitui o anterior. O ataque perde os ganhos do lance e fica com −1 ou −2. Cada defesa soma +1 ou +2 além do ponto por acerto. Blefe frustrado não é infração.</small></div>'
 }
 function controls(state){
  const f=s.phase
@@ -203,7 +203,7 @@ function replay(r,i){
  const h=me?.history?.[i],correct=r.goal?r.yes:r.no
  return `<div class="stack"><h2 class="${r.goal?'ok':'warn'}">${r.goal?'Gol confirmado':'Bola Fora · lance corrigido'}</h2>${s.phase==="feedback"?"<p>"+r.q+"</p>":""}<strong>${r.correct}</strong>
  <div class="visual"><canvas class="mesh" width="400" height="400" aria-hidden="true"></canvas><div class="replay">${(r.path||paths[r.idx]).split('|').map(x=>'<b>'+x+'</b>').join(' → ')}</div></div><p>${r.why}</p>
- ${r.penalty?'<div class="penalty">'+cardLabel(r.penalty.points)+' · '+s.teams[r.home].name+' · '+r.penalty.reason+(r.penalty.cancelled!=null?'<br>Ganhos anulados · '+r.penalty.cancelled+' pts · Saldo do ataque no lance · '+signed(r.delta[r.home]):'')+'</div>':''}
+ ${r.penalty?'<div class="penalty">'+cardLabel(r.penalty.points)+' · '+s.teams[r.home].name+' · '+r.penalty.reason+(r.penalty.bonus?'<br>Cada defesa recebe +'+r.penalty.bonus+' de bônus, além de +1 se acertou.':'')+(r.penalty.cancelled!=null?'<br>Ganhos anulados · '+r.penalty.cancelled+' pts · Saldo do ataque no lance · '+signed(r.delta[r.home]):'')+'</div>':''}
  <small>${r.yes} Gol · ${r.no} Bola Fora · ${correct} acertos em ${r.yes+r.no} votos válidos</small>
  ${h?'<div class="tile">'+(h.host?'Sua previsão — '+(h.answer??'não registrada')+'<br>Sua sugestão — '+(h.aim??'não registrada')+'<br>O time defendeu — '+r.phrase:'Seu voto — '+verdict(h.answer)+' · Time — '+verdict(r.verdict[me.team]))+'<br>'+(h.answer==null?'Sem resposta individual':h.hit?'Você acertou':'Reveja sua previsão')+' · Time '+signed(r.delta[me.team])+'</div>':''}</div>`
 }
@@ -226,7 +226,7 @@ function ranking(){
  const worst=log.filter(r=>r.yes+r.no).sort((a,b)=>(a.goal?a.yes:a.no)/(a.yes+a.no)-(b.goal?b.yes:b.no)/(b.yes+b.no))[0]
  return box(tag((log.length===s.cfg.n?'Tempo regulamentar':'Encerrada pelo professor')+' · '+log.length+' de '+s.cfg.n+' lances')+
  (!log.length?'<h2>Partida sem lances concluídos</h2>':'<h2>'+(a.some(t=>t.score)?(winners.length>1?'Empate · ':'Vitória · ')+winners.map(x=>x.name).join(' e '):'Sem pontos distribuídos')+'</h2><small>Pontos totais, depois acertos na defesa. Igualdade nos dois critérios divide a posição.</small>'+
- '<div class="teams">'+a.map(t=>'<div class="tile"><b>'+t.name+'</b><br>'+t.score+' pts · '+t.away+' na defesa<div class="bar" style="width:'+Math.max(0,t.score)/(2*(s.cfg.n-1))*100+'%"></div></div>').join('')+'</div>'+
+ '<div class="teams">'+a.map(t=>'<div class="tile"><b>'+t.name+'</b><br>'+t.score+' pts · '+t.away+' na defesa<div class="bar" style="width:'+Math.max(0,t.score)/Math.max(1,a[0].score)*100+'%"></div></div>').join('')+'</div>'+
  '<p>Julgamentos individuais · '+hits+' acertos em '+total+' votos. '+(possible-total)+' sem voto em '+possible+' oportunidades. O placar também premia a persuasão.</p>'+
  (worst?'<details><summary>Menor proporção de acertos · '+worst.topic+'</summary>'+worst.q+replay(worst,log.indexOf(worst))+'</details>':'')+
  '<details><summary>Rever todos os lances</summary>'+log.map((r,i)=>'<details><summary>'+(i+1)+' · '+r.topic+'</summary>'+r.q+'<p>Frase defendida — '+r.phrase+'</p>'+replay(r,i)+'</details>').join('')+'</details>'))+
@@ -257,7 +257,7 @@ function render(state){
  $('#label').textContent=title+' · '+code
  let html='',team=s.teams[me?.team],own=team&&me.team===s.home,homeTeam=s.teams[s.home]
  if(f==='lobby')html=lobby(state)
- else if(f==='formation')html=box('<h2>Encontre seu time'+(team?' · '+team.name:'')+'</h2><p>Fiquem juntos. A seguir, votem pelo celular.</p><div class="hint">O atacante tenta enganar. Cada time defensor que acertar o julgamento coletivo ganha 1 ponto. Se o time errar, o ponto vai ao atacante. A frase aparece para a defesa só na votação. Se o ataque receber cartão, perde os ganhos do lance e termina a rodada com −1 (amarelo) ou −2 (vermelho).</div>'+teams())
+ else if(f==='formation')html=box('<h2>Encontre seu time'+(team?' · '+team.name:'')+'</h2><p>Fiquem juntos. A seguir, votem pelo celular.</p><div class="hint">O atacante tenta enganar. Cada time defensor que acertar o julgamento coletivo ganha 1 ponto. Se o time errar, o ponto vai ao atacante. A frase aparece para a defesa só na votação. Se o ataque receber cartão, perde os ganhos do lance e termina a rodada com −1 (amarelo) ou −2 (vermelho). Cada defesa soma +1 no amarelo ou +2 no vermelho, além do ponto por acerto.</div>'+teams())
  else if(f==='end')html=ranking()+(admin?box('<h2>Reflexões individuais</h2>'+Object.values(state.people).filter(p=>p.exit?.length===3).length+' de '+s.count+' concluídas. Mantenha o painel aberto até a entrega. As respostas ficam no CSV privado. Reserve 3 a 5 minutos extras. Considere a tarefa demonstrada apenas se mecanismo, evidência, revisão e aplicação ao novo caso forem coerentes. Respostas copiadas ou sem justificativa pedem retomada.'):'')
  else{
  const intro=team?tag(esc(me.name)+' · '+team.name+(f!=='election'?(team.names[0]===me.name?' · Capitão':team.names[1]===me.name?' · Suplente':'') :'')):''
@@ -280,10 +280,10 @@ function render(state){
  if(admin)signals()
 }
 function csv(){
- const rows=[['Apelido','Time','Lance','Tema','Papel','Previsão ou voto','Sugestão','Gabarito','Acertou','Pontos líquidos do time','Caso individual','Respostas','Pergunta','Frase defendida','Veredito','Cartão do atacante','Desconto do time','Motivo','Pontos do ataque anulados']]
+ const rows=[['Apelido','Time','Lance','Tema','Papel','Previsão ou voto','Sugestão','Gabarito','Acertou','Pontos líquidos do time','Caso individual','Respostas','Pergunta','Frase defendida','Veredito','Cartão do atacante','Desconto do time','Motivo','Pontos do ataque anulados','Bônus do time defensor']]
  for(const p of Object.values(reportState.people)){
  const name=[p.name,s.teams[p.team].name]
- p.history.forEach((h,i)=>rows.push([...name,i+1,s.log[i].topic,h.host?'Atacante':'Defensor',h.host?h.answer:verdict(h.answer),h.aim,s.log[i].correct,h.answer==null?'':h.hit?'Sim':'Não',s.log[i].delta[p.team],'','',s.log[i].q,s.log[i].phrase,verdict(s.log[i].goal),h.host&&s.log[i].penalty?cardLabel(s.log[i].penalty.points):"",h.host?-(s.log[i].penalty?.points||0):0,h.host?s.log[i].penalty?.reason||"":"",h.host?(s.log[i].penalty?.cancelled??0):0 ]))
+ p.history.forEach((h,i)=>rows.push([...name,i+1,s.log[i].topic,h.host?'Atacante':'Defensor',h.host?h.answer:verdict(h.answer),h.aim,s.log[i].correct,h.answer==null?'':h.hit?'Sim':'Não',s.log[i].delta[p.team],'','',s.log[i].q,s.log[i].phrase,verdict(s.log[i].goal),h.host&&s.log[i].penalty?cardLabel(s.log[i].penalty.points):"",h.host?-(s.log[i].penalty?.points||0):0,h.host?s.log[i].penalty?.reason||"":"",h.host?(s.log[i].penalty?.cancelled??0):0,h.host?0:(s.log[i].penalty?.bonus??0) ]))
  if(p.previous)rows.push([...name,'','','','','','','','','Revisão anterior',p.previous.join(' / ')])
  if(p.review)rows.push([...name,'','','','','','','','','Parecer',p.review])
  p.exit?.forEach((words,j)=>rows.push([...name,'','','','','','','','',j<2?E.challenge(unit,p.k,j)[0]:'Revisão final',words.join(' / ')]))
@@ -351,7 +351,7 @@ app.onclick=async e=>{
   const points=Number(v),round=s.round,t=s.teams[s.home].name
   if(!points){if(confirm('Retirar o cartão de '+t+'?'))host.command('penalty',{round,points:0,reason:E.reasons[0]});return}
   const pop=$('#pop')
-  pop.innerHTML='<form class="stack" id="punish"><h2 id="popTitle">'+cardLabel(points)+' · '+t+'</h2><label>Motivo<select id="reason">'+E.reasons.map(x=>'<option>'+x+'</option>').join('')+'</select></label><p>Use o amarelo para uma infração leve e o vermelho para uma grave ou repetida. Todos os ganhos do ataque neste lance serão anulados. O saldo da rodada será −'+points+'. Os defensores mantêm seus pontos. A troca substitui o cartão anterior. Não há expulsão.</p><button class="primary">Confirmar saldo de −'+points+' no lance</button><button type="button" id="cancelCard">Cancelar</button></form>'
+  pop.innerHTML='<form class="stack" id="punish"><h2 id="popTitle">'+cardLabel(points)+' · '+t+'</h2><label>Motivo<select id="reason">'+E.reasons.map(x=>'<option>'+x+'</option>').join('')+'</select></label><p>Use o amarelo para uma infração leve e o vermelho para uma grave ou repetida. Todos os ganhos do ataque neste lance serão anulados. O saldo da rodada será −'+points+'. Cada time defensor soma +'+points+' de bônus, mesmo sem voto. Quem acertar mantém também o ponto pelo acerto. A troca substitui o cartão anterior. Não há expulsão.</p><button class="primary">Confirmar saldo de −'+points+' no lance</button><button type="button" id="cancelCard">Cancelar</button></form>'
   $('#cancelCard').onclick=()=>pop.close()
   $('#punish').onsubmit=e=>{e.preventDefault();pop.close();if(round!==s.round||!['act','vote','feedback'].includes(s.phase))return tell('Este lance já terminou.');host.command('penalty',{round,points,reason:$('#reason').value})}
   pop.showModal();return
@@ -369,7 +369,7 @@ $('#full').onclick=async()=>{try{if(document.fullscreenElement)await document.ex
 $('#audio').textContent='♪'
 $('#audio').onclick=async()=>{audio??=new AudioContext();if($('#audio').getAttribute('aria-pressed')==='true')await audio.suspend();else await audio.resume();$('#audio').setAttribute('aria-pressed',audio.state==='running');tell(audio.state==='running'?'Som ligado':'Som desligado')}
 $('#info').onclick=()=>{
- $('#pop').innerHTML='<div class="stack"><h2 id="popTitle">'+title+'</h2><p>Um celular por aluno. Entrem pelo código ou QR. Reúnam os times sorteados e votem em um colega. Sem maioria de participantes, o sistema sorteia. Em empate, sorteia entre líderes.</p><p>Cada time ataca uma vez. O capitão escolhe o tema. Indiquem uma verdade antes de ver as etiquetas. Sugiram um blefe ou verdade e o capitão confirma a frase para encenar.</p><p>O atacante quer induzir o erro. Encenem uma verdade como se fosse falsa ou uma falsidade como se fosse verdadeira. Os defensores recebem a frase só após a encenação e votam em segredo. Cada time com mais da metade dos membros votando vale 1 ponto. Se acertar, ganha o ponto. Se errar, o time atacante ganha. Em empate de votos, vale o voto do capitão, depois o do suplente ou o primeiro da ordem sorteada que votou.</p><p>Só o ataque pode receber cartão. O cartão anula todos os ganhos do lance. O saldo da rodada fica em −1 com amarelo ou −2 com vermelho, mesmo se ninguém cair no blefe. Os pontos dos defensores e das rodadas anteriores são preservados. Mudar a frase, revelar o gabarito ou inverter a missão são infrações. Não enganar ninguém não é falta. O VAR explica o mecanismo. No final, resolva os casos individuais sem pontuação. Para voltar, use a mesma sala e o mesmo navegador.</p><form method="dialog"><button>Entendi</button></form></div>'
+ $('#pop').innerHTML='<div class="stack"><h2 id="popTitle">'+title+'</h2><p>Um celular por aluno. Entrem pelo código ou QR. Reúnam os times sorteados e votem em um colega. Sem maioria de participantes, o sistema sorteia. Em empate, sorteia entre líderes.</p><p>Cada time ataca uma vez. O capitão escolhe o tema. Indiquem uma verdade antes de ver as etiquetas. Sugiram um blefe ou verdade e o capitão confirma a frase para encenar.</p><p>O atacante quer induzir o erro. Encenem uma verdade como se fosse falsa ou uma falsidade como se fosse verdadeira. Os defensores recebem a frase só após a encenação e votam em segredo. Cada time com mais da metade dos membros votando vale 1 ponto. Se acertar, ganha o ponto. Se errar, o time atacante ganha. Em empate de votos, vale o voto do capitão, depois o do suplente ou o primeiro da ordem sorteada que votou.</p><p>Só o ataque pode receber cartão. O cartão anula todos os ganhos do lance. O saldo da rodada fica em −1 com amarelo ou −2 com vermelho, mesmo se ninguém cair no blefe. Todas as defesas recebem +1 no amarelo ou +2 no vermelho, mesmo sem voto. O acerto coletivo vale mais 1 ponto. Só acertos contam no desempate. Mudar a frase, revelar o gabarito ou inverter a missão são infrações. Não enganar ninguém não é falta. O VAR explica o mecanismo. No final, resolva os casos individuais sem pontuação. Para voltar, use a mesma sala e o mesmo navegador.</p><form method="dialog"><button>Entendi</button></form></div>'
  $('#pop').showModal()
 }
 window.addEventListener('offline',()=>tell('Sem conexão. Aguarde a rede antes de confirmar.'))
