@@ -443,7 +443,7 @@ export const cards={
       "a": [
         "A pressão ventricular sobe enquanto a mitral e a aórtica estão fechadas.",
         "O ventrículo já se contrai, mas ainda não ejeta sangue para a aorta.",
-        "A valva aórtica se abre no mesmo instante em que a mitral se fecha.",
+        "A valva aórtica se abre assim que a mitral se fecha e o sangue sai para a aorta.",
         "A valva mitral continua aberta para completar o enchimento ventricular.",
         "A pressão ventricular fica constante porque o volume de sangue não muda."
       ],
@@ -455,7 +455,7 @@ export const cards={
       "a": [
         "No nó atrioventricular, o impulso se propaga mais devagar que no músculo atrial.",
         "O sinal percorre os átrios antes de seguir pelo feixe de His até os ventrículos.",
-        "O sinal só sai do nó sinusal depois que os átrios terminam de se contrair.",
+        "O sinal sai do nó sinusal quando os átrios terminam de se contrair.",
         "O nó atrioventricular espera a valva mitral fechar para conduzir o sinal.",
         "A maior parte do atraso ocorre nas fibras de Purkinje, que conduzem lentamente."
       ],
@@ -468,8 +468,8 @@ export const cards={
         "A pressão sistólica costuma subir com o aumento do débito cardíaco.",
         "A sistólica pode subir enquanto a diastólica fica perto do valor de repouso.",
         "A sistólica costuma cair porque as arteríolas dos músculos se dilatam.",
-        "A sistólica fica no valor de repouso porque o barorreflexo impede a elevação.",
-        "A diastólica costuma subir na mesma proporção que a sistólica."
+        "A sistólica fica perto do valor de repouso porque o barorreflexo segura a elevação.",
+        "A diastólica costuma subir tanto quanto a sistólica."
       ],
       "why": "Na pedalada dinâmica, o coração aumenta o débito e os músculos ativos recebem mais fluxo. A sistólica costuma subir. A diastólica geralmente muda pouco ou cai discretamente."
     },
@@ -492,7 +492,7 @@ export const cards={
         "Os barorreceptores enviam menos impulsos por segundo ao tronco encefálico.",
         "A parede do seio carotídeo se distende menos e o reflexo favorece maior atividade simpática.",
         "Os barorreceptores disparam mais impulsos para avisar que a pressão caiu.",
-        "Os barorreceptores só mudam a frequência de disparo depois que o coração acelera.",
+        "Os barorreceptores esperam o coração acelerar para mudar a frequência de disparo.",
         "A redução da pressão aumenta a ação vagal sobre o coração e diminui a frequência cardíaca."
       ],
       "why": "Menor pressão local reduz a distensão e a descarga dos barorreceptores. A resposta reflexa aumenta a atividade simpática e reduz a influência vagal cardíaca."
@@ -505,7 +505,7 @@ export const cards={
         "O maior estiramento inicial das fibras favorece maior força na contração seguinte.",
         "A ejeção por batimento fica igual porque a contratilidade não mudou.",
         "O volume ejetado diminui porque o sangue extra ocupa o espaço de contração.",
-        "O aumento do enchimento só eleva a ejeção se a frequência cardíaca também subir."
+        "O aumento do enchimento depende de a frequência cardíaca subir para elevar a ejeção."
       ],
       "why": "Pelo mecanismo de Frank-Starling, o enchimento modifica o comprimento inicial das fibras e favorece maior força e ejeção. Isso pode ocorrer sem mudança da contratilidade."
     },
@@ -515,7 +515,7 @@ export const cards={
       "a": [
         "O fluxo médio cai para metade do valor inicial.",
         "Para recuperar o fluxo inicial com 30 mmHg de diferença, a resistência teria de cair à metade.",
-        "O fluxo dobra para compensar a queda da diferença de pressão.",
+        "O fluxo aumenta para compensar a queda da diferença de pressão.",
         "O fluxo fica igual porque a resistência vascular não se alterou.",
         "Para recuperar o fluxo inicial com 30 mmHg de diferença, a resistência teria de dobrar."
       ],
@@ -542,8 +542,8 @@ export const cards={
         "Em média, cada ciclo passa a durar meio segundo.",
         "A diástole costuma encurtar proporcionalmente mais do que a sístole.",
         "O ciclo passa a durar dois segundos porque o coração trabalha em dobro.",
-        "A duração do ciclo continua igual e apenas a força de contração aumenta.",
-        "A sístole e a diástole precisam encurtar exatamente pela metade."
+        "A duração do ciclo continua igual e a força de contração aumenta.",
+        "A sístole e a diástole encurtam igualmente, cada uma pela metade."
       ],
       "why": "A duração média é 60 segundos divididos pelos batimentos por minuto. O ciclo cai de 1 para 0,5 s. A divisão desse tempo entre sístole e diástole não é fixa.",
       "path": "60 s ÷ 120|0,5 s por ciclo"
@@ -571,7 +571,7 @@ export const cards={
         "A pressão atmosférica é maior que a alveolar enquanto o ar entra.",
         "A pressão alveolar supera a atmosférica e puxa o ar para dentro.",
         "As pressões ficam iguais durante toda a entrada de ar.",
-        "A pressão alveolar só diminui depois que o ar para de entrar."
+        "A pressão alveolar diminui depois que o ar para de entrar."
       ],
       "why": "A expansão reduz a pressão alveolar. O ar entra pelo gradiente. Ao fim da inspiração sem fluxo, as pressões se igualam."
     },
@@ -606,7 +606,7 @@ export const cards={
         "O pulmão esticado diminui de volume por recuo elástico e o ar sai.",
         "O diafragma relaxa e a pressão nos alvéolos fica um pouco acima da atmosférica.",
         "O diafragma se contrai e empurra o ar dos pulmões para cima.",
-        "Os músculos abdominais precisam se contrair a cada vez que o ar sai.",
+        "Os músculos abdominais se contraem e empurram o ar para fora.",
         "O ar sai quando a pressão nos alvéolos cai abaixo da atmosférica."
       ],
       "why": "O relaxamento inspiratório permite o recuo elástico. A pressão alveolar supera a atmosférica durante a saída de ar."
@@ -706,7 +706,7 @@ export const cards={
         "O O₂ dissolvido deixa o capilar e a hemoglobina solta parte do que carrega.",
         "O O₂ sai do músculo e se difunde para o sangue do capilar.",
         "O O₂ não se difunde enquanto a hemoglobina estiver no capilar.",
-        "O O₂ só passa ao músculo depois que a hemoglobina perde toda a carga."
+        "O O₂ passa ao músculo depois que a hemoglobina se esvazia no capilar."
       ],
       "why": "O gradiente de pressão parcial favorece a saída de O₂ do sangue. A hemoglobina libera parte do oxigênio à medida que o dissolvido difunde.",
       "path": "PO₂ maior no sangue|O₂ para o tecido"
