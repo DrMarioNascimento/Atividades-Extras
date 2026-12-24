@@ -192,7 +192,7 @@ function formation(state){
 function lobby(state){
  if(role==='player')return box('<h2>'+esc(me.name)+', você entrou!</h2><p>Aguarde o sorteio. A votação para capitão será no seu celular.</p>'+tag(s.count+' participantes'))
  const admin=role==='host'
- return '<div class="two">'+box(invite())+box(`<h2>${s.count} / ${s.cfg.seats} participantes</h2><p>${s.cfg.n} times · ${s.locked?'Entrada fechada':'Entrada aberta'}</p>`+(admin?btn('lock',s.locked?(s.count?'Reabrir entrada':'Liberar entrada'):'Fechar novas entradas',s.locked?'primary':'')+btn('draw','Sortear times','primary')+'<small>Mínimo de '+s.cfg.n*2+' alunos. Confira os times antes de iniciar.</small>'+roster(state,true)+btn('back','Configurações / outra sala'):'<p>Leia o QR ou informe o código no seu celular. Fique com a equipe sorteada.</p>'))+'</div>'
+ return '<div class="two">'+box(invite())+box(`<h2>${s.count} / ${s.cfg.seats} participantes</h2><p>${s.cfg.n} times · ${s.locked?'Entrada fechada':'Entrada aberta'}</p>`+(admin?btn('lock',s.locked?(s.count?'Reabrir entrada':'Liberar entrada'):'Fechar novas entradas',s.locked?'primary':'')+btn('draw','Sortear times','primary')+'<small>Mínimo de '+s.cfg.n*2+' alunos. Confira os times antes de iniciar.</small>'+roster(state,true)+btn('quit','Sair sem encerrar'):'<p>Leia o QR ou informe o código no seu celular. Fique com a equipe sorteada.</p>'))+'</div>'
 }
 const signed=v=>v<0?'−'+Math.abs(v):'+'+v
 const cardLabel=v=>v===1?'🟨 Amarelo −1':'🟥 Vermelho −2'
@@ -211,10 +211,10 @@ function referee(state){
 }
 function controls(state){
  const f=s.phase
- if(f==='formation')return row(btn('next','Iniciar eleição','primary')+btn('reset','Voltar ao sorteio')+screenLink())+formation(state)
+ if(f==='formation')return row(btn('next','Iniciar eleição','primary')+btn('reset','Voltar ao sorteio')+screenLink()+btn('quit','Sair sem encerrar'))+formation(state)
  if(f==='end')return row(btn('csv','Exportar CSV')+btn('back','Nova partida')+btn('logout','Sair da conta'))
  return row(btn('pause',s.paused?'Retomar':'Pausar','primary')+(f==='act'&&s.limit<=30000?'':btn('minus','−10 s'))+btn('plus','+15 s')+btn('minute','+1 min')+(!s.paused?btn('next',phaseButton[f],'primary'):'')+btn('mode',s.cfg.manual?'Ativar automático':'Ativar manual','',s.cfg.manual?'timed':'manual'))+
- row((['theme','read','prepare'].includes(f)?btn('swap','Passar ao suplente'):'')+(f==='feedback'&&state.pool.length>=s.cfg.n-s.round+2?btn('redo','Anular e repor'):'')+screenLink()+btn('end','Encerrar partida'))+
+ row((['theme','read','prepare'].includes(f)?btn('swap','Passar ao suplente'):'')+(f==='feedback'&&state.pool.length>=s.cfg.n-s.round+2?btn('redo','Anular e repor'):'')+screenLink()+btn('quit','Sair sem encerrar')+btn('end','Encerrar partida'))+
  referee(state)+roster(state)+'<details><summary>Sala · '+code+' · participantes e convite</summary>'+invite()+teams()+'</details>'
 }
 function verdict(n){return n===1?'Gol':n===0?'Bola Fora':'Sem decisão'}
@@ -355,6 +355,11 @@ app.onclick=async e=>{
  case 'teacher':return await teacher()
  case 'screen':return page(box('<h2>Abrir telão</h2>'+form(true)+btn('back','Voltar')),'narrow','screen')
  case 'back':location.href=home0;return
+ case 'quit':{
+  if(!confirm('Sair sem encerrar? A sala '+code+' fica guardada e a partida fica pausada. Para voltar, entre como professor e toque em Retomar sala.'))return
+  if(E.steps.includes(s.phase)&&!s.paused){host.command('pause');for(let i=0;i<30&&!s.paused;i++)await new Promise(ok=>setTimeout(ok,100))}
+  location.href=home0;return
+ }
  case 'logout':await N.signOut();location.href=home0;return
  case 'copy':await navigator.clipboard.writeText(link());return tell('Link copiado.')
  case 'csv':return csv()

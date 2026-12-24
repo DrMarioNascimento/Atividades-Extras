@@ -74,3 +74,6 @@ html.tv .game>.panel:not(.question-panel){padding:18px 24px}
 .good{color:#7dffb0}
 /* Celular: o aviso do limite de tempo não pode estourar a tela */
 @media(max-width:650px){.duration-panel{flex-direction:column!important;align-items:stretch!important}.duration-panel p{margin:0;min-width:0;overflow-wrap:anywhere}.duration-value{width:100%}}
+
+/* Celular: os comandos do professor ficam no topo, antes da pergunta */
+@media(max-width:900px){.game:has(.tools)>.arena-bottom{display:contents}.game>.arena-bottom>.tools{order:-1;padding:14px;gap:10px}}
