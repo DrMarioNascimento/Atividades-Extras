@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {cards} from './cards.js'
 const profiles=['iniciante','primeira posição','sequência fixa','número maior','segunda tentativa','rival plausível','cópia','representação','condição alterada','transferência']
 const results=[]
-for(const unit of [4,5])for(const series of [1,2])for(const role of ['capitão','suplente','integrante'])for(let j=0;j<10;j++){
+for(const unit of [2,4,5])for(const series of [1,2])for(const role of ['capitão','suplente','integrante'])for(let j=0;j<10;j++){
  const seed=unit*811+series*507+j*103+role.length
  let t=1,s=E.fresh({n:7,seats:35,unit,time:E.presets[j%3],auto:j%2===1},seed)
  const cmd=(c,a)=>assert(E.control(s,c,t+=100,a))
@@ -112,7 +112,7 @@ for(const unit of [4,5])for(const series of [1,2])for(const role of ['capitão',
  const c1=(recorded+observed*2+returns)/opportunities+Math.min(1,types.size/4)
  results.push({unit,series,role,profile:profiles[j],seed,opportunities,recorded,variants,returns,observed,votes,pivotal,c1})
 }
-for(const unit of [4,5]){
+for(const unit of [2,4,5]){
  for(const c of cards[unit])assert.equal(new Set(c.a).size,5)
  for(const n of [4,34,35,36,70]){
   const s=E.fresh({unit,n:n===4?2:7,seats:n,time:E.presets[1]},n)

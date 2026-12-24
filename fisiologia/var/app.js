@@ -6,7 +6,13 @@ const SIM=new URLSearchParams(location.search).has('sim')&&window.parent!==windo
 const N=SIM?Fake:Real
 import {codeSVG} from '../ion-race/qr.js'
 const $=s=>document.querySelector(s), app=$('#app'),unit=+document.body.dataset.unit,heart=unit===4
-const title='VAR do '+(heart?'Coração':'Fôlego'),base=location.href.split(/[?#]/)[0],last='varTeacher'+unit
+// Textos próprios de cada unidade. O resto do jogo é igual nas três.
+const U={
+ 2:{nome:'Músculo',chamada:'Nervo, fibra e força',tema:'os músculos',varia:'a força de cada unidade motora',rever:'número de unidades e força de cada uma',relogio:'a contagem de unidades motoras sozinha'},
+ 4:{nome:'Coração',chamada:'Pressão, fluxo e batimentos',tema:'o coração',varia:'o volume por batimento',rever:'frequência e volume',relogio:'o relógio sozinho'},
+ 5:{nome:'Fôlego',chamada:'Ventilação, gases e exercício',tema:'a respiração',varia:'o volume por ciclo',rever:'frequência e volume',relogio:'o relógio sozinho'}
+}[unit]
+const title='VAR do '+U.nome,base=location.href.split(/[?#]/)[0],last='varTeacher'+unit
 const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const btn=(a,t,style='',val='')=>'<button type="button" class="'+style+'" data-a="'+a+'" data-v="'+esc(val)+'">'+t+'</button>'
 const box=x=>'<section class="panel stack">'+x+'</section>',tag=t=>'<div class="kicker">'+t+'</div>'
@@ -46,7 +52,7 @@ const pitch=`<div class="stadium"><svg class="pitch" viewBox="0 0 540 225" aria-
 function form(screen=false){return `<form id="${screen?'screen':'join'}" class="stack"><label>Código da sala<input name="code" required maxlength="5" minlength="5" placeholder="ABCDE" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase"></label><button class="primary">${screen?'Projetar sala':'Entrar com o código'}</button></form>`}
 function home(){
  $('#label').textContent='Fisiologia Humana'
- page(`<section class="hero">${tag('Fisiologia Humana · Unidade 0'+unit)}<h1>VAR <span>do ${heart?'Coração':'Fôlego'}</span></h1><p>${heart?'Pressão, fluxo e batimentos':'Ventilação, gases e exercício'} em campo. Convença os rivais ou descubra o blefe.</p>${pitch}</section><div class="stack">${box('<h2>Participar</h2>'+form())}${box('<h2>Conduzir</h2>'+btn('teacher','🔒 Só o Professor tem a chave','teacherkey')+btn('screen','Abrir telão'))}</div>`,'home','home')
+ page(`<section class="hero">${tag('Fisiologia Humana · Unidade 0'+unit)}<h1>VAR <span>do ${U.nome}</span></h1><p>${U.chamada} em campo. Convença os rivais ou descubra o blefe.</p>${pitch}</section><div class="stack">${box('<h2>Participar</h2>'+form())}${box('<h2>Conduzir</h2>'+btn('teacher','🔒 Só o Professor tem a chave','teacherkey')+btn('screen','Abrir telão'))}</div>`,'home','home')
  N.boot().catch(()=>{})
 }
 function settings(){
@@ -150,7 +156,7 @@ const tones=['#ff717f','#70b5ff','#cf97ff','#ffda69','#60edaa','#ffab62','#58e7f
 function badge(team,size=''){
  const i=E.teamNames[unit].indexOf(team.name)
  if(i<0)return esc(team.name)
- const color=tones[heart?i:[1,4,5,2,3,6,0][i]]
+ const color=tones[unit===5?[1,4,5,2,3,6,0][i]:i]
  return '<span class="club '+size+'" style="--club:'+color+';--pos:'+(i*100/6)+'%"><span class="crest" aria-hidden="true"></span><span>'+esc(team.name)+'</span></span>'
 }
 function teams(){
@@ -223,10 +229,10 @@ function replay(r,i){
 }
 function exitTask(){
  const a=me.exit||[],stage=a.length,k=E.idFor(uid)
- let out=(me.review==='Rever mecanismo e evidência'?'<p class="warn">O professor pediu revisão. Retome a diferença entre frequência e volume. Que dado pode contrariar sua hipótese?</p>':'')+'<h2>Seu lance individual</h2><small>Sem pontos. Seu professor pode ler a justificativa. Evite dados pessoais.</small>'
+ let out=(me.review==='Rever mecanismo e evidência'?'<p class="warn">O professor pediu revisão. Retome a diferença entre '+U.rever+'. Que dado pode contrariar sua hipótese?</p>':'')+'<h2>Seu lance individual</h2><small>Sem pontos. Seu professor pode ler a justificativa. Evite dados pessoais.</small>'
  for(let i=0;i<=Math.min(stage,2);i++){
   const [q,r]=E.challenge(unit,k,i)
-  const prompts=[['Sua previsão','Como a mudança causa esse efeito?','Que dado sustenta sua explicação e por quê?'],['O que manteria ou corrigiria no primeiro caso? Por quê?','Previsão para o novo caso','Qual mecanismo explica o resultado? Que parte da estrutura torna isso possível?','Compare os dados. Qual o limite da conclusão e como testaria outra hipótese?'],['O que manteria ou corrigiria? Identifique a fonte de um possível erro. Explique a um atleta, com dados, o que o relógio sozinho não mostra.']][i]
+  const prompts=[['Sua previsão','Como a mudança causa esse efeito?','Que dado sustenta sua explicação e por quê?'],['O que manteria ou corrigiria no primeiro caso? Por quê?','Previsão para o novo caso','Qual mecanismo explica o resultado? Que parte da estrutura torna isso possível?','Compare os dados. Qual o limite da conclusão e como testaria outra hipótese?'],['O que manteria ou corrigiria? Identifique a fonte de um possível erro. Explique a um atleta, com dados, o que '+U.relogio+' não mostra.']][i]
   if(i<stage)out+='<details><summary>'+(i<2?'Caso '+(i+1):'Revisão final')+'</summary>'+(i<2?q:'')+a[i].map((w,j)=>'<p>'+prompts[j]+' — '+esc(w)+'</p>').join('')+'</details>'
   else out+='<form class="stack" id="exitForm">'+(i<2?'<b>'+q+'</b>':'')+prompts.map(x=>'<label>'+x+'<textarea required minlength="4" maxlength="400" rows="2"></textarea></label>').join('')+'<button class="primary">'+(i<2?'Registrar e comparar':'Concluir reflexão')+'</button></form>'
   if(i<stage&&i<2)out+='<p class="ok">'+r.replace(/(\d)\.(\d)/g,'$1,$2')+'</p>'
@@ -244,7 +250,7 @@ function ranking(){
  '<p>Julgamentos individuais · '+hits+' acertos em '+total+' votos. '+(possible-total)+' sem voto em '+possible+' oportunidades. O placar também premia a persuasão.</p>'+
  (worst?'<details><summary>Menor proporção de acertos · '+worst.topic+'</summary>'+worst.q+replay(worst,log.indexOf(worst))+'</details>':'')+
  '<details><summary>Rever todos os lances</summary>'+log.map((r,i)=>'<details><summary>'+(i+1)+' · '+r.topic+'</summary>'+r.q+'<p>Frase defendida — '+r.phrase+'</p>'+replay(r,i)+'</details>').join('')+'</details>'))+
- (role==='player'&&log.length?exitTask():role!=='player'&&log.length?box('<h2>Agora, cada um por si</h2><p>Abra o caso final no celular. O que muda quando '+(heart?'o volume por batimento':'o volume por ciclo')+' também varia? Registre sua previsão antes de conferir.</p>'):'')
+ (role==='player'&&log.length?exitTask():role!=='player'&&log.length?box('<h2>Agora, cada um por si</h2><p>Abra o caso final no celular. O que muda quando '+U.varia+' também varia? Registre sua previsão antes de conferir.</p>'):'')
 }
 function actions(){
  const f=s.phase,team=s.teams[me.team],captain=team.names[0]===me.name
@@ -385,7 +391,7 @@ $('#audio').textContent='♪'
 $('#audio').onclick=async()=>{audio??=new AudioContext();if($('#audio').getAttribute('aria-pressed')==='true')await audio.suspend();else await audio.resume();$('#audio').setAttribute('aria-pressed',audio.state==='running');tell(audio.state==='running'?'Som ligado':'Som desligado')}
 // Manual curto: abre sozinho na primeira entrada do aluno e fica no "i". As regras completas ficam recolhidas.
 function manual(){
- $('#pop').innerHTML='<div class="stack"><h2 id="popTitle">Como jogar</h2><p><strong>Nesta atividade você vive o papel de um membro de um time do '+title+'.</strong></p><ul class="rules"><li>⚽ <b>No ataque</b>, seu time recebe uma frase verdadeira ou falsa e encena uma história para fazer os rivais votarem errado.</li><li>🛡️ <b>Na defesa</b>, você ouve a história, lê a frase e vota. Gol é verdade. Bola Fora é blefe.</li><li>📺 <b>No VAR</b>, a resposta aparece com o motivo. Quem acerta pontua. Quem cai no blefe dá o ponto ao ataque.</li></ul><p>Será que você reconhece um blefe bem contado sobre '+(heart?'o coração':'a respiração')+'?</p><details><summary>Regras completas</summary><p>Um celular por pessoa. Cada time vota em um colega para capitão. Sem maioria, o sistema sorteia. Empate entre líderes também vai a sorteio.</p><p>Cada time ataca uma vez. O capitão escolhe o tema e confirma a frase. O time sugere pelo celular.</p><p>O voto do time vale quando mais da metade vota. Em empate, vale o voto do capitão, depois o do suplente ou o do próximo da lista que votou.</p><p>Só o ataque recebe cartão, por mudar a frase, revelar a resposta ou inverter a missão. O amarelo deixa o lance em −1 e o vermelho em −2. Cada defesa ganha +1 ou +2, além do ponto por acerto. Blefe que não engana ninguém não é falta.</p><p>No final há um caso individual, sem pontos. Se a internet cair, volte pelo mesmo navegador.</p></details><form method="dialog"><button class="primary wide">Entendi</button></form></div>'
+ $('#pop').innerHTML='<div class="stack"><h2 id="popTitle">Como jogar</h2><p><strong>Nesta atividade você vive o papel de um membro de um time do '+title+'.</strong></p><ul class="rules"><li>⚽ <b>No ataque</b>, seu time recebe uma frase verdadeira ou falsa e encena uma história para fazer os rivais votarem errado.</li><li>🛡️ <b>Na defesa</b>, você ouve a história, lê a frase e vota. Gol é verdade. Bola Fora é blefe.</li><li>📺 <b>No VAR</b>, a resposta aparece com o motivo. Quem acerta pontua. Quem cai no blefe dá o ponto ao ataque.</li></ul><p>Será que você reconhece um blefe bem contado sobre '+U.tema+'?</p><details><summary>Regras completas</summary><p>Um celular por pessoa. Cada time vota em um colega para capitão. Sem maioria, o sistema sorteia. Empate entre líderes também vai a sorteio.</p><p>Cada time ataca uma vez. O capitão escolhe o tema e confirma a frase. O time sugere pelo celular.</p><p>O voto do time vale quando mais da metade vota. Em empate, vale o voto do capitão, depois o do suplente ou o do próximo da lista que votou.</p><p>Só o ataque recebe cartão, por mudar a frase, revelar a resposta ou inverter a missão. O amarelo deixa o lance em −1 e o vermelho em −2. Cada defesa ganha +1 ou +2, além do ponto por acerto. Blefe que não engana ninguém não é falta.</p><p>No final há um caso individual, sem pontos. Se a internet cair, volte pelo mesmo navegador.</p></details><form method="dialog"><button class="primary wide">Entendi</button></form></div>'
  if(!$('#pop').open)$('#pop').showModal()
  $('#pop').scrollTop=0
 }

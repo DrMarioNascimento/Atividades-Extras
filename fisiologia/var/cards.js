@@ -254,6 +254,164 @@ export const legacy={
 }
 
 export const cards={
+  "2": [
+    {
+      "t": "Do nervo ao músculo",
+      "q": "Na academia, alguém decide fechar a mão no halter. Como o comando do nervo passa para a fibra muscular?",
+      "a": [
+        "O nervo libera acetilcolina, que se liga a receptores na membrana da fibra.",
+        "A entrada de Ca²⁺ no terminal do nervo provoca a saída da acetilcolina.",
+        "O impulso elétrico salta direto do nervo para a fibra, sem mensageiro químico.",
+        "A acetilcolina entra na fibra e se liga à troponina para iniciar a contração.",
+        "O Ca²⁺ sai do nervo, atravessa a fenda e se liga à actina da fibra."
+      ],
+      "why": "O Ca²⁺ que entra no terminal do nervo faz a acetilcolina sair. Ela se liga a receptores na placa motora e a fibra dispara o próprio impulso. O Ca²⁺ que chega à troponina vem de outro lugar, o retículo da fibra.",
+      "path": "Ca²⁺ no terminal|Acetilcolina na fenda|Impulso na fibra"
+    },
+    {
+      "t": "Do impulso à força",
+      "q": "Na largada dos 100 metros, o impulso já corre pela membrana da fibra. O que acontece até os filamentos puxarem?",
+      "a": [
+        "O impulso entra pelos túbulos T e o retículo libera Ca²⁺ dentro da fibra.",
+        "O Ca²⁺ se liga à troponina e a tropomiosina descobre os locais da actina.",
+        "O Ca²⁺ se liga à miosina e encurta o filamento grosso do sarcômero.",
+        "O impulso faz a actina encurtar, sem precisar de Ca²⁺ dentro da fibra.",
+        "O Ca²⁺ que inicia a contração vem quase todo de fora da fibra esquelética."
+      ],
+      "why": "No músculo esquelético, o Ca²⁺ da contração vem do retículo sarcoplasmático. Ele se liga à troponina, a tropomiosina muda de posição e a miosina alcança a actina.",
+      "path": "Túbulo T|Ca²⁺ do retículo|Troponina"
+    },
+    {
+      "t": "Dentro do sarcômero",
+      "q": "Na subida da rosca direta, o bíceps encurta. O que acontece dentro de cada sarcômero?",
+      "a": [
+        "A actina desliza sobre a miosina e os discos Z se aproximam.",
+        "A banda A mantém o comprimento enquanto a banda I fica mais estreita.",
+        "A actina e a miosina encurtam na mesma proporção que o sarcômero.",
+        "A banda A fica mais estreita porque os filamentos de miosina se dobram.",
+        "Os discos Z se afastam para abrir espaço para os filamentos."
+      ],
+      "why": "Os filamentos deslizam e quase não mudam de comprimento. Por isso a banda A se mantém, a banda I diminui e os discos Z ficam mais próximos.",
+      "path": "Actina desliza|Discos Z se aproximam|Sarcômero encurta"
+    },
+    {
+      "t": "ATP e miosina",
+      "q": "Em um experimento, a fibra fica sem ATP e as cabeças de miosina ficam presas à actina. O que muda quando chega ATP novo?",
+      "a": [
+        "A ligação do ATP faz a cabeça da miosina se soltar da actina.",
+        "A quebra do ATP rearma a cabeça da miosina para uma nova puxada.",
+        "A ligação do ATP prende ainda mais a cabeça da miosina na actina.",
+        "A quebra do ATP encurta o filamento de actina e puxa o disco Z.",
+        "O ATP não muda nada, pois a miosina puxa e solta sem gastar energia."
+      ],
+      "why": "Primeiro o ATP se liga e a miosina solta a actina. Depois a quebra do ATP reposiciona a cabeça da miosina. Sem ATP, as pontes ficam presas e o músculo enrijece.",
+      "path": "ATP se liga|Miosina solta|Nova puxada"
+    },
+    {
+      "t": "Relaxamento",
+      "q": "No fim da série, a pessoa apoia a barra e o músculo relaxa. O que acontece dentro da fibra?",
+      "a": [
+        "A bomba do retículo recolhe o Ca²⁺ e gasta ATP nesse transporte.",
+        "Com menos Ca²⁺ na troponina, a tropomiosina volta a cobrir a actina.",
+        "O Ca²⁺ volta para o retículo sozinho, sem bomba e sem gasto de ATP.",
+        "O Ca²⁺ continua alto e a fibra relaxa porque a actina se desgasta.",
+        "O nervo envia um segundo impulso que manda a fibra esquelética relaxar."
+      ],
+      "why": "Relaxar também gasta energia. Quando os impulsos do nervo param, a bomba do retículo recolhe o Ca²⁺ e a actina volta a ficar coberta.",
+      "path": "Ca²⁺ recolhido|Actina coberta|Fibra relaxa"
+    },
+    {
+      "t": "Ajuste da força",
+      "q": "Uma pessoa larga um copo de água e pega uma mala pesada. Como o sistema nervoso aumenta a força do músculo?",
+      "a": [
+        "O sistema nervoso recruta mais unidades motoras para a carga maior.",
+        "O sistema nervoso envia impulsos com maior frequência às unidades ativas.",
+        "O sistema nervoso aumenta a altura de cada impulso que chega à fibra.",
+        "O sistema nervoso já usa todas as unidades motoras para segurar o copo.",
+        "O sistema nervoso chama primeiro as unidades motoras maiores e depois as menores."
+      ],
+      "why": "A força cresce com mais unidades motoras ativas e com impulsos mais frequentes. Em geral, as unidades menores entram primeiro. O impulso da fibra não fica mais alto quando a carga aumenta.",
+      "path": "Mais unidades|Mais frequência|Força ↑"
+    },
+    {
+      "t": "Somação",
+      "q": "Em um teste, os estímulos chegam cada vez mais perto um do outro, antes de a fibra relaxar. O que acontece com a força?",
+      "a": [
+        "As contrações se somam e a força passa a de um abalo isolado.",
+        "Com estímulos bem próximos, a força quase não oscila entre um e outro.",
+        "Os potenciais de ação se somam e cada um fica mais alto que o anterior.",
+        "A força diminui porque a fibra só responde ao primeiro estímulo.",
+        "A fibra relaxa por completo entre os estímulos, mesmo quando eles se aproximam."
+      ],
+      "why": "O impulso elétrico dura pouco e a contração dura mais. Se outro estímulo chega antes do relaxamento, a força se soma. Os potenciais de ação continuam separados.",
+      "path": "Estímulos próximos|Contrações se somam|Força ↑"
+    },
+    {
+      "t": "Comprimento e força",
+      "q": "Um músculo isolado é esticado muito além do comprimento ideal e recebe o mesmo estímulo. O que muda na força?",
+      "a": [
+        "A força ativa cai porque a actina e a miosina se sobrepõem menos.",
+        "A tensão passiva sobe porque estruturas elásticas, como a titina, são esticadas.",
+        "A força ativa sobe sem limite, pois músculo mais esticado puxa mais forte.",
+        "A força ativa não muda porque o estímulo que chega à fibra é o mesmo.",
+        "A tensão passiva some porque os filamentos quase não se encontram."
+      ],
+      "why": "A força ativa depende das pontes entre actina e miosina. Com pouca sobreposição, há menos pontes. A tensão passiva vem de estruturas elásticas e aumenta quando elas são esticadas.",
+      "path": "Menos sobreposição|Menos pontes|Força ativa ↓"
+    },
+    {
+      "t": "Descida do agachamento",
+      "q": "Na descida lenta do agachamento, a pessoa controla o peso do corpo. O que o quadríceps está fazendo?",
+      "a": [
+        "O quadríceps produz força enquanto se alonga, em uma ação excêntrica.",
+        "O quadríceps freia a descida enquanto o joelho dobra.",
+        "O quadríceps encurta durante toda a descida, em uma ação concêntrica.",
+        "O quadríceps fica relaxado, pois a gravidade já faz o trabalho.",
+        "O quadríceps mantém o comprimento, em uma ação isométrica, pois a descida é lenta."
+      ],
+      "why": "O músculo está ativo e se alonga porque a carga vence a força dele de forma controlada. Isso é ação excêntrica. Na subida, o quadríceps encurta e a ação passa a ser concêntrica.",
+      "path": "Músculo ativo|Alonga sob carga|Freia a descida"
+    },
+    {
+      "t": "Tipos de fibra",
+      "q": "Compare quem corre maratona com quem corre 100 metros. O que diferencia as fibras tipo I e tipo II?",
+      "a": [
+        "As fibras tipo I resistem mais à fadiga e costumam ter mais mitocôndrias.",
+        "As fibras tipo II desenvolvem força mais rápido que as do tipo I.",
+        "As fibras tipo I contraem mais rápido e por isso dominam os 100 metros.",
+        "As fibras tipo II têm mais mioglobina e dependem só do oxigênio.",
+        "As fibras tipo I cansam primeiro porque quase não têm mitocôndrias."
+      ],
+      "why": "As fibras tipo I usam bem o oxigênio e sustentam esforços longos. As do tipo II são mais rápidas e potentes, e em geral cansam antes. Todo músculo mistura os dois tipos.",
+      "path": "Tipo I · resiste|Tipo II · acelera"
+    },
+    {
+      "t": "Energia no tiro",
+      "q": "No tiro de 100 metros, o ATP guardado na fibra daria para poucos segundos. Como a fibra refaz o ATP durante a prova?",
+      "a": [
+        "A fosfocreatina refaz o ATP muito rápido nos primeiros segundos.",
+        "A quebra da glicose sem usar oxigênio também ajuda a refazer o ATP.",
+        "A gordura é a principal fonte, pois refaz o ATP mais rápido que as outras.",
+        "A fibra só começa a refazer o ATP depois que chega mais oxigênio.",
+        "A fosfocreatina se liga à miosina e toma o lugar do ATP na puxada."
+      ],
+      "why": "A fosfocreatina doa fosfato e refaz o ATP quase na hora. A glicólise também acelera logo no início. A gordura rende muito ATP, mas em ritmo lento demais para o tiro.",
+      "path": "Fosfocreatina|Glicólise|ATP refeito"
+    },
+    {
+      "t": "Primeiras semanas",
+      "q": "Uma pessoa começa a musculação e fica mais forte em poucas semanas, quase sem mudar o tamanho do músculo. O que explica esse ganho?",
+      "a": [
+        "O sistema nervoso passa a ativar melhor os músculos do exercício.",
+        "O aumento das fibras ganha peso no resultado com mais tempo de treino.",
+        "O número de fibras musculares dobra já nas primeiras sessões.",
+        "Cada filamento de actina fica mais comprido e puxa mais forte.",
+        "A gordura do corpo vira músculo e aumenta a força em poucas semanas."
+      ],
+      "why": "No começo, boa parte do ganho vem do sistema nervoso, que aprende a usar melhor o músculo. O aumento do tamanho das fibras aparece aos poucos. Gordura não vira músculo.",
+      "path": "Ativação neural ↑|Força ↑|Depois, fibra maior"
+    }
+  ],
   "4": [
     {
       "t": "Hemodinâmica",

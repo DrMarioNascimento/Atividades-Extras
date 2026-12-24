@@ -1,6 +1,6 @@
 import * as E from './engine.js'
 const unit=Number(document.body.dataset.unit)
-const game=unit===4?'var-coracao':'var-folego'
+const game=({2:'var-musculo',4:'var-coracao',5:'var-folego'})[unit]
 const CONFIG = {
   apiKey: 'AIzaSyCDpYpar6S9X1uQvjm8yf4WXJGxXHxZLNM',
   authDomain: 'atividades-extras-e40b6.firebaseapp.com',
@@ -63,7 +63,7 @@ export function watch(path,cb,fail){
 export async function create(cfg,uid){
   for(let i=0;i<6;i++){
     const bytes=crypto.getRandomValues(new Uint32Array(5))
-    const c=(unit===4?'C':'F')+[...bytes.slice(1)].map(v=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[v%32]).join('')
+    const c=({2:'M',4:'C',5:'F'})[unit]+[...bytes.slice(1)].map(v=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[v%32]).join('')
     const s=E.fresh(cfg,bytes[0])
     const ok=await fs.runTransaction(db,async t=>{
       const ref=doc(root(c))

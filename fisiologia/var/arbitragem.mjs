@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import * as E from './engine.js'
 import {cards} from './cards.js'
 let tested=0
-for(const unit of [4,5]) for(const idx of cards[unit].keys()) for(let k=0;k<5;k++)for(let v=0;v<=1;v++){
+for(const unit of [2,4,5]) for(const idx of cards[unit].keys()) for(let k=0;k<5;k++)for(let v=0;v<=1;v++){
  const s=E.fresh({unit,seats:4,n:2,time:E.presets[1],manual:true,auto:false},(idx+1)*100+k)
  let time=100
  for(let i=0;i<4;i++)assert(!E.enter(s,i,{name:'Aluno '+i,icon:i},time))
@@ -49,7 +49,7 @@ for(const unit of [4,5]) for(const idx of cards[unit].keys()) for(let k=0;k<5;k+
 }
 console.log(tested,'combinações de carta, alternativa e voto verificadas')
 
-for(const unit of [4,5])for(const phase of ['act','vote','feedback'])for(let fooled=0;fooled<=6;fooled++){
+for(const unit of [2,4,5])for(const phase of ['act','vote','feedback'])for(let fooled=0;fooled<=6;fooled++){
  const s=E.fresh({unit,seats:35,n:7,time:E.presets[1],manual:true},42)
  let t=0
  for(let i=0;i<35;i++)assert(!E.enter(s,i,{name:'Aluno '+i,icon:i},t))
@@ -86,7 +86,7 @@ for(const unit of [4,5])for(const phase of ['act','vote','feedback'])for(let foo
  }
 }
 console.log('42 cenários de arbitragem em turmas de 35 alunos')
-for(const unit of [4,5]){
+for(const unit of [2,4,5]){
  const s=E.fresh({unit,seats:35,n:7,time:E.presets[1],manual:true},23)
  for(let i=0;i<35;i++)E.enter(s,i,{name:'Jogador '+i,icon:i},0)
  let t=1

@@ -117,3 +117,5 @@ body[data-unit="5"] .crest{background-position-y:100%}
 dialog{max-height:92dvh;overflow:auto}
 @media(max-width:300px){header .brand span{display:none}}
 .wide{width:100%}
+body[data-unit="2"]{--a:#ffb067;--b:#cf5a2a}
+body[data-unit="2"] .crest{background-image:url(escudos-musculo.webp);background-size:700% 100%;background-position-y:0}

@@ -38,6 +38,25 @@ function ball(g,t){
  const gloss=g.createRadialGradient(-29,-49,3,-29,-49,60)
  gloss.addColorStop(0,'#ffffff66');gloss.addColorStop(1,'#ffffff00');g.fillStyle=gloss;g.beginPath();g.arc(0,0,82,0,7);g.fill()
 }
+// Sarcômero contraindo: a actina desliza, os discos Z se aproximam e nenhum filamento muda de comprimento.
+function rod(g,x,y,w,r,color){
+ const fill=g.createLinearGradient(0,y-r,0,y+r)
+ fill.addColorStop(0,'#fff');fill.addColorStop(.35,color);fill.addColorStop(1,'#22102c')
+ g.fillStyle=fill;g.beginPath();g.roundRect(x,y-r,w,2*r,r);g.fill()
+}
+function sarcomere(g,t){
+ const z=80-17*(1-Math.cos(t*1.7))/2,actin=50
+ for(const y of [-42,-14,14,42]){rod(g,-z,y,actin,3.6,'#ffc27a');rod(g,z-actin,y,actin,3.6,'#ffc27a')}
+ for(const y of [-28,0,28]){
+  for(let i=0;i<4;i++)for(const s of [-1,1])for(const v of [-1,1])sphere(g,s*(15+8*i),y+v*7.5,3.4,'#ff8fb0')
+  rod(g,-44,y,88,6,'#e0567f')
+ }
+ for(const s of [-1,1]){
+  const fill=g.createLinearGradient(s*z-6,0,s*z+6,0)
+  fill.addColorStop(0,'#eafcff');fill.addColorStop(.45,'#8fc6ff');fill.addColorStop(1,'#1d3c72')
+  g.fillStyle=fill;g.beginPath();g.roundRect(s*z-5,-58,10,116,5);g.fill()
+ }
+}
 function model(g,t,heart){
  if(heart){
   g.rotate(-.23)
@@ -65,7 +84,8 @@ export function animate(){
  function draw(ms){
   if(!el.isConnected)return
   g.setTransform(2,0,0,2,200,200);g.clearRect(-100,-100,200,200);g.save()
-  if(el.dataset.kind==='ball')ball(g,ms/2000);else model(g,ms/1000,document.body.dataset.unit==='4')
+  if(el.dataset.kind==='ball')ball(g,ms/2000);else if(document.body.dataset.unit==='2')sarcomere(g,ms/1000)
+  else model(g,ms/1000,document.body.dataset.unit==='4')
   g.restore()
   if(!still)active=requestAnimationFrame(draw)
  }

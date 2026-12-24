@@ -112,7 +112,7 @@ Este repositório é disponibilizado para uso educacional e demonstração não 
 
 ## VAR em sala · Fisiologia
 
-No PRISMA, em Educação Física e Fisioterapia, selecione Sistema cardiovascular para [VAR do Coração](https://atividades-extras.drmarionascimento.com.br/fisiologia/var-coracao/) ou Sistema respiratório para [VAR do Fôlego](https://atividades-extras.drmarionascimento.com.br/fisiologia/var-folego/).
+No PRISMA, em Educação Física e Fisioterapia, selecione Sistema muscular para [VAR do Músculo](https://atividades-extras.drmarionascimento.com.br/fisiologia/var-musculo/), Sistema cardiovascular para [VAR do Coração](https://atividades-extras.drmarionascimento.com.br/fisiologia/var-coracao/) ou Sistema respiratório para [VAR do Fôlego](https://atividades-extras.drmarionascimento.com.br/fisiologia/var-folego/).
 
 A conta Google docente autorizada em `config/mestres` cria e retoma salas na coleção `jogos` do Firebase de Atividades Extras. Alunos usam o convite por QR ou código, apelido e figurinha. Os 40 emojis são exclusivos até o 40º ingresso. Mantenha o painel aberto até a entrega das reflexões. Projete somente o telão. O CSV contém respostas privadas.
 

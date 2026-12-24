@@ -5,6 +5,7 @@ export const labels={election:'Eleição',theme:'Tema',read:'Leitura',prepare:'E
 export const steps=Object.keys(labels)
 export const presets=[[20,5,10,10,30,10,25],[30,10,20,25,40,15,30],[45,15,25,30,60,20,45]]
 export const teamNames={
+ 2:['Bíceps','Sarcômeros','Actinas','Miosinas','Motoneurônios','Mitocôndrias','Fascículos'],
  4:['Aorta','Ventrículos','Átrios','Coronárias','Capilares','Arteríolas','Veias Cavas'],
  5:['Alvéolos','Brônquios','Bronquíolos','Diafragma','Pneumócitos','Pleuras','Traqueia']
 }
@@ -221,6 +222,14 @@ export function personal(s,p){
 }
 export function challenge(unit,k,stage){
  const n=[...k].reduce((a,b)=>a+b.charCodeAt(0),0)%5
+ if(unit===2){
+  const f=60+10*n,x=f*2,a=v=>String(v).replace('.',',')
+  if(!stage)return ['Neste modelo simples, cada unidade motora ativa acrescenta 2 N de força. Ao pegar uma caixa, o músculo passa de '+f+' para '+(f+20)+' unidades ativas, com a mesma frequência de impulsos. Como muda a força?',
+  'A força sobe de '+x+' para '+(f+20)*2+' N. Cada unidade continua com a mesma força, mas há mais unidades puxando ao mesmo tempo.']
+  const w=[1.4,1.8,1.6,1.9,1.5][n],z=Math.round((f+20)*w*10)/10
+  return ['Na última série, o músculo cansado passa de '+f+' para '+(f+20)+' unidades ativas, mas cada uma cai de 2 para '+a(w)+' N. A previsão anterior ainda vale? Que comparação isolaria o efeito do comprimento do sarcômero, mantendo as mesmas unidades e a mesma frequência?',
+  'A força '+(z>x?'sobe':z<x?'cai':'continua em')+(z===x?' '+x:' de '+x+' para '+a(z))+' N. O número de unidades sozinho não revela a força. Compare dois comprimentos com a mesma ativação. Perto do comprimento ideal, a actina e a miosina formam mais pontes. O cálculo sozinho não identifica a causa da mudança.']
+ }
  if(unit===4){
   const f=90+5*n,v=60+5*n
   if(!stage)return ['Durante o pedal, a frequência aumenta de '+f+' para '+(f+20)+' bpm e o volume sistólico permanece em '+v+' mL. Como muda o débito cardíaco?',

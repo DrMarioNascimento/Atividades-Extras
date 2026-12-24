@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 assert.equal(E.signal(1000,91001),'Sem sinal')
 assert.equal(E.signal(92000,92001),'Conectado')
 let tested=0
-for(const unit of [4,5]) for(const n of [4,35]) for(const phase of E.steps){
+for(const unit of [2,4,5]) for(const n of [4,35]) for(const phase of E.steps){
  const s=E.fresh({unit,seats:n,n:n===4?2:7,time:E.presets[1],manual:true},423)
  for(let i=0;i<n;i++)assert(!E.enter(s,i,{name:'Aluno '+i,icon:i},1))
  let t=10
