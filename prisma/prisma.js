@@ -14,7 +14,7 @@ const objects=[
 {id:'pulmoes',label:'Sistema Respiratório',desc:'Explore ventilação, trocas, biofeedback e integração.',x:70.2,y:71.3,w:9.3,h:17,course:'ef',topic:'respiratorio'},
 {id:'microscopio',label:'Microscópio · Fisiologia Celular',desc:'Use a objetiva como entrada para o universo celular.',x:86.5,y:70.4,w:9.3,h:18.7,course:'ef',topic:'celular'},
 {id:'computador',label:'Computador · Central docente',desc:'Busca, assuntos, jogos, favoritos e atividades recentes.',x:50.7,y:68.5,w:14.7,h:23.3,course:null},
-{id:'sala-aula',label:'Sala de Aula',desc:'Atividades de grupo que você conduz na sala, organizadas por assunto de Fisiologia e Ética.',x:65.27,y:13.83,w:11.83,h:4.04,course:'ef',sala:true},
+{id:'sala-aula',label:'Sala de Aula',desc:'Atividades de grupo que você conduz na sala, organizadas por assunto de Fisiologia e Ética.',x:71.192,y:16.329,w:9.444,h:3.298,course:'ef',sala:true,art:'assets/livro-sala-aula.png'},
 {id:'astrolabio',label:'Astrolábio · Ferramentas e experiências',desc:'Acesse as ferramentas transversais de aula e os demais projetos.',x:11.2,y:64.0,w:10.9,h:25.1,course:'ef',topic:'transversal'}
 ];
 const state={auth:{state:'loading'},catalog:null,course:'ef',topic:'all',kind:'activities',status:'ready',view:'all',query:'',limitEntries:null,portal:null,favorites:[],recent:[],panelMode:null,authIssue:'',catalogIssue:''};
@@ -41,7 +41,12 @@ $('closePanel').onclick=closePanel;
 function defaultCourse(){return ['ef','fisio','etica'].includes(state.course)?state.course:'ef'}
 function selectPortal(o,animate=true){state.portal=o;state.course=o.course||defaultCourse();state.topic=o.topic||'all';state.kind='activities';state.status=o.status||'ready';state.view='all';state.query='';state.limitEntries=o.entries||(o.entry?[o.entry]:null);if(o.entry==='cofre')state.kind='all';if(animate&&!panel.open&&!matchMedia('(prefers-reduced-motion: reduce)').matches){clearTimeout(opening);world.style.transformOrigin=o.x+'% '+o.y+'%';world.classList.add('zoom');opening=setTimeout(()=>{opening=null;openPanel('catalog')},420)}else{openPanel('catalog')}}
 function selectCatalog(){state.portal=null;state.course=defaultCourse();state.topic='all';state.kind='activities';state.status='ready';state.view='all';state.query='';state.limitEntries=null;world.classList.remove('zoom');openPanel('catalog')}
-for(const o of objects){const h=btn('', 'hotspot',()=>selectPortal(o),{'aria-label':o.label,'data-label':o.label,'data-object':o.id,title:o.label});Object.assign(h.style,{left:o.x+'%',top:o.y+'%',width:o.w+'%',height:o.h+'%'});$('hotspots').append(h)}
+for(const o of objects){
+ const h=btn('', 'hotspot',()=>selectPortal(o),{'aria-label':o.label,'data-label':o.label,'data-object':o.id,title:o.label});
+ Object.assign(h.style,{left:o.x+'%',top:o.y+'%',width:o.w+'%',height:o.h+'%'});
+ if(o.art)h.append(el('img',{class:'fx-book',src:o.art,alt:'',draggable:'false','aria-hidden':'true'}));
+ $('hotspots').append(h)
+}
 $('catalogButton').onclick=selectCatalog;$('objectsButton').onclick=()=>openPanel('objects');$('helpButton').onclick=()=>openPanel('help');
 $('presentation').onclick=()=>{const on=$('app').classList.toggle('presentation');$('presentation').setAttribute('aria-pressed',String(on));announce(on?'Modo apresentação ativo.':'Modo docente visual.');};
 // Padrão do Dilema do Bonde (API nativa + prefixo WebKit) e do Biofeedback

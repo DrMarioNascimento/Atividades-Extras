@@ -19,5 +19,7 @@
 @keyframes fx-sway{0%,100%{transform:translateX(-.9%)}50%{transform:translateX(.9%)}}
 @media(prefers-reduced-motion:reduce){.fx-sea b{animation:none}}
 
-.world .fx-book{position:absolute;display:block;left:66.47%;top:14.68%;width:9.444%;height:auto;aspect-ratio:632/124;pointer-events:none}
-.world .hotspot[data-object="sala-aula"],.scene.explore-zoom .hotspot[data-object="sala-aula"]{min-width:0;min-height:0}
+/* A lombada ocupa o próprio botão, inclusive ao aproximar a sala. */
+.world .hotspot[data-object="sala-aula"],.scene.explore-zoom .hotspot[data-object="sala-aula"]{min-width:0;min-height:0;border:0;border-radius:3% / 15%}
+.hotspot .fx-book{position:absolute;inset:0;pointer-events:none}
+.hotspot[data-object="sala-aula"]:hover{box-shadow:0 0 0 1px #fff8,0 0 18px #fff5}

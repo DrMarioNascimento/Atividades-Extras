@@ -40,6 +40,20 @@ def setup(browser,i,deny=False):
  route(ctx);p=ctx.new_page();p.set_default_timeout(8000);errors=[];p.on('pageerror',lambda e:errors.append(str(e)));p.add_init_script("window.qaOpened=[]; window.open=(url)=>{window.qaOpened.push(url);return null};"+("window.qaDeny=true;" if deny else ""))
  p.goto(BASE);p.locator('#roomImage').wait_for();p.wait_for_function("document.getElementById('roomImage').naturalWidth>0")
  return ctx,p,errors
+def verify_classroom_book(p):
+ book=p.locator('.fx-book')
+ book.evaluate('img=>img.decode()')
+ book.scroll_into_view_if_needed()
+ verify(book.evaluate("""img=>{
+  const scene=document.querySelector('#world').getBoundingClientRect();
+  const button=document.querySelector('[data-object="sala-aula"]');
+  const r=img.getBoundingClientRect(), b=button.getBoundingClientRect();
+  const hit=(x,y)=>document.elementFromPoint(x,y)?.closest('button')===button;
+  return Math.abs(r.x-scene.x-scene.width*.6647)<1 && Math.abs(r.y-scene.y-scene.height*.1468)<1
+   && ['left','top','right','bottom'].every(k=>Math.abs(r[k]-b[k])<1)
+   && [.08,.5,.92].every(x=>[.25,.5,.75].every(y=>hit(r.x+r.width*x,r.y+r.height*y)))
+   && !hit(scene.x+scene.width*.6527,scene.y+scene.height*.1383);
+ }"""),'Sala de Aula must respond over the book and stay on the upper shelf')
 def verify_scene_portals(browser):
  # Verify every painted object's click center, not just a subset of catalog routes.
  for width,height in [(1366,768),(768,1024),(390,844)]:
@@ -65,6 +79,7 @@ def verify_scene_portals(browser):
    verify(clock.locator('#ring1 text.selected-label').text_content()=='Sala de Aula','Sala de Aula label')
    objects=p.locator('.hotspot')
    verify(objects.count()==14,'scene must preserve all 14 portals')
+   verify_classroom_book(p)
    amp=p.locator('[data-object="ampulheta"]')
    verify(amp.evaluate("e=>parseFloat(e.style.left)>75 && parseFloat(e.style.left)<80"),'hourglass hotspot relocated to center of lower shelf')
    for h in objects.all():
@@ -89,6 +104,10 @@ def verify_mobile_zoom_and_fullscreen(browser):
   verify(p.locator('.hotspot').count()==14 and p.locator('[data-object="cofre"]').is_visible(),'mobile direct taps')
   p.locator('#zoomRoom').click();verify(p.locator('#scene').evaluate("e=>e.classList.contains('explore-zoom')"),'mobile zoom')
   verify(p.locator('#stageViewport').evaluate('e=>e.scrollWidth>e.clientWidth'),'mobile panorama must scroll')
+  verify_classroom_book(p)
+  p.locator('[data-object="sala-aula"]').tap()
+  p.locator('#panelTitle').wait_for()
+  verify(p.locator('#panelTitle').inner_text()=='Sala de Aula','tap enlarged classroom book');close(p)
   p.locator('[data-object="ampulheta"]').scroll_into_view_if_needed();p.locator('[data-object="ampulheta"]').tap();p.locator('#panelTitle').wait_for()
   verify(p.locator('#panelTitle').inner_text()=='DERIVA Fisiológico','tap enlarged object');close(p)
   p.locator('#zoomRoom').click();verify(not p.locator('#scene').evaluate("e=>e.classList.contains('explore-zoom')"),'full scene restored')
@@ -133,6 +152,7 @@ def verify_fullscreen_geometry(browser):
     b=geom[key]
     verify(b['x']>=0 and b['y']>=0 and b['right']<=width+1 and b['bottom']<=height+1 and b['w']>=43.5 and b['h']>=43.5,key+' reachable')
    verify(p.locator('.hotspot').count()==14,'fourteen portals (13 original + Sala de Aula)')
+   verify_classroom_book(p)
    verify(p.locator('.hotspot').evaluate_all("hs=>hs.every(e=>{const r=e.getBoundingClientRect();return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===e})"),'fullscreen hotspot centers unobstructed')
    verify(stage['x']>=viewport['x']-1 and stage['right']<=viewport['right']+1 and stage['bottom']<=viewport['bottom']+1,'whole art within useful area')
    verify(abs(stage['w']/stage['h']-1673/940)<.02,'native image aspect ratio')
