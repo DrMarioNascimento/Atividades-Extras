@@ -73,12 +73,12 @@ function css() {
 .ae-app{max-width:540px;margin:0 auto;min-height:100%;padding-bottom:32px}
 .ae-app.wide{max-width:100%}
 .ae-brand{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;padding:22px 16px 20px;background:linear-gradient(180deg,var(--green-dark),var(--green-mid) 65%,var(--green-ok));color:var(--paper);border-bottom:3px solid var(--gold)}
-.ae-brand-name{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold-soft)}
+.ae-brand-name{font-family:var(--mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold-soft)}
 .ae-brand-title{font-family:var(--display);font-size:1.35rem;font-weight:700;color:var(--paper);line-height:1.2}
 .ae-section{padding:12px 16px 20px}
 .ae-card{background:linear-gradient(180deg,#fffef9 0%,var(--paper) 55%,var(--paper-2) 100%);border-radius:10px;padding:16px;margin-bottom:12px;border:1.5px solid rgba(15,46,36,.12);box-shadow:0 1px 0 rgba(255,255,255,.8) inset,0 4px 0 rgba(15,46,36,.1),0 10px 22px rgba(15,46,36,.12)}
 .ae-card p{font-size:14.5px;margin:0 0 8px}
-.ae-eyebrow{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#7a5721;display:block;margin-bottom:4px}
+.ae-eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#7a5721;display:block;margin-bottom:4px}
 .ae-muted{color:var(--ink-soft);font-size:13px}
 .ae-hero{text-align:center;padding:22px 10px 14px}
 .ae-hero h1{font-family:var(--display);font-size:1.75rem;color:var(--green-dark);line-height:1.15;margin:0}
@@ -97,10 +97,10 @@ function css() {
 .ae-sm{padding:10px 14px;font-size:12.5px}
 .ae-code-input{width:100%;padding:14px 12px;border:1.5px solid var(--line);border-radius:8px;font-family:var(--mono);font-size:1.4rem;letter-spacing:.2em;text-align:center;text-transform:uppercase;background:#fff;color:var(--green-dark);font-weight:700}
 .ae-input,.ae-select{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:8px;font-size:16px;background:#fff;color:var(--ink);font-family:var(--body)}
-.ae-label{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);display:block;margin:12px 0 4px}
+.ae-label{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);display:block;margin:12px 0 4px}
 .ae-erro{color:var(--red);font-size:13px;text-align:center;margin-top:8px;min-height:18px}
 .ae-emoji{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0 4px}
-.ae-emoji button{width:46px;height:46px;border-radius:10px;border:1.5px solid var(--line);background:#fffef9;font-size:23px;cursor:pointer;line-height:1}
+.ae-emoji button{width:46px;height:46px;min-width:46px;min-height:46px;flex:0 0 46px;padding:0;border-radius:10px;border:1.5px solid var(--line);background:#fffef9;font-size:23px;cursor:pointer;line-height:1}
 .ae-emoji button.on{border-color:var(--gold);box-shadow:0 0 0 3px rgba(220,174,91,.45)}
 /* Painel-telão */
 .ae-live{display:flex;flex-direction:column;gap:14px;min-height:calc(100vh - 92px);padding-bottom:6px}
@@ -111,7 +111,7 @@ function css() {
 .ae-placar{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .ae-pl{border-radius:12px;padding:10px 12px;text-align:center;border:1.5px solid rgba(15,46,36,.14);background:linear-gradient(180deg,#fffef9,var(--paper));box-shadow:0 4px 0 rgba(15,46,36,.1),0 8px 16px rgba(15,46,36,.1)}
 .ae-pl b{display:block;font-family:var(--display);font-size:2.2rem;line-height:1.05;color:var(--green-dark)}
-.ae-pl span{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft)}
+.ae-pl span{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft)}
 .ae-pl.aberto{border-color:var(--green-ok);background:linear-gradient(180deg,#f3faf6,#d8ebe0)}.ae-pl.aberto b{color:var(--green-ok)}
 .ae-pl.fechado{border-color:var(--red);background:linear-gradient(180deg,#fbf1ee,#f0d9d2)}.ae-pl.fechado b{color:var(--red)}
 .ae-barra{height:10px;border-radius:99px;background:#e4d6d0;overflow:hidden;border:1px solid rgba(15,46,36,.12)}
@@ -122,7 +122,7 @@ function css() {
 .ae-eq:active{transform:translateY(3px)}
 .ae-eq .av{font-size:26px;line-height:1}
 .ae-eq .nm{font-size:13.5px;font-weight:700;color:var(--green-dark);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;margin-top:4px}
-.ae-eq .ph{font-size:11px;color:var(--ink-soft);font-family:var(--mono);max-width:100%;margin-top:2px;line-height:1.3}
+.ae-eq .ph{font-size:12px;color:var(--ink-soft);font-family:var(--mono);max-width:100%;margin-top:2px;line-height:1.3}
 .ae-eq .sc{margin-top:auto;padding-top:6px;font-size:1.35rem;letter-spacing:.08em;line-height:1}
 .ae-eq.st-andamento{border-color:var(--gold);background:linear-gradient(180deg,#fff9ee 0%,#f3e4c4 100%)}
 .ae-eq.st-concluiu{border-color:var(--green-ok);background:linear-gradient(180deg,#f3faf6 0%,#d8ebe0 100%)}
@@ -140,7 +140,7 @@ function css() {
   .ae-eq{min-height:205px;border-radius:18px}.ae-eq .av{font-size:50px}.ae-eq .nm{font-size:20px}.ae-eq .ph{font-size:15px}.ae-eq .sc{font-size:2.4rem}
   .ae-pl b{font-size:3.6rem}.ae-pl span{font-size:13px}.ae-count{font-size:19px}.ae-brand-title{font-size:2rem}.ae-brand-name{font-size:13px}
 }
-@media(max-width:520px){.ae-pl b{font-size:1.7rem}.ae-pl span{font-size:9.5px}}
+@media(max-width:520px){.ae-pl b{font-size:1.7rem}.ae-pl span{font-size:12px}}
 /* Modais */
 .ae-modal-bg{position:fixed;inset:0;background:rgba(15,46,36,.45);display:flex;align-items:center;justify-content:center;z-index:2100;padding:18px}
 .ae-modal{background:linear-gradient(180deg,#fffef9 0%,var(--paper) 100%);border:1.5px solid rgba(15,46,36,.16);border-radius:12px;padding:20px 18px 16px;width:100%;max-width:360px;max-height:calc(100vh - 36px);overflow:auto;box-shadow:0 12px 32px rgba(15,46,36,.22);text-align:center}
@@ -148,13 +148,13 @@ function css() {
 .ae-modal .ae-btn{width:100%;margin-top:8px}
 .ae-modal .ae-label,.ae-modal .ae-select,.ae-modal .ae-input{text-align:left}
 .ae-codigo{font-family:var(--mono);font-size:2rem;font-weight:700;letter-spacing:.14em;color:var(--green-dark);margin:6px 0 4px}
-.ae-status{display:inline-block;margin:2px 0 10px;padding:3px 9px;border-radius:999px;font-family:var(--mono);font-size:10px;letter-spacing:.05em;text-transform:uppercase;background:rgba(44,99,73,.12);color:var(--green-ok);border:1px solid rgba(44,99,73,.25)}
+.ae-status{display:inline-block;margin:2px 0 10px;padding:3px 9px;border-radius:999px;font-family:var(--mono);font-size:12px;letter-spacing:.05em;text-transform:uppercase;background:rgba(44,99,73,.12);color:var(--green-ok);border:1px solid rgba(44,99,73,.25)}
 .ae-qr{width:220px;height:220px;margin:4px auto 10px;border-radius:12px;background:#fff;border:1.5px solid var(--line);padding:8px}
 .ae-qr svg{display:block;width:100%;height:100%}
-.ae-link{font-size:10.5px;color:var(--ink-soft);word-break:break-all;margin:6px 0 4px;font-family:var(--mono);line-height:1.35}
+.ae-link{font-size:12px;color:var(--ink-soft);word-break:break-all;margin:6px 0 4px;font-family:var(--mono);line-height:1.35}
 .ae-det{text-align:left;font-size:14.5px;margin-top:10px}
 .ae-det div{padding:8px 0;border-bottom:1px solid rgba(15,46,36,.1)}
-.ae-det b{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);display:block}
+.ae-det b{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);display:block}
 
 .ae-key{background:linear-gradient(180deg,#8b5cf6,#5b2fa8);color:#fff;border:1.5px solid #3e1f7a;box-shadow:0 4px 0 #3e1f7a,0 8px 14px rgba(62,31,122,.28)}
 .ae-key:active{transform:translateY(3px);box-shadow:0 1px 0 #3e1f7a}
@@ -217,7 +217,7 @@ function inicio(msg = '') {
     <button class="ae-btn ae-key ae-block" id="aeProf">🔒 Só o Professor tem a chave</button>
     <a class="ae-btn ae-ghost" href="./" style="align-self:center">← Operações de sala</a>
   </div>
-  <p class="ae-muted" style="margin-top:18px;font-size:11.5px;text-align:center">Simuladores interativos utilizados nas disciplinas de Fisiologia Humana do Prof. Dr. Mário César Nascimento ©</p>
+  <p class="ae-muted" style="margin-top:18px;font-size:12px;text-align:center">Simuladores interativos utilizados nas disciplinas de Fisiologia Humana do Prof. Dr. Mário César Nascimento ©</p>
 </div>`);
   $('aeEntrar').onclick = () => telaCodigo('');
   $('aeProf').onclick = () => modalProfessor();

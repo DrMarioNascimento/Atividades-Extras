@@ -119,3 +119,6 @@ dialog{max-height:92dvh;overflow:auto}
 .wide{width:100%}
 body[data-unit="2"]{--a:#ffb067;--b:#cf5a2a}
 body[data-unit="2"] .crest{background-image:url(escudos-musculo.webp);background-size:700% 100%;background-position-y:0}
+
+/* 27/12/2026: toque de 44 px (padrão das salas do Prisma) */
+header .brand{min-height:44px;min-width:44px;justify-content:center}

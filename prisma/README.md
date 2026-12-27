@@ -154,3 +154,20 @@ Usada em sala; o professor apontou que os controles e os números não estavam b
 Modelo e simplificações estão no topo de `fisiologia/operacao-sistema-muscular.js`: três grupos de fibras no lugar de centenas de unidades motoras, uma só frequência para todas, abalo em forma g(t) = (t/τ)·e^(1−t/τ) com τ de 78, 52 e 39 ms. Referências para a ordem de grandeza: recrutamento ordenado (Henneman, 1957) e, no vasto lateral, recrutamento até cerca de 85% da força máxima com disparo máximo de 37 a 50 por segundo (De Luca e Hostage, J Neurophysiol 2010); unidades lentas humanas chegam à força máxima por volta de 33 Hz (Macefield, Fuglevand e Bigland-Ritchie; J Physiol 2000). Os números do jogo são didáticos, não medidas.
 
 Conferido por `prisma/qa/test_operacao_muscular.py` em 390 e 320 px: os seis casos concluem com a resposta certa; só fibras rápidas, IIx antes das IIa, IIx num caso que não as admite, força fora do alvo, frequência baixa e frequência alta demais são barrados. Por enumeração, de 268 a 1.145 combinações dão a força certa em cada caso e só 4 a 40 respeitam a ordem. A camada da sala (cronômetro, cadeado da turma) foi trocada por funções vazias no teste.
+
+
+### Verificação geral dos jogos de sala (27/12/2026)
+
+Ciclo de medir, corrigir e medir de novo em todos os jogos de sala, pelo simulador de aula de cada um (telão, painel do professor e turma de robôs), com `prisma/qa/test_salas_sim.py`. O que se mede em cada tela: rolagem lateral, letra abaixo de 12 px, controle abaixo de 44 px e erro de página. Quem mediu também corrigiu. Não houve pessoas, sala real nem aparelho físico.
+
+| Jogo | Percurso no teste | O que puxava para baixo | Correção | Depois |
+|---|---|---|---|---|
+| Íon Race | Partida inteira (8 rodadas, 12 robôs), 447 telas | Nada | Só a assinatura do rodapé, de 11,5 para 12 px | Sem achados |
+| VAR do Coração, do Fôlego e do Músculo | Partida inteira (2 lances, 14 robôs), 228 a 237 telas cada | Botão PRISMA com 36 px; rodapé com 11,5 px | Botão com 44 px; rodapé com 12 px | Sem achados |
+| Chaveamento Muscular | Começo do campeonato (dura até 25 min), 147 telas | Botão "PRISMA × MUSCULAR" com 30 px; 13 tamanhos de letra entre 9,9 e 11,8 px (placar, etiquetas, rodapé) | Botão com 44 px; letras em 12 px | Sem achados |
+| OSTEON | Até a quinta de 5 missões, 471 telas | 42 tamanhos de letra entre 9,6 e 11,7 px; "Voltar ao PRISMA" com 15 a 33 px; abas recolhíveis com 19 a 37 px; "Ver osso", "Expulsar da sala", tela cheia e "Sair" abaixo de 44 px | Letras em 12 px; botões, seletores e abas recolhíveis com 44 px | Sem achados |
+| 16 Operações Lab (as do simulador das Operações) | Entrada da turma e começo da missão, 71 telas cada | Três rótulos da camada de sala entre 9,5 e 11 px; link "← Operações de sala" com 15 px; símbolos da entrada com 40 px | Rótulos em 12 px; link e símbolos com 44 e 46 px | Sem achados nas 16 |
+| 6 Operações antigas (escape) | Só a primeira tela, em 390 e 320 px | Alvéolo Seguro com 35 tamanhos entre 8 e 11 px; campos com 38 px; link de voltar com 15 a 20 px | Letras em 12 px; campos, botões e link com 44 px | Sem achados na primeira tela |
+| TR Lab da sala | Percurso inteiro com sala sintética (seção acima) | Ver seção acima | Ver seção acima | Sem achados |
+
+Limites desta verificação: é a parte técnica (ficha C2 do guia de escalas: tela, toque, leitura, fluxo sem erro). A jogabilidade por jogador (C1) e a régua de produção (D) pedem pessoas jogando e não foram aplicadas. No Chaveamento, no OSTEON e nas Operações o teste não chega ao fim da partida. Os robôs do simulador não erram como aluno. Login docente, Firebase, QR, som e aparelho físico ficaram de fora.
