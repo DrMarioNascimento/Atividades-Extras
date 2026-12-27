@@ -285,7 +285,9 @@ function render(state){
  const head='<div class="spread"><h2>'+E.labels[f]+(homeTeam?' · '+(f==='theme'?'':badge(homeTeam)+' · ')+(s.round+1)+'/'+s.cfg.n:'')+'</h2><span class="clock"></span></div><progress max="1" aria-label="Tempo restante"></progress>'
  let body=''
  if(f==='election')body='<p>Sem voto em si mesmo. Empate entre líderes ou falta de quórum leva a sorteio. '+s.done+'/'+s.count+' votos.</p>'+(player?'':teams())
- else if(f==='theme')body='<div class="attack">'+badge(homeTeam,'heroClub')+'<div>'+tag('Atacante da rodada')+'<strong>Capitão · '+esc(homeTeam.names[0])+'</strong><p>Escolham o tema e preparem a encenação.</p></div></div>'+(player?'<p>Seu capitão · '+esc(team.names[0])+' · Suplente · '+esc(team.names[1]||'Sem suplente')+'</p>':teams())
+ else if(f==='theme')body='<div class="attack">'+badge(homeTeam,'heroClub')+'<div>'+tag('Atacante da rodada')+'<strong>Capitão · '+esc(homeTeam.names[0])+'</strong><p>Escolham o tema e preparem a encenação.</p></div></div>'+(player?
+  (s.round===0&&me.electionVote!==undefined?'<p class="hint">Seu voto · '+(me.electionVote?esc(me.electionVote):'não registrado')+'<br>'+(team.lottery?'Sorteio por empate ou falta de quórum.':'Resultado da votação da equipe.')+'</p>':'')+
+  '<p>Seu capitão · '+esc(team.names[0])+' · Suplente · '+esc(team.names[1]||'Sem suplente')+'</p>':teams())
  else if(f==='feedback')body=replay(s.log.at(-1),s.log.length-1)+'<div class="teams">'+s.teams.map((t,i)=>'<div class="tile squad">'+badge(t,'scoreClub')+'<br>'+t.score+' pts <b>'+signed(s.log.at(-1).delta[i])+'</b><br>'+(i===s.home?'Atacante':verdict(s.log.at(-1).verdict[i]))+'</div>').join('')+'</div>'
  else body=tag(s.topic)+'<h2 class="question">'+s.q+'</h2>'+(s.phrase?'<div class="visual"><canvas class="mesh" width="400" height="400" aria-hidden="true"></canvas><div class="quote">'+s.phrase+'</div></div>':'')+
  (f==='vote'?'<p>'+s.done+' / '+(s.count-homeTeam.names.length)+' votos · '+(own?'Aguarde o VAR.':'Gol = verdadeira · Bola Fora = falsa. Julgue a frase. Se o time errar, o ponto vai ao atacante.')+'</p>':

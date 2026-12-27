@@ -4,8 +4,8 @@
   const lab = window.OPERACOES_NOVAS[document.body.dataset.operacao];
   const select = $('case-select');
   lab.casos.forEach((c, i) => select.add(new Option(c[0], String(i))));
-  let caso, ativo = 0, intervalo = null, fim = 0;
-  const stop = () => { clearInterval(intervalo); intervalo = null; };
+  let caso, ativo = 0;
+  const stop = () => window.relogioOperacao.parar();
   window.toggleTimerInput = () => { $('timer-input-wrapper').hidden = $('timer-select').value !== 'on'; };
   function relogio(fase) {
     stop();
@@ -13,13 +13,8 @@
     box.classList.toggle('hidden', $('timer-select').value !== 'on');
     if ($('timer-select').value !== 'on') return;
     const tempo = Math.max(10, Math.min(300, Number.parseInt($('custom-time').value, 10) || 45));
-    fim = Date.now() + tempo * 1000;
-    const tick = () => {
-      const restante = Math.max(0, Math.ceil((fim - Date.now()) / 1000));
-      $('countdown-' + fase).textContent = restante;
-      if (!restante) falhar('O tempo desta fase terminou. Reinicie para tentar novamente.');
-    };
-    tick(); intervalo = setInterval(tick, 250);
+    window.relogioOperacao.iniciar(fase, tempo, () =>
+      falhar('O tempo desta fase terminou. Reinicie para tentar novamente.'));
   }
   function falhar(msg) {
     stop(); if (!ativo) return;
@@ -41,7 +36,12 @@
       const b = document.createElement('button'); b.type = 'button'; b.className = 'opcao'; b.textContent = caso[base + 1 + i];
       b.addEventListener('click', () => {
         if (ativo !== fase) return;
-        if (i !== 0) { falhar('Essa escolha não resolve o desafio. Converse com a equipe e reinicie para tentar novamente.'); return; }
+        if (i !== 0) {
+          b.classList.add('incorreta');
+          falhar('Você escolheu “' + b.textContent + '”. Revise o raciocínio. ' +
+            caso[base + 4] + ' Converse com a equipe e toque em Iniciar para tentar novamente.');
+          return;
+        }
         stop(); $('retorno-' + fase).textContent = caso[base + 4];
         opcoes.querySelectorAll('button').forEach(button => button.disabled = true);
         b.classList.add('certa');

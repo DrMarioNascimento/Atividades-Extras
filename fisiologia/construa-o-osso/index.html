@@ -3291,7 +3291,8 @@ body[data-mode='construtor'] {
   min-height: 36px;
 }
 .play .sequence button {
-  min-width: 0;
+  min-width: 44px;
+  min-height: 44px;
 }
 .play .actioncard[aria-pressed='true']::after {
   top: auto;
@@ -6523,11 +6524,15 @@ window.OsteonNet = (() => {
       return () => clearInterval(t);
     }
     function observe(c, kind, cb) {
-      return watch(c, (x) =>
-        cb(
-          !x ? null : kind === 'host' ? x.s : kind === 'public' ? E.publicView(x.s) : E.privateView(x.s, uid)
-        )
-      );
+      // No ensaio, pedidos e presença usam o mesmo armazenamento da sala.
+      // Redesenhar só quando a revisão mudar preserva o foco de quem está decidindo.
+      let lastRevision;
+      return watch(c, (x) => {
+        const revision = x?.s?.revision ?? null;
+        if (revision === lastRevision) return;
+        lastRevision = revision;
+        cb(!x ? null : kind === 'host' ? x.s : kind === 'public' ? E.publicView(x.s) : E.privateView(x.s, uid));
+      });
     }
     function requests(c, cb) {
       let seen = new Set();
@@ -7838,7 +7843,7 @@ window.OsteonNet = (() => {
   ${quickTray(v)}
   ${b.piece && b.piece !== 'pass' ? `<div><b>${esc(desc)}</b> · ${b.zone ? zoneName(b.zone) : 'Toque no osso ou escolha abaixo.'}</div>${zoneButtons(b.zone)}` : ''}
   ${t.bonus > 0 && full.piece !== 'pass' ? `<div class="row">${full.extra ? btn(editingExtra ? 'Editar primeiro' : 'Editar segundo', 'switchExtra') : ''}${btn(full.extra ? 'Remover extra' : 'Usar encaixe extra (' + t.bonus + ')', 'extra', '', !full.piece || !full.zone)}${full.extra ? `<small>1º ${labelPiece(full.piece)} · ${zoneName(full.zone)}<br>2º ${labelPiece(full.extra.piece)} · ${zoneName(full.extra.zone)}</small>` : ''}</div>` : ''}
-  ${completeStep('build') && plan.fit ? `<div class="notice ${plan.fit.ok ? '' : 'error'}">${plan.fit.ok ? 'Com as cartas atuais, o encaixe é possível. ' + (plan.fit.second ? 'Inclui o extra.' : '') : esc(plan.fit.msg)}</div>` : '<small>A ordem é matriz, minerais, remodelação, articulação e encaixe. O ajuste fisiológico vem depois.</small>'}
+  ${completeStep('build') && plan.fit ? `<div class="notice ${plan.fit.ok ? '' : 'error'}">${plan.fit.ok ? 'Com as cartas atuais, o encaixe é possível. ' + (plan.fit.second ? 'Inclui o extra.' : '') : esc(plan.fit.msg) + ' Confira a região e os materiais previstos. Se não houver encaixe, escolha “Reservar peças”.'}</div>` : '<small>A ordem é matriz, minerais, remodelação, articulação e encaixe. O ajuste fisiológico vem depois.</small>'}
  </div>`;
   }
   function responseStep(v, trialRun) {
@@ -8051,7 +8056,7 @@ window.OsteonNet = (() => {
           'private',
           (v) => {
             pv = v;
-            if (pv && pub && pv.round === pub.round && pv.phase === pub.phase) renderStudent();
+            if (pv && pub && pv.round === pub.round && pv.phase === pub.phase && (!trial || pv.revision === pub.revision)) renderStudent();
           },
           (e) => status(N.err(e), true)
         )
@@ -8062,7 +8067,7 @@ window.OsteonNet = (() => {
           'public',
           (v) => {
             pub = v;
-            if (pv && pub && pv.round === pub.round && pv.phase === pub.phase) renderStudent();
+            if (pv && pub && pv.round === pub.round && pv.phase === pub.phase && (!trial || pv.revision === pub.revision)) renderStudent();
           },
           (e) => status(N.err(e), true)
         )

@@ -52,6 +52,8 @@ function begin(s,t){
  set(s,'theme',t)
 }
 function elect(s){
+ // Guardar o voto só no estado do participante, antes de limpar as escolhas da fase.
+ for(const p of all(s))p.electionVote=s.people[p.pick]?.name??null
  for(const team of s.teams){
   let votes=team.ids.map(k=>s.people[k].pick).filter(v=>v!=null)
   team.lottery=votes.length<=team.ids.length/2
@@ -217,7 +219,7 @@ export function personal(s,p){
  const attacking=team===s.home
  const mission=attacking&&s.phase==='act'?{phrase:card(s).a[s.chosen],truth:valid(s,s.chosen),fallback:s.fallback}:null
  const marks=attacking&&s.phase==='prepare'?s.perm.map(i=>valid(s,i)):[]
- return {mission,marks,name,team,history,review:p.review||'',exit:p.exit||[],seq:s.seq,opts,pick:p.pick??null,selected:opts.find(([v])=>v===p.pick)?.[1]||'',
+ return {mission,marks,name,team,history,electionVote:p.electionVote,review:p.review||'',exit:p.exit||[],seq:s.seq,opts,pick:p.pick??null,selected:opts.find(([v])=>v===p.pick)?.[1]||'',
   suggestions:s.phase==='prepare'&&team===s.home?opts.map(([j])=>home(s).ids.filter(k=>s.people[k].pick===j).length):[]}
 }
 export function challenge(unit,k,stage){

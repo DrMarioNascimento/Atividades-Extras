@@ -146,7 +146,10 @@ export async function host(c,uid,onState,fail){
           if(!stale&&E.control(s,cmd,clock(),arg)){
             changed=true
             if(['accept','retry'].includes(cmd))views.set(arg.slice(2),s.people[arg]);else shared=true
-            if(!['out','lock','mode','time','penalty','accept','retry'].includes(cmd))for(const [key,p] of Object.entries(s.people))views.set(key.slice(2),p)
+            // Durante o jogo, retirar alguém muda a sequência e pode trocar o capitão
+            // ou invalidar votos. Todos precisam receber suas opções atualizadas.
+            const removedFromLobby=cmd==='out'&&s.phase==='lobby'
+            if(!removedFromLobby&&!['lock','mode','time','penalty','accept','retry'].includes(cmd))for(const [key,p] of Object.entries(s.people))views.set(key.slice(2),p)
             if(cmd==='out')views.set(arg.slice(2),s.people[arg]||{out:true})
           }
         }

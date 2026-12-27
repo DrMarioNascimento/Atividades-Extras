@@ -3,7 +3,6 @@
   if (!L) return;
 
   let activeCase = null;
-  let timerInterval = null;
   let timeLeft = 45;
   let timerEnabled = false;
   let missionCompleted = false;
@@ -108,31 +107,16 @@
   };
 
   function startTimer(phaseNum, onExpire) {
-    clearInterval(timerInterval);
-    const timerBox = $('timer-box-' + phaseNum);
-    const countdownEl = $('countdown-' + phaseNum);
-    timerBox.classList.remove('hidden');
-    countdownEl.innerText = timeLeft;
-    let rem = timeLeft;
-    timerInterval = setInterval(() => {
-      rem--;
-      countdownEl.innerText = rem;
-      if (rem <= 0) {
-        clearInterval(timerInterval);
-        onExpire();
-      }
-    }, 1000);
+    window.relogioOperacao.iniciar(phaseNum, timeLeft, onExpire);
   }
 
   function failMission(reasonText) {
-    clearInterval(timerInterval);
+    window.relogioOperacao.parar();
     updateATPDisplay(0);
     $('global-status').innerText = 'MISSÃO FALHOU';
     $('global-status').style.color = 'var(--danger)';
     showModal('failure', '🔒', 'Cadeado Fechado: Missão Não Cumprida', '<strong>Diagnóstico:</strong><br>' + reasonText);
-    document.querySelectorAll('input, select, button').forEach(el => {
-      if (!['case-select', 'timer-select', 'custom-time', 'modal-btn'].includes(el.id)) el.disabled = true;
-    });
+    window.travarOperacao();
   }
 
   function checkPhase(phaseIndex) {
@@ -169,13 +153,7 @@
     $('global-status').style.color = 'var(--warning)';
     $('phase-1-card').classList.remove('hidden');
     $('phase-2-card').classList.add('hidden');
-    $('phase-1-card').style.opacity = '1';
-    $('phase-2-card').style.opacity = '1';
-    $('lock-1').className = 'padlock-status locked';
-    $('lock-1').innerText = 'Cadeado Fechado';
-    $('lock-2').className = 'padlock-status locked';
-    $('lock-2').innerText = 'Cadeado Fechado';
-    document.querySelectorAll('input, select, button').forEach(el => el.disabled = false);
+    window.prepararOperacao();
     $('p1-objective').innerHTML = '<strong>' + activeCase.title + '</strong><br><br>' + activeCase.desc +
       '<br><br><em>Urgência:</em> ' + (timerEnabled
         ? ('Cronômetro ativo com <strong>' + timeLeft + 's</strong> por fase.')
@@ -189,7 +167,7 @@
   };
 
   window.validatePhase1 = function () {
-    clearInterval(timerInterval);
+    window.relogioOperacao.parar();
     const err = checkPhase(0);
     if (err) {
       updateATPDisplay(20);
@@ -198,14 +176,14 @@
     }
     $('lock-1').className = 'padlock-status unlocked';
     $('lock-1').innerText = 'Cadeado Aberto';
-    $('phase-1-card').style.opacity = '0.6';
+    window.travarOperacao(1);
     $('phase-2-card').classList.remove('hidden');
     setTimeout(() => updateLabPreview(1), 40);
     if (timerEnabled) startTimer(2, () => { if (!missionCompleted) failMission('Tempo esgotado na Fase 2.'); });
   };
 
   window.validatePhase2 = function () {
-    clearInterval(timerInterval);
+    window.relogioOperacao.parar();
     const err = checkPhase(1);
     if (err) {
       updateATPDisplay(15);
@@ -215,7 +193,7 @@
     missionCompleted = true;
     $('lock-2').className = 'padlock-status unlocked';
     $('lock-2').innerText = 'Cadeado Aberto';
-    $('phase-2-card').style.opacity = '0.6';
+    window.travarOperacao(2);
     $('global-status').innerText = 'Sucesso Total';
     $('global-status').style.color = 'var(--success)';
     showModal('success', '🏆', 'Parabéns! Missão concluída',

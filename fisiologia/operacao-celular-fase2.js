@@ -1,5 +1,4 @@
 let activeCase = null;
-let timerInterval = null;
 let timeLeft = 45;
 let timerEnabled = false;
 let currentATP = 100;
@@ -63,7 +62,7 @@ function initLabSession() {
   document.getElementById('global-status').style.color = 'var(--warning)';
   document.getElementById('phase-1-card').classList.remove('hidden');
   document.getElementById('phase-2-card').classList.add('hidden');
-  document.querySelectorAll('input, select, button').forEach(el => el.disabled = false);
+  window.prepararOperacao();
   document.getElementById('p1-objective').innerHTML = '<strong>' + activeCase.title + '</strong><br><br>' + activeCase.desc;
   document.getElementById('slider-atpase').value = 50;
   document.getElementById('slider-glut4').value = 50;
@@ -72,27 +71,15 @@ function initLabSession() {
   else document.getElementById('timer-box-1').classList.add('hidden');
 }
 function startTimer(phaseNum, onExpire) {
-  clearInterval(timerInterval);
-  let timerBox = document.getElementById('timer-box-' + phaseNum);
-  let countdownEl = document.getElementById('countdown-' + phaseNum);
-  timerBox.classList.remove('hidden');
-  countdownEl.innerText = timeLeft;
-  let rem = timeLeft;
-  timerInterval = setInterval(() => {
-    rem--;
-    countdownEl.innerText = rem;
-    if (rem <= 0) { clearInterval(timerInterval); onExpire(); }
-  }, 1000);
+  window.relogioOperacao.iniciar(phaseNum, timeLeft, onExpire);
 }
 function failMission(reasonText) {
-  clearInterval(timerInterval);
+  window.relogioOperacao.parar();
   updateATPDisplay(0);
   document.getElementById('global-status').innerText = 'MISSÃO FALHOU';
   document.getElementById('global-status').style.color = 'var(--danger)';
   showModal('failure', '🔒', 'Cadeado Fechado: Missão Não Cumprida', '<strong>Diagnóstico:</strong><br>' + reasonText);
-  document.querySelectorAll('input, select, button').forEach(el => {
-    if (!['case-select', 'timer-select', 'custom-time', 'modal-btn'].includes(el.id)) el.disabled = true;
-  });
+  window.travarOperacao();
 }
 function updatePhase1Inputs() {
   let atpase = parseInt(document.getElementById('slider-atpase').value);
@@ -113,7 +100,7 @@ function updatePhase1Inputs() {
   ctx.stroke();
 }
 function validatePhase1() {
-  clearInterval(timerInterval);
+  window.relogioOperacao.parar();
   let atpase = parseInt(document.getElementById('slider-atpase').value);
   if (Math.abs(atpase - activeCase.targetATPase) > 15) {
     updateATPDisplay(20);
@@ -121,7 +108,7 @@ function validatePhase1() {
   } else {
     document.getElementById('lock-1').className = 'padlock-status unlocked';
     document.getElementById('lock-1').innerText = 'Cadeado Aberto';
-    document.getElementById('phase-1-card').style.opacity = '0.6';
+    window.travarOperacao(1);
     document.getElementById('phase-2-card').classList.remove('hidden');
     setTimeout(() => { updatePhase2Preview(); }, 50);
     if (timerEnabled) startTimer(2, () => { if (!missionCompleted) failMission('Tempo esgotado na Fase 2.'); });
@@ -164,7 +151,7 @@ function updatePhase2Preview() {
   ctx.stroke();
 }
 function validatePhase2() {
-  clearInterval(timerInterval);
+  window.relogioOperacao.parar();
   let stim = parseInt(document.getElementById('slider-stim').value);
   let na = parseInt(document.getElementById('slider-na').value);
   let k = parseInt(document.getElementById('slider-k').value);
@@ -175,7 +162,7 @@ function validatePhase2() {
     missionCompleted = true;
     document.getElementById('lock-2').className = 'padlock-status unlocked';
     document.getElementById('lock-2').innerText = 'Cadeado Aberto';
-    document.getElementById('phase-2-card').style.opacity = '0.6';
+    window.travarOperacao(2);
     document.getElementById('global-status').innerText = 'Sucesso Total';
     document.getElementById('global-status').style.color = 'var(--success)';
     showModal('success', '🏆', 'Parabéns! Eletrofisiologia Validada', 'O estudo de caso para <strong>' + activeCase.title + '</strong> foi concluído com êxito.<br><br><img src="../assets/icons/locks/open-white.png" alt="" aria-hidden="true" style="display:inline-block;width:2.1em;height:2.1em;max-width:none;object-fit:contain;vertical-align:middle;flex-shrink:0"> <strong>Cadeado Aberto!</strong> Cinética de canais dependentes de voltagem, limiar e repolarização validados.');

@@ -296,7 +296,7 @@ html.tv main{width:min(96vw,2300px)}
 .avatars button{min-width:0;min-height:42px;font-size:22px}
 .avatars button.taken,.avatars button:disabled{opacity:.28;filter:grayscale(1);cursor:not-allowed}
 .good{color:#7dffb0}
-/* 8 colunas também no celular, para caber as 40 figurinhas numa tela */
-#app.panel .avatars,.avatars{grid-template-columns:repeat(8,1fr);gap:5px}
-#app.panel .avatars button,.avatars button{min-height:40px;font-size:20px}
+/* Reduzir as colunas antes de encolher o alvo de toque. */
+#app.panel .avatars,.avatars{grid-template-columns:repeat(auto-fit,minmax(44px,1fr));gap:5px}
+#app.panel .avatars button,.avatars button{min-height:44px;font-size:20px}
 .avatars [aria-pressed=true]:after{font-size:10px;right:-2px;bottom:-4px;padding:1px 3px}

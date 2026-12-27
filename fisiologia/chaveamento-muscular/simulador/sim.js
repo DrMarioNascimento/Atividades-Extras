@@ -24,7 +24,10 @@ function handle(m,src){
     if(m.op==='request'){
       const q=m.args.m;uids.add(m.u)
       if(q.cmd==='enter'){const err=E.enter(S,m.u,q,now());lastErr[m.u]=err||''}
-      else if(q.cmd==='pick'){const p=S.people[E.idFor(m.u)];if(p)E.answer(S,m.u,q,now())}
+      else if(q.cmd==='pick'||q.cmd==='reaction'){
+        const p=S.people[E.idFor(m.u)]
+        if(p)E.answer(S,m.u,q,now())
+      }
       else if(q.cmd==='ping'&&S.people[E.idFor(m.u)])S.people[E.idFor(m.u)].last=now()
       reply(true);push();return
     }

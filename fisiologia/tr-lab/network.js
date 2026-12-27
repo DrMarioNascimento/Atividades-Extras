@@ -80,12 +80,12 @@ export async function publish(code,rev,stats){
     if(s.rev===rev && s.phase!=='closed') tx.set(pub(code),{...s,stats})
   })
 }
-export async function check(code){
+export async function check(code,{readOnly=false}={}){
   if (!CODE.test(code)) throw Error('Informe os cinco caracteres da sala.')
   const meta=(await getDocFromServer(room(code,adb))).data()
   if(!isRoom(meta)) throw Error('Sala do TR Lab não encontrada.')
   const state=(await getDocFromServer(doc(adb,path(code)+'/pub/tr'))).data()
-  if(!state||state.phase==='closed')throw Error('Esta sala já foi encerrada.')
+  if(!state||(!readOnly&&state.phase==='closed'))throw Error('Esta sala já foi encerrada.')
   return state
 }
 function watch(key,fn,fail){
@@ -94,6 +94,11 @@ function watch(key,fn,fail){
   },fail)
 }
 export const watchPublic=(code,fn,fail)=>watch(path(code)+'/pub/tr',fn,fail)
+export async function ownReceipt(code){
+  const uid=anon.currentUser?.uid
+  if(!CODE.test(code)||!validUID(uid))return null
+  return (await getDocFromServer(doc(adb,path(code)+'/visoes/'+uid))).data()
+}
 export const watchReceipt=(code,uid,fn,fail)=>watch(path(code)+'/visoes/'+uid,fn,fail)
 export async function post(code,uid,msg){
   if(!CODE.test(code)||anon.currentUser?.uid!==uid) throw Error('Entre na sala novamente.')

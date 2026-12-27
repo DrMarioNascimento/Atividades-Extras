@@ -1,5 +1,4 @@
 let activeCase = null;
-let timerInterval = null;
 let timeLeft = 45;
 let timerEnabled = false;
 let currentATP = 100;
@@ -45,7 +44,7 @@ function initLabSession() {
   document.getElementById('global-status').style.color = 'var(--warning)';
   document.getElementById('phase-1-card').classList.remove('hidden');
   document.getElementById('phase-2-card').classList.add('hidden');
-  document.querySelectorAll('input, select, button').forEach(el => el.disabled = false);
+  window.prepararOperacao();
   document.getElementById('p1-objective').innerHTML = '<strong>Cenário Selecionado:</strong> ' + activeCase.title + '<br>' + activeCase.desc + '<br><em>Urgência:</em> ' + (timerEnabled ? ('Cronômetro ativo com limite de <strong>' + timeLeft + 's</strong> por fase!') : 'Modo de análise livre ativado.');
   document.getElementById('slider-t1').value = 0;
   document.getElementById('slider-t2a').value = 0;
@@ -55,27 +54,15 @@ function initLabSession() {
   else document.getElementById('timer-box-1').classList.add('hidden');
 }
 function startTimer(phaseNum, onExpire) {
-  clearInterval(timerInterval);
-  let timerBox = document.getElementById('timer-box-' + phaseNum);
-  let countdownEl = document.getElementById('countdown-' + phaseNum);
-  timerBox.classList.remove('hidden');
-  countdownEl.innerText = timeLeft;
-  let currentRemaining = timeLeft;
-  timerInterval = setInterval(() => {
-    currentRemaining--;
-    countdownEl.innerText = currentRemaining;
-    if (currentRemaining <= 0) { clearInterval(timerInterval); onExpire(); }
-  }, 1000);
+  window.relogioOperacao.iniciar(phaseNum, timeLeft, onExpire);
 }
 function failMission(reasonText) {
-  clearInterval(timerInterval);
+  window.relogioOperacao.parar();
   updateATPDisplay(0);
   document.getElementById('global-status').innerText = 'MISSÃO FALHOU';
   document.getElementById('global-status').style.color = 'var(--danger)';
   showModal('failure', '🔒', 'Cadeado Fechado: Missão Não Cumprida', '<strong>Diagnóstico Operacional:</strong><br>' + reasonText);
-  document.querySelectorAll('input, select, button').forEach(el => {
-    if (el.id !== 'case-select' && el.id !== 'timer-select' && el.id !== 'custom-time' && el.id !== 'modal-btn') el.disabled = true;
-  });
+  window.travarOperacao();
 }
 function updateRawInputs() {
   let t1 = parseInt(document.getElementById('slider-t1').value);
@@ -101,7 +88,7 @@ function drawCanvasP1(force) {
   ctx.beginPath(); ctx.moveTo(0, canvas.height); ctx.lineTo(canvas.width, currentY); ctx.stroke();
 }
 function validatePhase1() {
-  clearInterval(timerInterval);
+  window.relogioOperacao.parar();
   let t1 = parseInt(document.getElementById('slider-t1').value);
   let t2x = parseInt(document.getElementById('slider-t2x').value);
   let force = Math.round((t1 * 0.4) + (parseInt(document.getElementById('slider-t2a').value) * 0.7) + (t2x * 1.3));
@@ -114,7 +101,7 @@ function validatePhase1() {
   } else {
     document.getElementById('lock-1').className = 'padlock-status unlocked';
     document.getElementById('lock-1').innerText = 'Cadeado Aberto';
-    document.getElementById('phase-1-card').style.opacity = '0.6';
+    window.travarOperacao(1);
     document.getElementById('phase-2-card').classList.remove('hidden');
     updatePhase2Preview();
     if (timerEnabled) startTimer(2, () => { if (!missionCompleted) failMission('TEMPO ESGOTADO na Fase 2.'); });
@@ -159,7 +146,7 @@ function drawClassicCurves(freq) {
   ctx.stroke();
 }
 function validatePhase2() {
-  clearInterval(timerInterval);
+  window.relogioOperacao.parar();
   let freq = parseInt(document.getElementById('slider-freq').value);
   const minFreq = activeCase.minFreq || 38;
   if (freq < minFreq) {
@@ -169,7 +156,7 @@ function validatePhase2() {
     missionCompleted = true;
     document.getElementById('lock-2').className = 'padlock-status unlocked';
     document.getElementById('lock-2').innerText = 'Cadeado Aberto';
-    document.getElementById('phase-2-card').style.opacity = '0.6';
+    window.travarOperacao(2);
     document.getElementById('global-status').innerText = 'Sucesso Total';
     document.getElementById('global-status').style.color = 'var(--success)';
     showModal('success', '🏆', 'Parabéns! Missão Concluída com Sucesso', 'O protocolo para <strong>' + activeCase.title + '</strong> foi validado.<br><br><img src="../assets/icons/locks/open-white.png" alt="" aria-hidden="true" style="display:inline-block;width:2.1em;height:2.1em;max-width:none;object-fit:contain;vertical-align:middle;flex-shrink:0"> <strong>Cadeado Aberto e Caso Salvo!</strong>');

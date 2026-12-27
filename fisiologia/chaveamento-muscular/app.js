@@ -8,6 +8,8 @@ import {codeSVG} from './qr.js'
 
 const $=s=>document.querySelector(s),app=$('#app'),pop=$('#pop'),context=$('#context')
 const params=new URLSearchParams(location.search)
+// Cada quadro de ensaio deve voltar ao seu participante ao recarregar.
+const rehearsal=SIM?'&sim&u='+encodeURIComponent(params.get('u')||'x'):''
 let mode='home',S=null,P=null,uid='',code='',host=null,clock=Date.now,icon=-1,staged=-1,pending='',lastKey='',tab='summary',viewStops=[],joined=false,teacherBusy=false,qr='',lastHostAt=0,noticeTimer,choiceKey='',reaction=null,ac=null,leaving=false,lastHeartbeat=0
 const h=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const button=(action,text,cls='',attrs='')=>`<button type="button" data-do="${action}" class="${cls}" ${attrs}>${text}</button>`
@@ -118,7 +120,7 @@ function estimate(){
 function waitPage(text){page('narrow panel stack',`<h1>Chaveamento Muscular</h1><p role="status">${h(text)}</p>${back()}`,'waiting')}
 async function lead(c){
  code=c;qr='';mode='host';context.textContent='Professor · '+code
- try{host=await N.host(code,uid,(state,now)=>{S=state;clock=now;if(leaving&&(state.paused||state.phase==='end')){host?.close();location.href='./';return}render()},fail);save('host',code);history.replaceState(null,'','?professor='+code);N.watchTelao(code,t=>{telaoAt=t;if(S&&S.phase==='lobby'&&mode==='host')render()},()=>{});setInterval(()=>{if(S&&S.phase==='lobby'&&mode==='host'&&S.cfg.display==='ambos')render()},15000)}
+ try{host=await N.host(code,uid,(state,now)=>{S=state;clock=now;if(leaving&&(state.paused||state.phase==='end')){host?.close();location.href='./';return}render()},fail);save('host',code);history.replaceState(null,'','?professor='+code+rehearsal);N.watchTelao(code,t=>{telaoAt=t;if(S&&S.phase==='lobby'&&mode==='host')render()},()=>{});setInterval(()=>{if(S&&S.phase==='lobby'&&mode==='host'&&S.cfg.display==='ambos')render()},15000)}
  catch(e){setup();throw e}
 }
 function stopWatching(){for(const stop of viewStops)stop();viewStops=[]}
@@ -130,7 +132,7 @@ async function connect(c,screen=false){
   context.textContent=(screen?'Telão · ':'Sala ')+code
   if(screen){const ping=()=>N.beacon(code).catch(()=>{});ping();setInterval(ping,20000)}
   document.documentElement.classList.toggle('tv',!!screen)
-  history.replaceState(null,'',screen?'?telao='+code:'?sala='+code)
+  history.replaceState(null,'',(screen?'?telao=':'?sala=')+code+rehearsal)
   let subscribed=false
   viewStops.push(N.watch(N.pub(code),state=>{
    if(!state)return
@@ -259,7 +261,9 @@ function stageHTML(){
  const s=projection(),n=s.stage+1
  return `<section class="panel stack"><div class="between">${eyebrow('Rodada '+n+' concluída')}<span class="trophy" aria-hidden="true">✦</span></div><h1>O campeonato continua</h1><p>${s.cfg.format==='repechage'?'A primeira derrota leva à repescagem; a segunda encerra a disputa pelo título. Acompanhe abaixo o caminho das equipes.':'As equipes seguem disputando o título e as demais colocações.'}</p>${matchesHTML()}${waitsHTML(s.stages.at(-1)?.waits)}${teamsOverview(s)}<p class="small">Acertos e oportunidades da rodada definem a proporção. A questão extra e o critério efetivamente usado aparecem nos confrontos.</p>${mode!=='host'?'<div class="banner">Aguarde o professor iniciar a próxima rodada.</div>':''}</section>`
 }
-function summaryMetrics(p){return `<div class="metric-grid"><div class="metric"><strong>${p.hits}</strong><span>acertos em ${p.answered} envios</span></div><div class="metric"><strong>${p.answered-p.hits}</strong><span>respostas incorretas</span></div><div class="metric"><strong>${p.missing}</strong><span>sem resposta · ${p.total} oportunidades</span></div></div>${p.interrupted?`<p class="rule-note interruption">${p.interrupted} ${p.interrupted===1?'questão interrompida':'questões interrompidas'} pelo limite antes de você responder. Esse corte não entra como erro ou omissão, nem no total de oportunidades acima.</p>`:''}`}
+function summaryMetrics(p){
+ if(!p.total&&!p.interrupted)return '<p class="rule-note" role="status">Você terminou sem disputar uma questão. A sala encerrou antes de sua primeira oportunidade. Nenhum erro ou omissão foi registrado para você.</p>'
+ return `<div class="metric-grid"><div class="metric"><strong>${p.hits}</strong><span>acertos em ${p.answered} envios</span></div><div class="metric"><strong>${p.answered-p.hits}</strong><span>respostas incorretas</span></div><div class="metric"><strong>${p.missing}</strong><span>sem resposta · ${p.total} oportunidades</span></div></div>${p.interrupted?`<p class="rule-note interruption">${p.interrupted} ${p.interrupted===1?'questão interrompida':'questões interrompidas'} pelo limite antes de você responder. Esse corte não entra como erro ou omissão, nem no total de oportunidades acima.</p>`:''}`}
 function recordHTML(r){
  return `<details data-key="${h(r.key)}" class="review-item"><summary><strong>${r.interrupted?'◷':r.missing?'○':r.hit?'✓':'↺'}</strong> ${h(r.topic)} · etapa ${r.stage+1}${r.tie?' · desempate':''}${r.interrupted?' · interrompida':''}</summary><div><h3>${h(r.prompt)}</h3><span class="feedback-tag ${r.interrupted?'neutral':r.hit?'':'wrong'}">${r.interrupted?'Interrompida pelo limite':r.missing?'Sem resposta':r.hit?'Acerto':'Rever'}</span><p class="answer"><strong>${r.interrupted?'Registro':'Sua resposta'}:</strong> ${h(r.choice)}</p>${r.questionInterrupted?`<p class="small interruption">${r.interrupted?'O limite da partida interrompeu esta pergunta. Não conta como erro nem omissão.':'Sua resposta foi preservada; a pergunta foi interrompida pelo limite da partida.'}</p>`:''}<p class="answer"><strong>Resposta esperada:</strong> ${h(r.right)}</p><p class="answer">${h(r.explanation)}</p>${!r.hit&&!r.missing&&!r.interrupted?`<p class="small">${h(r.why)}</p>`:''}</div></details>`
 }

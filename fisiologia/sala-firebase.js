@@ -1,3 +1,4 @@
+import { pausarRelogio, pararRelogio, recuperarPartida, salvarPartida } from './operacao-sessao.js';
 const PARAM = new URLSearchParams(location.search);
 /* Ensaio local (?ensaio=1): usa sala-local.js em vez do Firebase; só em localhost ou dentro do /simulador. */
 const ENSAIO = PARAM.has('ensaio') && (['localhost', '127.0.0.1'].includes(location.hostname) || window.parent !== window);
@@ -92,6 +93,7 @@ function css() {
 .ae-ghost{background:transparent;color:var(--ink-soft);text-decoration:underline;text-underline-offset:3px;padding:8px 4px;font-size:12px;box-shadow:none}
 .ae-btn:active{transform:translateY(3px)}
 .ae-btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.ae-btn,.ae-select,.ae-input{min-height:44px}
 .ae-sm{padding:10px 14px;font-size:12.5px}
 .ae-code-input{width:100%;padding:14px 12px;border:1.5px solid var(--line);border-radius:8px;font-family:var(--mono);font-size:1.4rem;letter-spacing:.2em;text-align:center;text-transform:uppercase;background:#fff;color:var(--green-dark);font-weight:700}
 .ae-input,.ae-select{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:8px;font-size:16px;background:#fff;color:var(--ink);font-family:var(--body)}
@@ -682,10 +684,24 @@ function sairSemEncerrar() {
   paraTudo(); role = ''; tv = false;
   inicio('Você saiu do painel. A aula ' + c + ' continua aberta.');
 }
+function mostrarBalanco(itens) {
+  const linhas = itens.map(e => {
+    const fase = Math.min(CADEADOS, e.fase || 0);
+    return `<div class="ae-card"><b>${esc(e.nome)}</b>
+      <p>${esc(e.casoTitulo || 'Sem caso')} · ${esc(ROTULO[e.status] || 'Aguardando')}</p>
+      <p>${fase} de ${CADEADOS} cadeados abertos · Tentativas ${e.tentativas || 0} · Falhas ${e.falhas || 0}</p></div>`;
+  }).join('');
+  pintar(`${marca('Sala ' + code, 'Aula encerrada')}<div class="ae-section">
+    <h2>Balanço da aula</h2>${linhas || '<p>Nenhuma equipe registrada.</p>'}
+    <button class="ae-btn ae-primary ae-block" id="aeInicio">Voltar ao início</button></div>`);
+  $('aeInicio').onclick = () => inicio();
+}
 function encerrada() {
-  const c = code;
+  const mostrar = role === 'mestre' && !tv;
+  const itens = visiveis();
   paraTudo(); guardar(''); role = '';
-  inicio('A aula ' + c + ' foi encerrada.');
+  if (mostrar) mostrarBalanco(itens);
+  else inicio('A aula ' + code + ' foi encerrada.');
 }
 
 function instalarBotao(erroEnvio = false) {
@@ -698,9 +714,13 @@ function instalarBotao(erroEnvio = false) {
 }
 
 /* ---------- Equipe no laboratório ---------- */
-let rotuloEquipe = '';
+let rotuloEquipe = '', chavePartida = '', nomeEquipe = '';
 function iniciarEquipe(dados, primeira) {
   fecharGate();
+  nomeEquipe = dados?.nome || '';
+  chavePartida = `ae.partida.${LAB}.${code}.${auth.currentUser.uid}`;
+  ultimoEnvio = '';
+  inicioMs = dados?.inicioMs || 0;
   tentativas = dados?.tentativas || 0;
   falhas = dados?.falhas || 0;
   ultimoStatus = dados?.status || '';
@@ -717,6 +737,18 @@ function iniciarEquipe(dados, primeira) {
   }, () => encerradaEquipe());
   clearInterval(batidaId); batidaId = setInterval(batida, 20000);
   observarLab();
+  if (!primeira && !BOT) {
+    const salva = recuperarPartida(chavePartida, dados, iniciarOriginal);
+    if (salva) {
+      tentativas = salva.tentativas;
+      inicioMs = salva.inicioMs;
+      if (salva.tentativas === dados.tentativas && salva.fase === dados.fase && salva.status === dados.status) {
+        ultimoEnvio = JSON.stringify([estadoDaTela(), tentativas]);
+      }
+      enviar();
+    }
+    aplicarConfig();
+  }
   if (primeira) manual();
   if (BOT) simularBot();
 }
@@ -725,6 +757,8 @@ function iniciarEquipe(dados, primeira) {
 function estadoDaSala() {
   const eu = auth.currentUser?.uid;
   banido = !!eu && (room.banidos || []).includes(eu);
+  pausarRelogio(banido || room.pausada);
+  salvarEstado();
   if (banido) {
     bloqueado = true;
     pintar(`${marca('Sala ' + code, 'Você saiu da sala')}<div class="ae-section"><div class="ae-card"><p><b>O professor retirou você da sala.</b></p><p class="ae-muted">Só dá para voltar quando ele liberar sua volta.</p><div class="ae-erro" id="aeTentarMsg"></div></div><button class="ae-btn ae-gold ae-block" id="aeTentar">Tentar voltar</button></div>`);
@@ -748,10 +782,18 @@ async function batida() {
 }
 
 function encerradaEquipe() {
+  const ultimo = { ...estadoDaTela(), nome: nomeEquipe, tentativas, falhas };
+  pararRelogio();
+  pausarRelogio(false);
+  clearTimeout(envioTimer);
+  try { sessionStorage.removeItem(chavePartida); } catch {}
+  chavePartida = '';
   paraTudo(); guardar('');
   role = '';
-  pintar(`${marca('Sala ' + code, 'Aula encerrada')}<div class="ae-section"><div class="ae-card"><p>O professor encerrou a aula. O que a equipe fez até aqui já foi registrado.</p></div><button class="ae-btn ae-gold ae-block" id="aeInicio">Voltar ao início</button></div>`);
-  $('aeInicio').onclick = () => inicio();
+  mostrarBalanco([ultimo]);
+  $('custom-modal')?.classList.remove('active');
+  for (const f of [1, 2]) $('phase-' + f + '-card')?.classList.add('hidden');
+  $('global-status').textContent = 'Aguardando';
 }
 
 /* Equipe de teste do /simulador: entra sozinha e vai abrindo os cadeados. */
@@ -820,7 +862,12 @@ function estadoDaTela() {
   };
 }
 
+function salvarEstado() {
+  if (role !== 'equipe' || BOT || !chavePartida) return;
+  salvarPartida(chavePartida, { ...estadoDaTela(), tentativas, inicioMs });
+}
 function enviar() {
+  salvarEstado();
   clearTimeout(envioTimer);
   envioTimer = setTimeout(async () => {
     if (role !== 'equipe' || banido || !code || !auth.currentUser) return;
@@ -844,11 +891,15 @@ function enviar() {
   }, 350);
 }
 
-let observando = false;
+let observando = false, iniciarOriginal;
 function observarLab() {
   if (observando) return;
   observando = true;
-  const init = window.initLabSession;
+  const init = iniciarOriginal = window.initLabSession;
+  document.addEventListener('input', ev => {
+    if (ev.target.matches('input[type="range"]')) salvarEstado();
+  });
+  window.addEventListener('pagehide', salvarEstado);
   if (typeof init === 'function') {
     window.initLabSession = function (...args) {
       aplicarConfig();

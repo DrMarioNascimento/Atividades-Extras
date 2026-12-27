@@ -271,17 +271,19 @@ on('copy',async()=>{try{await navigator.clipboard.writeText(link());$('copy').te
 async function board(c){
   loading('Conectando o telão…')
   try{
-    await connect();await net.identify();await net.check(c)
+    await connect();await net.identify();const initial=await net.check(c,{readOnly:true})
     code=c;show('board',home)
     $('bigCode').textContent=c;$('bigQR').innerHTML=window.MosaicoQR.svg(link(),{rotulo:'Entrar na turma'})
-    release.push(net.watchPublic(c,s=>{
+    const draw=s=>{
       if(!s)return
       const {total,ready,done,median}=s.stats
       $('boardTitle').textContent=s.config.blocks[s.block].title
       $('boardPhase').textContent='Bloco '+(s.block+1)+' · '+phaseText[s.phase]
       document.querySelector('.qr').hidden=s.phase==='closed'
       $('publicStats').innerHTML='<strong>'+total+'</strong> na sala · <strong>'+ready+'</strong> '+(ready===1?'pronto':'prontos')+'<br><strong>'+done+'</strong> '+(done===1?'finalizado':'finalizados')+(median==null?'':'<br>Mediana da turma · <strong>'+median+' ms</strong>')
-    },problem))
+    }
+    draw(initial)
+    if(initial.phase!=='closed')release.push(net.watchPublic(c,draw,problem))
   }catch(e){home();problem(e)}
 }
 
@@ -330,11 +332,33 @@ async function flush(index){
   try{await net.transfer(code,uid,index,s.saved.get(index))}catch(e){problem(e)}
   finally{if(student===s){s.sending.delete(index);if(page==='student')drawStudent()}}
 }
+// A fila do IndexedDB é apagada no recibo. Uma cópia separada, só nesta aba,
+// permite reabrir o relatório já confirmado após uma recarga acidental.
+const reportKey=i=>'tr.relatorio|'+code+'|'+uid+'|'+i
+function restoreReport(index,id){
+  const key=reportKey(index)
+  try{
+    const local=student.saved.get(index)
+    if(local?.id===id){
+      sessionStorage.setItem(key,JSON.stringify(local))
+    }else if(!local){
+      const saved=JSON.parse(sessionStorage.getItem(key))
+      if(saved?.id===id && saved.blocks?.length===1 && saved.blocks[0]?.id===state.config.blocks[index]?.id){
+        student.saved.set(index,saved)
+      }
+    }
+  }catch{/* O relatório em memória continua disponível sem armazenamento local. */}
+}
 function receive(ack){
   if(!student||!ack)return
-  student.confirmed=true;student.name=ack.name;student.avatar=ack.avatar
+  if(ack.uid!==uid||ack.name!==student.name){
+    reset();show('join',home);statusNote('Volte com o mesmo apelido neste navegador ou use outro aparelho.')
+    return
+  }
+  student.confirmed=true;student.avatar=ack.avatar
   student.received=ack.received||{}
   for(const [key,id] of Object.entries(student.received)){
+    restoreReport(Number(key),id)
     pending('delete',Number(key)).catch(()=>{})
     if(Number(key)===student.index){
       if(initMessage?.tr==='prepare')closeFrame()
@@ -384,7 +408,7 @@ function drawStudent(){
       frame({tr:'prepare',config,participant:s.name,block})
     },'primary'))
   }
-  for(const [i,session] of s.saved){
+  if(s.confirmed)for(const [i,session] of s.saved){
     if(!s.received[i]){
       info+=' Entrega pendente do bloco '+(i+1)+'.'
       if(!closed){
@@ -399,6 +423,9 @@ function drawStudent(){
 }
 function leaveStudent(){
   if(student && [...student.saved.keys()].some(i=>!student.received[i])&&!confirm('Ainda há resultados sem confirmação. Salve seu relatório antes de sair. Sair agora?'))return
+  if(student)for(const i of student.saved.keys()){
+    try{sessionStorage.removeItem(reportKey(i))}catch{}
+  }
   if(joined())setStatus('offline')
   home()
 }
@@ -416,11 +443,23 @@ $('studentForm').onsubmit=async e=>{
   if(!name||/[<>]/.test(name)){statusNote('Informe seu apelido ou código.');return}
   opening=true;reset();loading('Verificando a sala…')
   try{
-    await connect();uid=await net.identify();state=await net.check(c);code=c
+    await connect();uid=await net.identify();state=await net.check(c,{readOnly:true});code=c
     const s=student={name,avatar,index:state.block,stage:'waiting',confirmed:false,received:{},saved:new Map(),sending:new Set(),sent:0,progress:0}
+    if(state.phase==='closed'){
+      // Apenas consulta local após a entrega. Não abre uma nova inscrição.
+      const closed=()=>Error('Esta sala já foi encerrada.')
+      const ack=await net.ownReceipt(c)
+      if(!ack||ack.uid!==uid||ack.name!==name)throw closed()
+      s.received=ack.received||{}
+      for(const [key,id] of Object.entries(s.received))restoreReport(Number(key),id)
+      if(!s.saved.size)throw closed()
+      s.confirmed=true;s.avatar=ack.avatar;s.stage='done'
+      show('student',leaveStudent);drawStudent()
+      return
+    }
     for(let i=0;i<=state.block;i++){
       const stored=await pending('get',i).catch(()=>null)
-      if(stored){s.saved.set(i,stored);if(i===state.block)s.stage='pending'}
+      if(stored && stored.config?.participant===name){s.saved.set(i,stored);if(i===state.block)s.stage='pending'}
     }
     show('student',leaveStudent);drawStudent()
     release.push(net.watchPublic(code,publicUpdate,problem),net.watchReceipt(code,uid,receive,problem))
