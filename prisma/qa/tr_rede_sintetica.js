@@ -23,7 +23,7 @@ export async function ownReceipt(code){return ler(code)?.visoes[meu()]}
 export const watchReceipt=(code,uid,fn)=>vigia(()=>ler(code)?.visoes[uid],fn)
 export async function encode(session){return 'j'+JSON.stringify(session)}
 export async function decode(data){return JSON.parse(data.slice(1))}
-const phases=['training','ready','running','paused','unsupported','offline','waiting']
+const phases=['training','ready','running','paused','unsupported','skipped','offline','waiting']
 export async function post(code,uid,m){const d=ler(code);if(!d)throw Error('Entre na sala novamente.');const state=d.session,when=Date.now();let p=d.p[uid]
   if(state.phase==='closed'||m.block>state.block)return
   const current=m.block===state.block;let data

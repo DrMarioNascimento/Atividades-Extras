@@ -171,3 +171,17 @@ Ciclo de medir, corrigir e medir de novo em todos os jogos de sala, pelo simulad
 | TR Lab da sala | Percurso inteiro com sala sintética (seção acima) | Ver seção acima | Ver seção acima | Sem achados |
 
 Limites desta verificação: é a parte técnica (ficha C2 do guia de escalas: tela, toque, leitura, fluxo sem erro). A jogabilidade por jogador (C1) e a régua de produção (D) pedem pessoas jogando e não foram aplicadas. No Chaveamento, no OSTEON e nas Operações o teste não chega ao fim da partida. Os robôs do simulador não erram como aluno. Login docente, Firebase, QR, som e aparelho físico ficaram de fora.
+
+## TR Lab da sala: aparelho sem vibração não barra o aluno (27/12/2026)
+
+O iPhone não oferece vibração pelo navegador (Safari, Chrome e os demais usam o mesmo motor). Antes, o aluno com iPhone caía em "Confira o aparelho" e ficava travado.
+
+Agora:
+
+- Bloco que usa só a vibração: o aluno fica de fora desse bloco, com aviso na tela, e volta no bloco seguinte. No painel do professor aparece "Sem vibração no aparelho" e ele não conta como entrega pendente.
+- Bloco que mistura estímulos (combinada ou alternada): o aluno faz o bloco com os outros estímulos. O título do bloco na entrega fica com "sem vibração neste aparelho".
+- Aparelho que tem a função mas não vibrou no teste: botão "Não vibrou: seguir sem a vibração" na preparação.
+
+Atenção na leitura dos dados: no bloco misto, a entrega de quem fez sem vibração não tem os ensaios vibrotáteis. Não compare a mediana desse aluno com a de quem fez com os dois estímulos.
+
+Arquivos: `fisiologia/tr-lab/motor/sala.js`, `motor/app.js`, `sala.js`, `network.js`. Teste: `prisma/qa/test_tr_sem_vibracao.py` (sala sintética, sem Firebase). Não testado em iPhone de verdade nem em sala real.

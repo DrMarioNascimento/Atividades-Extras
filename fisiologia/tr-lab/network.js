@@ -109,7 +109,7 @@ export async function post(code,uid,msg){
 
 // A fila pode ser relida após uma queda ou em outra aba. O recibo e o resultado
 // são gravados na mesma transação em que o pedido é retirado da fila.
-const phases=['training','ready','running','paused','unsupported','offline','waiting']
+const phases=['training','ready','running','paused','unsupported','skipped','offline','waiting']
 const nameOK = s => typeof s==='string' && s.trim().length>0 && s.length<=32 && !/[<>\u0000-\u001f]/.test(s)
 const validPacket=m=>Number.isInteger(m?.block)&&m.block>=0&&m.block<4
 const safe = (k,v)=>{

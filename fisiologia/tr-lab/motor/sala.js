@@ -13,6 +13,7 @@ const classroom = (() => {
     mode: 'idle', block: null, index: 0, count: 0,
     ready: false, running: false, held: false, pausedByTeacher: false,
     train, configure, prepared, progress, result, paused, resumeLocal, print: printReport,
+    semVibracao: () => semVibracao(),
     close: () => send('close')
   };
   function handoff(title, message) {
@@ -68,15 +69,38 @@ const classroom = (() => {
     }
   }
 
+  // sem vibração: o navegador não oferece (iPhone) ou a pessoa testou e o aparelho não vibrou
+  let ultimo = null;
+  const vibra = () => { try { if (sessionStorage.getItem('tr.semvib')) return false; } catch {} return vibrationAvailable(); };
+  function semVibracao() {
+    if (view.mode !== 'student' || screen !== 'prep' || !ultimo) return;
+    try { sessionStorage.setItem('tr.semvib', '1'); } catch {}
+    view.mode = 'idle';
+    prepare(ultimo);
+  }
   function prepare(data) {
     const index = data.block;
     if (view.mode === 'student') return; // uma atualização repetida não reinicia uma tentativa
+    ultimo = data;
     const c = protocolFrom(data.config);
     const blocks = E.makeBlocks(c);
     if (!Number.isInteger(index) || !blocks[index]) throw Error('Bloco indisponível. Confira a sala com o professor.');
-    const block = blocks[index];
-    if (block.mods.includes('t') && !vibrationAvailable())
-      throw Error('Este navegador não oferece vibração para o teste. Avise o professor antes de prosseguir.');
+    let block = blocks[index];
+    // Aparelho sem vibração (todo iPhone, por exemplo): o aluno não fica barrado.
+    // Bloco só vibrotátil: fica de fora desse bloco. Bloco com outras modalidades: faz sem a vibração.
+    if (block.mods.includes('t') && !vibra()) {
+      const resto = block.mods.filter(m => m !== 't');
+      if (!resto.length) {
+        handoff('Este bloco fica sem você', 'Seu aparelho não vibra. Aguarde o próximo bloco.');
+        send('skip', {message:'Este bloco usa só vibração e o seu aparelho não vibra (é o caso do iPhone). Você fica de fora deste bloco e volta no próximo.'});
+        return;
+      }
+      const c2 = {...c, mods:resto, presentation:resto.length < 2 ? 'isolada' : c.presentation,
+                  focus:resto.includes(c.focus) ? c.focus : resto[0]};
+      const b2 = E.makeBlocks(c2)[0];
+      block = {...b2, id:block.id, title:b2.title + ' · sem vibração neste aparelho', semVibracao:true};
+      Object.assign(c, {presentation:c2.presentation, focus:c2.focus});
+    }
     if (block.mods.includes('a') && !(window.AudioContext || window.webkitAudioContext))
       throw Error('Áudio indisponível neste navegador. Avise o professor antes de prosseguir.');
 
@@ -94,6 +118,7 @@ const classroom = (() => {
     $('train').disabled = false;
     $('prep').querySelector('.eyebrow').textContent = 'Bloco '+(index+1)+' de '+blocks.length;
     renderPrep();
+    if (block.semVibracao) $('preflight').insertAdjacentHTML('afterbegin', '<div class="hint" id="semVibAviso">Seu aparelho não vibra. Você faz este bloco sem a vibração, com os outros estímulos.</div>');
     screenTo('prep');
   }
 

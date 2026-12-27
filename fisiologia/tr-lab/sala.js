@@ -2,7 +2,7 @@ import {summary,renderReports} from './reports.js'
 const $=id=>document.getElementById(id)
 // grade padrão de 40 símbolos das salas do Prisma (a mesma do Íon Race), sem o sapo
 const icons=['🦊','🐨','🦉','🐙','🦁','🐼','🐝','🐯','🐱','🐰','🐻','🐧','🦋','🐢','🐬','🦈','🦅','🐘','🦒','🐵','🦄','🐞','🦜','🐳','🔬','🧬','🦴','💪','⚡','🧠','🫀','🫁','🧪','🚀','🌟','🔥','🏆','⚽','🏀','🍀']
-const labels={waiting:'Na sala',training:'Em treino',ready:'Preparado',running:'Em coleta',paused:'Em pausa',offline:'Sem sinal recente',unsupported:'Verificar aparelho',done:'Concluído'}
+const labels={waiting:'Na sala',training:'Em treino',ready:'Preparado',running:'Em coleta',paused:'Em pausa',offline:'Sem sinal recente',unsupported:'Verificar aparelho',skipped:'Sem vibração no aparelho',done:'Concluído'}
 const phaseText={setup:'Preparação e treino',run:'Bloco liberado',pause:'Coleta pausada',closed:'Sessão encerrada'}
 const modes={TRS:'Reação simples',TRD:'Discriminação',TRE:'Escolha',CPT:'Atenção sustentada'}
 const params=new URLSearchParams(location.search)
@@ -124,6 +124,11 @@ window.addEventListener('message',async e=>{
   if(m.tr==='ready'){send(initMessage);return}
   if(m.tr==='withdraw'&&student){closeFrame();student.stage='waiting';setStatus('waiting');drawStudent();return}
   if(m.tr==='close'){closeFrame();if(student)drawStudent();return}
+  if(m.tr==='skip'){
+    closeFrame()
+    if(student){student.stage='skipped';student.reason=m.message;setStatus('skipped');drawStudent()}
+    return
+  }
   if(m.tr==='error'){
     closeFrame();statusNote(m.message)
     if(student){student.stage='unsupported';student.reason=m.message;setStatus('unsupported');drawStudent()}
@@ -189,11 +194,13 @@ function status(p){
   return p.block===state.block?p.status:'waiting'
 }
 function stats(){
-  const total=people.length,ready=people.filter(p=>status(p)==='ready').length,done=people.filter(p=>status(p)==='done').length
+  // quem está sem vibração num bloco só vibrotátil não conta nesse bloco
+  const total=people.filter(p=>status(p)!=='skipped').length,ready=people.filter(p=>status(p)==='ready').length,done=people.filter(p=>status(p)==='done').length
   const values=rows.filter(r=>r.block===state.block&&r.session.status==='concluida').map(r=>summary(r.session).median).filter(Number.isFinite).sort((a,b)=>a-b)
   const n=values.length
   const median=n>=3&&done===total?Math.round((values[Math.floor((n-1)/2)]+values[Math.floor(n/2)])/2):null
-  return {total,ready,done,median}
+  const fora=people.length-total
+  return {total,ready,done,median,...(fora?{fora}:{})}
 }
 function drawHost(){
   if(!state||!teacher)return
@@ -207,11 +214,11 @@ function drawHost(){
   $('hostKicker').textContent='Sala '+code+'  ·  '+phaseText[phase]
   $('hostTitle').textContent=config.blocks[block].title
   $('details').textContent='Bloco '+(block+1)+' de '+config.blocks.length+' · '+modes[config.type]+' · '+({fixed:config.type==='CPT'?config.cptTrials+' apresentações':config.fixed+' ciclos',duration:config.limit/60+' min',adaptive:'Adaptativo'})[config.protocol]
-  $('numbers').innerHTML='<span><strong>'+s.total+'</strong>na sala</span><span><strong>'+s.ready+'</strong>'+(s.ready===1?'pronto':'prontos')+'</span><span><strong>'+s.done+'</strong>'+(s.done===1?'finalizado':'finalizados')+'</span>'
+  $('numbers').innerHTML='<span><strong>'+s.total+'</strong>'+(s.fora?'neste bloco':'na sala')+'</span><span><strong>'+s.ready+'</strong>'+(s.ready===1?'pronto':'prontos')+'</span><span><strong>'+s.done+'</strong>'+(s.done===1?'finalizado':'finalizados')+'</span>'+(s.fora?'<span><strong>'+s.fora+'</strong>sem vibração</span>':'')
   for(const id of ['run','invite','finish','project'])$(id).hidden=closed
   $('run').textContent=phase==='run'?'Pausar':phase==='pause'?'Retomar':'Liberar bloco'
   $('run').disabled=phase==='setup'&&!s.ready||!!s.total&&s.done===s.total
-  const unavailable=people.length>0&&people.every(p=>['unsupported','offline','done'].includes(status(p)))
+  const unavailable=people.length>0&&people.every(p=>['unsupported','skipped','offline','done'].includes(status(p)))
   $('next').hidden=closed||block+1===config.blocks.length||(phase==='setup'&&!unavailable)
   $('next').disabled=!s.done&&!unavailable
   $('reportBtn').disabled=!rows.length
@@ -277,11 +284,11 @@ async function board(c){
     $('bigCode').textContent=c;$('bigQR').innerHTML=window.MosaicoQR.svg(link(),{rotulo:'Entrar na turma'})
     const draw=s=>{
       if(!s)return
-      const {total,ready,done,median}=s.stats
+      const {total,ready,done,median,fora}=s.stats
       $('boardTitle').textContent=s.config.blocks[s.block].title
       $('boardPhase').textContent='Bloco '+(s.block+1)+' · '+phaseText[s.phase]
       document.querySelector('.qr').hidden=s.phase==='closed'
-      $('publicStats').innerHTML='<strong>'+total+'</strong> na sala · <strong>'+ready+'</strong> '+(ready===1?'pronto':'prontos')+'<br><strong>'+done+'</strong> '+(done===1?'finalizado':'finalizados')+(median==null?'':'<br>Mediana da turma · <strong>'+median+' ms</strong>')
+      $('publicStats').innerHTML='<strong>'+total+'</strong> '+(fora?'neste bloco':'na sala')+' · <strong>'+ready+'</strong> '+(ready===1?'pronto':'prontos')+'<br><strong>'+done+'</strong> '+(done===1?'finalizado':'finalizados')+(fora?' · <strong>'+fora+'</strong> sem vibração':'')+(median==null?'':'<br>Mediana da turma · <strong>'+median+' ms</strong>')
     }
     draw(initial)
     if(initial.phase!=='closed')release.push(net.watchPublic(c,draw,problem))
@@ -400,6 +407,8 @@ function drawStudent(){
   }else if(s.stage==='pending'){
     title='Bloco finalizado'
     info=navigator.onLine?'Aguardando o recebimento pelo professor. Mantenha esta página aberta.':'Sem conexão. O envio será retomado quando a internet voltar.'
+  }else if(s.stage==='skipped'){
+    title='Este bloco fica sem você';info=s.reason
   }else if(s.stage==='unsupported'){
     title='Confira o aparelho';info=s.reason
     actions.append(button('Verificar novamente',()=>{s.stage='waiting';drawStudent()}))
@@ -472,7 +481,7 @@ window.addEventListener('offline',()=>{online();drawStudent()})
 window.addEventListener('online',()=>{
   online();if(joined()){
     heartbeat();for(const i of student.saved.keys())flush(i)
-    if(['ready','training','running','paused'].includes(student.stage))setStatus(student.stage)
+    if(['ready','training','running','paused','skipped'].includes(student.stage))setStatus(student.stage)
     net.check(code).then(publicUpdate).catch(problem)
   }
 })
