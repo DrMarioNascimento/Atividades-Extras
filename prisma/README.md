@@ -135,3 +135,22 @@ Verificação técnica C2 do guia de escalas aplicada ao TR Lab individual (LAB-
 - **Percurso inteiro com sala sintética** (`prisma/qa/test_tr_sala.py`): professor no celular e no computador, telão e três alunos (390, 320 e 430 px) em abas do mesmo navegador de teste, com a rede trocada por `prisma/qa/tr_rede_sintetica.js` (sem Firebase e sem conta Google). Cria a sessão, recebe os alunos, treino, libera o bloco, coleta, relatório da turma e encerramento. 38 telas medidas: sem rolagem lateral, sem letra abaixo de 12 px, sem controle abaixo de 44 px, nenhum erro de página.
 - **Corrigido a partir desse percurso e de uma entrada real como aluno:** grade de símbolos no padrão das salas (40, a mesma do Íon Race, sem o sapo; antes eram 12, com o sapo); caixinhas de confirmação da preparação com 44 px de altura (tinham 26); letras de 9 a 11 px na preparação e na configuração (subtítulo da marca, "Bloco 1 de 1", rodapé, etiquetas e textos dos cartões de tarefa) passaram para 12 px.
 - **Continua sem conferir:** login docente e regras do Firestore com sala real, QR lido por câmera, botão "Abrir telão" em outra janela, impressão e Excel do relatório, som, vibração e aparelho físico. O navegador do aplicativo Claude não conclui o login com Google desta página (a aba do login esconde a da sala).
+
+
+### Operação Unidade Motora (`fisiologia/Operacao-Sistema-Muscular.html`): contas revistas em 27/12/2026
+
+Usada em sala; o professor apontou que os controles e os números não estavam bons. O que estava errado e o que mudou:
+
+| Antes | Agora |
+|---|---|
+| A força não aparecia enquanto o aluno mexia; só depois de testar, e errar encerrava a missão | "Força agora: 62% da máxima · alvo 65% ± 3" ao vivo, com barra por tipo de fibra e a faixa do alvo |
+| Força em "unid." (0,4·I + 0,7·IIa + 1,3·IIx, até 240), alvo de 35 a 85 | Força em % da força máxima do músculo: tipo I entrega 20%, IIa 30%, IIx 50% (mesma proporção de antes, somando 100) |
+| Princípio do tamanho: só barrava IIx acima de 25% com I abaixo de 25%. Passava com 25/0/42, por exemplo | Ordem de entrada I → IIa → IIx: o grupo de limiar mais alto só entra com o anterior em 80% ou mais e nunca fica mais recrutado que ele. Nos casos B e C, as IIx não podem entrar |
+| Controle de 1 em 1%, bolinha pequena | Passo de 5%, bolinha de 32 px, faixa de toque de 44 px |
+| Fase 2: bastava passar de 38 Hz (28 Hz nos casos de inclusão, "fibras de inclusão fundem em frequência menor"); 60 Hz sempre passava | A frequência de fusão depende da fibra mais rápida recrutada: tétano completo em 20 Hz (I), 30 Hz (IIa) e 40 Hz (IIx). Passa do tétano completo até 15 Hz acima; além disso é barrado (a força quase não sobe e o gasto de ATP aumenta) |
+| Traçado desenhado com senos, sem relação com a conta | Traçado pela soma dos abalos, com índice de fusão e força na tela |
+| Começar outro caso deixava "Cadeado Aberto" do caso anterior | Os cadeados voltam a fechado |
+
+Modelo e simplificações estão no topo de `fisiologia/operacao-sistema-muscular.js`: três grupos de fibras no lugar de centenas de unidades motoras, uma só frequência para todas, abalo em forma g(t) = (t/τ)·e^(1−t/τ) com τ de 78, 52 e 39 ms. Referências para a ordem de grandeza: recrutamento ordenado (Henneman, 1957) e, no vasto lateral, recrutamento até cerca de 85% da força máxima com disparo máximo de 37 a 50 por segundo (De Luca e Hostage, J Neurophysiol 2010); unidades lentas humanas chegam à força máxima por volta de 33 Hz (Macefield, Fuglevand e Bigland-Ritchie; J Physiol 2000). Os números do jogo são didáticos, não medidas.
+
+Conferido por `prisma/qa/test_operacao_muscular.py` em 390 e 320 px: os seis casos concluem com a resposta certa; só fibras rápidas, IIx antes das IIa, IIx num caso que não as admite, força fora do alvo, frequência baixa e frequência alta demais são barrados. Por enumeração, de 268 a 1.145 combinações dão a força certa em cada caso e só 4 a 40 respeitam a ordem. A camada da sala (cronômetro, cadeado da turma) foi trocada por funções vazias no teste.

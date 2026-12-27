@@ -5,10 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Operação: Unidade Motora | Laboratório & Discussão Acadêmica</title>
 <link rel="stylesheet" href="operacao-lab.css">
+<style>
+/* controles deslizantes maiores para o dedo (só nesta operação) */
+.control-group input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;margin:2px 0;touch-action:pan-y}
+.control-group input[type=range]::-webkit-slider-runnable-track{height:12px;border-radius:8px;background:linear-gradient(#2b3a52,#1c2738);box-shadow:inset 0 2px 3px rgba(0,0,0,.5)}
+.control-group input[type=range]::-moz-range-track{height:12px;border-radius:8px;background:#22304a}
+.control-group input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;margin-top:-10px;border-radius:50%;border:0;background:radial-gradient(circle at 34% 30%,#bcd7ff,#3b82f6 58%,#1d4fb0);box-shadow:0 3px 6px rgba(0,0,0,.55)}
+.control-group input[type=range]::-moz-range-thumb{width:32px;height:32px;border-radius:50%;border:0;background:radial-gradient(circle at 34% 30%,#bcd7ff,#3b82f6 58%,#1d4fb0);box-shadow:0 3px 6px rgba(0,0,0,.55)}
+.control-group label{font-size:.95rem}
+</style>
 </head>
 <body>
 <div class="container">
-<p style="margin:0 0 12px;font-size:0.8rem;"><a href="./" style="color:#9ca3af;text-decoration:none;">← Operações de sala</a></p>
+<p style="margin:0 0 4px;font-size:0.85rem;"><a href="./" style="color:#9ca3af;text-decoration:none;display:inline-flex;align-items:center;min-height:44px;">← Operações de sala</a></p>
 <header>
 <h1>Operação: Unidade Motora</h1>
 <p>Laboratório de Eletrofisiologia, Desempenho & Inclusão Neuromuscular</p>
@@ -33,14 +42,14 @@
 <label>Caso de Estudo / Aluno</label>
 <select id="case-select">
 <optgroup label="Situações Clínicas (Pacientes)">
-<option value="clinico1">Paciente A: Reabilitação de Quadríceps pós-imobilização (Alvo: 65 unid.)</option>
-<option value="clinico2">Paciente B: Controle de Hipertonia de Membro Superior (Alvo: 50 unid.)</option>
+<option value="clinico1">Paciente A: Reabilitação de Quadríceps pós-imobilização (alvo: 65% da força máxima)</option>
+<option value="clinico2">Paciente B: Controle de Hipertonia de Membro Superior (alvo: 50% da força máxima)</option>
 </optgroup>
 <optgroup label="Situações Escolares & Esportivas">
-<option value="escolar1">Aluno Atleta 1: Teste de Carga Máxima no Levantamento Terra (Alvo: 85 unid.)</option>
-<option value="escolar2">Aluno Atleta 2: Otimização de Recrutamento para Sprint (Alvo: 60 unid.)</option>
-<option value="escolar3">Aluno C (Inclusão): Miopatia Leve / Fadiga Muscular Precoce (Alvo: 35 unid.)</option>
-<option value="escolar4">Aluno D (Inclusão): Paralisia Cerebral Leve / Ajuste de Tônus (Alvo: 50 unid.)</option>
+<option value="escolar1">Aluno Atleta 1: Teste de Carga Máxima no Levantamento Terra (alvo: 85% da força máxima)</option>
+<option value="escolar2">Aluno Atleta 2: Otimização de Recrutamento para Sprint (alvo: 60% da força máxima)</option>
+<option value="escolar3">Aluno C (Inclusão): Miopatia Leve / Fadiga Muscular Precoce (alvo: 35% da força máxima)</option>
+<option value="escolar4">Aluno D (Inclusão): Paralisia Cerebral Leve / Ajuste de Tônus (alvo: 50% da força máxima)</option>
 </optgroup>
 </select>
 </div>
@@ -62,29 +71,30 @@
 <div id="timer-box-1" class="timer-display hidden">Tempo Restante: <span id="countdown-1">45</span>s</div>
 <div class="instruction-box" id="p1-objective">Carregando cenário...</div>
 <div class="control-group">
-<label>Fibras Lentas (Tipo I - Limiar Baixo): <span id="val-t1">0</span>%</label>
-<input type="range" id="slider-t1" min="0" max="100" value="0" oninput="updateRawInputs()">
+<label>Fibras Lentas (Tipo I - Limiar Baixo): <span id="val-t1">0</span>% recrutadas</label>
+<input type="range" id="slider-t1" min="0" max="100" step="5" value="0" oninput="updateRawInputs()">
 </div>
 <div class="control-group">
-<label>Fibras Intermediárias (Tipo IIa - Limiar Médio): <span id="val-t2a">0</span>%</label>
-<input type="range" id="slider-t2a" min="0" max="100" value="0" oninput="updateRawInputs()">
+<label>Fibras Intermediárias (Tipo IIa - Limiar Médio): <span id="val-t2a">0</span>% recrutadas</label>
+<input type="range" id="slider-t2a" min="0" max="100" step="5" value="0" oninput="updateRawInputs()">
 </div>
 <div class="control-group">
-<label>Fibras Rápidas (Tipo IIx - Limiar Alto): <span id="val-t2x">0</span>%</label>
-<input type="range" id="slider-t2x" min="0" max="100" value="0" oninput="updateRawInputs()">
+<label>Fibras Rápidas (Tipo IIx - Limiar Alto): <span id="val-t2x">0</span>% recrutadas</label>
+<input type="range" id="slider-t2x" min="0" max="100" step="5" value="0" oninput="updateRawInputs()">
 </div>
+<div id="forca-agora" role="status" style="font-size:1rem;margin:10px 0 6px;font-weight:600">Força agora: 0% da máxima</div>
 <canvas id="canvas-p1"></canvas>
 <button class="btn-action" onclick="validatePhase1()">Testar Protocolo e Tentar Abrir Cadeado</button>
 </div>
 <div class="card hidden" id="phase-2-card">
 <h2><span>Fase 2: Frequência de Estímulo (Dinâmica do Tétano)</span><span id="lock-2" class="padlock-status locked">Cadeado Fechado</span></h2>
 <div id="timer-box-2" class="timer-display hidden">Tempo Restante: <span id="countdown-2">45</span>s</div>
-<div class="instruction-box">Ajuste a frequência do estímulo elétrico para obter o <strong>tétano adequado ao caso</strong> (fibras de inclusão fundem em frequência menor).</div>
+<div class="instruction-box" id="p2-objective">Ajuste a frequência do estímulo até o <strong>tétano completo</strong> da fibra mais rápida que você recrutou.</div>
 <div class="control-group">
 <label>Frequência do Estímulo Neural: <span id="val-freq">5</span> Hz</label>
 <input type="range" id="slider-freq" min="2" max="60" value="5" oninput="updatePhase2Preview()">
 </div>
-<div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 5px;">Padrão Fenomenológico Atual: <strong id="waveform-label" style="color:var(--accent)">Abalo Isolado</strong></div>
+<div style="font-size: 0.9rem; color: var(--text-muted); margin-top: 5px;">Agora: <strong id="waveform-label" style="color:var(--accent)">Abalos isolados</strong></div>
 <canvas id="canvas-p2"></canvas>
 <button class="btn-action" onclick="validatePhase2()">Aplicar Estímulo e Tentar Abrir Cadeado</button>
 </div>
@@ -94,7 +104,7 @@
 <div class="modal-icon" id="modal-icon">🏆</div>
 <div class="modal-title" id="modal-title">Título da Mensagem</div>
 <div class="modal-text" id="modal-text">Descrição detalhada do status da missão.</div>
-<button class="btn-action" id="modal-btn" onclick="closeModal()">Fechar e Discutir</button>
+<button class="btn-action" id="modal-btn" style="min-height:44px" onclick="closeModal()">Fechar e Discutir</button>
 </div>
 </div>
 <script src="operacao-sistema-muscular.js"></script>
