@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://atividades-extras.drmarionascimento.com.br/sitemap.xml
