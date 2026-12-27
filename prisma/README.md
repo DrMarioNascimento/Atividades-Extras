@@ -122,3 +122,13 @@ A sessão usa o projeto de Atividades Extras e o contrato de jogos do Firestore.
 
 O teste `python prisma/qa/test_tr_lab.py` usa Playwright e Chromium com relógio virtual. A bateria `prisma/qa/test_browser.py` verifica a distribuição das seis entradas, a separação do solo e o destino do botão docente. O ensaio local com os emuladores de Auth e Firestore cobriu 35 participantes, dois blocos, reenvio, reconexão, acesso negado entre participantes e reabertura. Essa simulação usa as regras do repositório. A configuração ativa, o consumo real de cotas e os tempos físicos dos dispositivos exigem verificação em campo.
 
+
+
+### TR Lab da sala: ajuste de 27/12/2026
+
+Verificação técnica C2 do guia de escalas aplicada ao TR Lab individual (LAB-RA, v0.1.3) e trazida para cá no que cabe.
+
+- **Trazido:** no relatório do aluno (`fisiologia/tr-lab/motor/`), abas com 44 px e letra de 12 px (nomes longos quebram em duas linhas) e nenhum texto abaixo de 12 px. Na entrada, o link "Voltar ao Prisma" passou de 42 para 44 px de altura.
+- **Não cabe aqui:** o aviso de "sessão ainda não salva". Na sala o aluno não salva nada no aparelho: o resultado vai para a sala do professor.
+- **Conferido:** `prisma/qa/test_tr_lab.py` aprovado depois do ajuste (motor com sala sintética, relógio virtual); entrada e tela de código medidas em 320×568 e 390×844, sem rolagem lateral, sem letra abaixo de 12 px e sem controle abaixo de 44 px.
+- **Não conferido:** criar sala, painel do professor, telão e relatórios da turma. Pedem conta docente e Firebase; essa parte ainda não passou pela C2.
