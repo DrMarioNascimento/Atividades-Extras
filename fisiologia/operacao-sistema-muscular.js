@@ -49,6 +49,8 @@ function tetano(f, tau, T, dt) {
   return { pts, fusao: Math.min(...bruto) / mx, forca: sat(mx) };
 }
 // menor frequência (Hz) em que a fibra chega ao tétano completo (índice de fusão de 95%)
+// a fibra mais rápida recrutada é lida dos controles da fase 1 (vale também quando a partida é recuperada)
+function maisRapida() { const r = lerRecrutamento(); fibraMaisRapida = r.t2x > 0 ? 't2x' : r.t2a > 0 ? 't2a' : 't1'; return FIBRA[fibraMaisRapida]; }
 function freqDeFusao(F) { if (!F.f95) { let f = 2; while (f < 60 && tetano(f, F.tau).fusao < 0.95) f++; F.f95 = f; } return F.f95; }
 function padraoDe(fusao) { return fusao < 0.25 ? 'Abalos isolados' : fusao < 0.75 ? 'Somação de abalos' : fusao < 0.95 ? 'Tétano incompleto' : 'Tétano completo'; }
 
@@ -152,20 +154,19 @@ function validatePhase1() {
     updateATPDisplay(25);
     failMission('A força gerada (' + String(force).replace('.', ',') + '% da máxima) ficou fora do alvo (' + activeCase.targetForce + '% ± ' + activeCase.tolerance + ').');
   } else {
-    fibraMaisRapida = r.t2x > 0 ? 't2x' : r.t2a > 0 ? 't2a' : 't1';
     document.getElementById('lock-1').className = 'padlock-status unlocked';
     document.getElementById('lock-1').innerText = 'Cadeado Aberto';
     window.travarOperacao(1);
     document.getElementById('phase-2-card').classList.remove('hidden');
-    const o = document.getElementById('p2-objective');
-    if (o) o.innerHTML = 'A fibra mais rápida que você recrutou foi a <strong>' + FIBRA[fibraMaisRapida].nome + '</strong>. Ajuste a frequência até o <strong>tétano completo</strong> dessa fibra. Quanto mais rápida a fibra, maior a frequência para fundir. Passar muito do ponto gasta ATP sem ganhar força.';
     updatePhase2Preview();
     if (timerEnabled) startTimer(2, () => { if (!missionCompleted) failMission('TEMPO ESGOTADO na Fase 2.'); });
   }
 }
 function updatePhase2Preview() {
-  const freq = parseInt(document.getElementById('slider-freq').value), F = FIBRA[fibraMaisRapida], t = tetano(freq, F.tau);
+  const freq = parseInt(document.getElementById('slider-freq').value), F = maisRapida(), t = tetano(freq, F.tau);
   document.getElementById('val-freq').innerText = freq;
+  const o = document.getElementById('p2-objective');
+  if (o) o.innerHTML = 'A fibra mais rápida que você recrutou foi a <strong>' + F.nome + '</strong>. Ajuste a frequência até o <strong>tétano completo</strong> dessa fibra. Quanto mais rápida a fibra, maior a frequência para fundir. Passar muito do ponto gasta ATP sem ganhar força.';
   const demais = freq > freqDeFusao(F) + FOLGA_FREQ;
   document.getElementById('waveform-label').innerText = padraoDe(t.fusao) + ' · fusão ' + Math.round(t.fusao * 100) + '% · força ' + Math.round(t.forca * 100) + '% do máximo da fibra' + (demais ? ' · frequência além do necessário' : '');
   drawClassicCurves(t.pts);
@@ -186,7 +187,7 @@ function drawClassicCurves(pts) {
 }
 function validatePhase2() {
   window.relogioOperacao.parar();
-  const freq = parseInt(document.getElementById('slider-freq').value), F = FIBRA[fibraMaisRapida], t = tetano(freq, F.tau);
+  const freq = parseInt(document.getElementById('slider-freq').value), F = maisRapida(), t = tetano(freq, F.tau);
   if (t.fusao < 0.95) {
     updateATPDisplay(15);
     failMission('Frequência insuficiente (' + freq + ' Hz): ' + padraoDe(t.fusao).toLowerCase() + ', com fusão de ' + Math.round(t.fusao * 100) + '%. A fibra ' + F.nome + ' ainda relaxa entre um estímulo e outro. Suba a frequência até o traçado ficar liso.');
