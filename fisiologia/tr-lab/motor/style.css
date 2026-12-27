@@ -569,3 +569,10 @@ body[data-screen="test"] .top .icon-btn{min-width:46px;min-height:46px}
 .report .tabs button{min-height:44px;hyphens:manual}
 .report .eyebrow,.report .tag,.report .tiny,.report th,.report td,.report .subtabs button,.report .legend{font-size:max(12px,.8rem)}
 .report .eyebrow{letter-spacing:.05em}
+
+/* 27/12/2026: toque e leitura no celular fora do relatório */
+label.row:has(input[type=checkbox]){min-height:44px;align-items:center}
+.eyebrow{font-size:max(12px,.8rem)}
+body:not([data-screen="test"]) .brand .eyebrow{font-size:12px;letter-spacing:.05em}
+footer,footer *{font-size:max(12px,.8rem)}
+body:not([data-screen="test"]) .mode small,body:not([data-screen="test"]) .hero .tag,.tag{font-size:max(12px,.8rem)}

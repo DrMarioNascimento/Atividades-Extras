@@ -1,6 +1,7 @@
 import {summary,renderReports} from './reports.js'
 const $=id=>document.getElementById(id)
-const icons=['🐬','🦊','🦉','🐢','🐝','🐙','🐸','🐯','🐧','🐳','🦋','🦁']
+// grade padrão de 40 símbolos das salas do Prisma (a mesma do Íon Race), sem o sapo
+const icons=['🦊','🐨','🦉','🐙','🦁','🐼','🐝','🐯','🐱','🐰','🐻','🐧','🦋','🐢','🐬','🦈','🦅','🐘','🦒','🐵','🦄','🐞','🦜','🐳','🔬','🧬','🦴','💪','⚡','🧠','🫀','🫁','🧪','🚀','🌟','🔥','🏆','⚽','🏀','🍀']
 const labels={waiting:'Na sala',training:'Em treino',ready:'Preparado',running:'Em coleta',paused:'Em pausa',offline:'Sem sinal recente',unsupported:'Verificar aparelho',done:'Concluído'}
 const phaseText={setup:'Preparação e treino',run:'Bloco liberado',pause:'Coleta pausada',closed:'Sessão encerrada'}
 const modes={TRS:'Reação simples',TRD:'Discriminação',TRE:'Escolha',CPT:'Atenção sustentada'}

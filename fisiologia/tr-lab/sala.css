@@ -22,7 +22,7 @@ input::placeholder{color:#a5bdcf}
 label,fieldset{display:block;font-size:14px;font-weight:650;text-align:left;color:#c0ddec;margin:14px 0}
 label input{margin-top:6px;font-size:16px;color:var(--fg)}
 fieldset{padding:0;border:0}legend{margin-bottom:6px}
-#icons{display:grid;gap:7px;grid-template-columns:repeat(6,1fr)}#icons button{font-size:21px;padding:4px}
+#icons{display:grid;gap:6px;grid-template-columns:repeat(8,1fr)}#icons button{font-size:21px;padding:2px;min-height:44px;min-width:0}
 #icons [aria-pressed=true]{background:#135b63;outline:2px solid var(--sea)}
 main{flex:1;display:flex;flex-direction:column}
 main>section{width:100%;margin:auto}.center{display:grid;place-items:center}
@@ -75,7 +75,7 @@ body.focus footer,body.focus .brand small{display:none}body.focus .top{padding-b
  .hero .actions{display:grid}.dial{width:133px}.dial img{width:96px}
  #recover input{flex-basis:100px}.panel{padding:18px}
 }
-@media(max-width:365px){#icons{grid-template-columns:repeat(4,1fr)}.tools #net{display:none}}
+@media(max-width:700px){#icons{grid-template-columns:repeat(6,1fr)}}@media(max-width:365px){#icons{grid-template-columns:repeat(5,1fr)}.tools #net{display:none}}
 @media(max-height:580px){.dial,footer{display:none}.top{padding-block:5px}.panel{padding:16px}.hero .intro,.hero .link{margin:7px 0}.hero .actions{display:flex}}
 @media print{body,main{display:block;padding:0;background:white;color:black}.top,footer,#toast,dialog{display:none!important}body.play main{display:none}}
 

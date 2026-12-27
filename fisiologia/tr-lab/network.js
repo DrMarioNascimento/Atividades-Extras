@@ -165,7 +165,7 @@ async function process(code,refs,uid,m,when,data,session){
     if(!state||state.phase==='closed'||m.block>state.block)return drop()
     const current=m.block===state.block
     if(m.kind==='join' && !p && current && nameOK(m.name)){
-      p={uid,name:m.name.trim(),avatar:Number.isInteger(m.avatar)&&m.avatar>=0&&m.avatar<12?m.avatar:0,
+      p={uid,name:m.name.trim(),avatar:Number.isInteger(m.avatar)&&m.avatar>=0&&m.avatar<40?m.avatar:0,
         block:m.block,progress:0,status:'waiting',received:{},last:when}
     }
     if(!p)return drop()
