@@ -1,5 +1,9 @@
 # PRISMA — Ciência · Arte · Tecnologia | Atividades Extras
 
+## TR Lab na Sala de Aula
+
+Em **Sala de Aula → Excitabilidade e Sistema Muscular**, o [TR Lab](https://atividades-extras.drmarionascimento.com.br/fisiologia/tr-lab/?professor=1) permite configurar a coleta por blocos, acompanhar a turma e exportar relatórios individuais e coletivos. O [guia docente](prisma/README.md#tr-lab-e-atividades-de-fisiologia-na-sala-de-aula) descreve os convites por QR, a retomada e os relatórios. A sessão usa o Firebase de Atividades Extras. As cópias de Íon Race, Chaveamento Muscular, OSTEON, VAR do Coração e VAR do Fôlego têm recursos locais e continuam disponíveis nas respectivas unidades.
+
 ## Central docente — edição inicial
 
 **[Abrir PRISMA](https://atividades-extras.drmarionascimento.com.br/prisma/)** · [Guia da implementação](prisma/README.md) · [Critérios de avaliação](prisma/QA-CRITERIOS.md)

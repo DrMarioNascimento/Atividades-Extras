@@ -33,7 +33,7 @@ def click_object(p,id):
    p.locator(f'[data-object="{id}"]').click();p.locator('#panel').wait_for()
   else:
    p.locator('#objectsButton').click()
-   labels={'cofre':'O Cofre','barco':'DERIVA Ética','ampulheta':'DERIVA Fisiológico','microscopio':'Microscópio · Fisiologia Celular','pulmoes':'Sistema Respiratório','balanca':'Ética','computador':'Computador · Central docente'}
+   labels={'sala-aula':'Sala de Aula','cofre':'O Cofre','barco':'DERIVA Ética','ampulheta':'DERIVA Fisiológico','microscopio':'Microscópio · Fisiologia Celular','pulmoes':'Sistema Respiratório','balanca':'Ética','computador':'Computador · Central docente'}
    p.get_by_role('button',name=labels[id],exact=False).first.click()
 def setup(browser,i,deny=False):
  ctx=browser.new_context(viewport={'width':widths[i],'height':heights[i]},device_scale_factor=1, reduced_motion='reduce')
@@ -107,7 +107,8 @@ def verify_mobile_zoom_and_fullscreen(browser):
   verify_classroom_book(p)
   p.locator('[data-object="sala-aula"]').tap()
   p.locator('#panelTitle').wait_for()
-  verify(p.locator('#panelTitle').inner_text()=='Sala de Aula','tap enlarged classroom book');close(p)
+  verify(p.locator('#panelTitle').inner_text()=='Sala de Aula','tap enlarged classroom book')
+  close(p)
   p.locator('[data-object="ampulheta"]').scroll_into_view_if_needed();p.locator('[data-object="ampulheta"]').tap();p.locator('#panelTitle').wait_for()
   verify(p.locator('#panelTitle').inner_text()=='DERIVA Fisiológico','tap enlarged object');close(p)
   p.locator('#zoomRoom').click();verify(not p.locator('#scene').evaluate("e=>e.classList.contains('explore-zoom')"),'full scene restored')
@@ -219,6 +220,13 @@ def run_teacher(browser,i,round):
   if course!='etica':verify(entry(p,'sistemas').count()==1,'planned missing')
   filter_(p,'status','experimental');verify(p.locator('[data-entry] .status-ready').count()==0,'experimental mixing');steps.append('status separation')
   close(p);click_object(p,['cofre','barco','ampulheta','microscopio','pulmoes','balanca','computador','cofre','barco','microscopio'][i]);p.locator('#courseSelect').wait_for();verify(visible(p,'#resultCount'),'object catalog');check_view(p);steps.append('object routes')
+  close(p);click_object(p,'sala-aula')
+  p.locator('[data-entry="tr-lab-sala"]').wait_for(state='attached')
+  for key,topic in [('ion-race','celular'),('chaveamento','muscular'),('tr-lab-sala','muscular'),('osteon','osteoarticular'),('var-coracao','cardiovascular'),('var-folego','respiratorio')]:
+   verify(p.locator(f'.subject[data-topic="{topic}"] [data-entry="{key}"]').count()==1,'sala por assunto '+key)
+   verify(entries[key]['url'].startswith('https://atividades-extras.drmarionascimento.com.br/fisiologia/'),'cópia local '+key)
+  verify(entry(p,'tr-lab').count()==0 and entries['tr-lab']['mode']=='individual','solo independente')
+  check_open(p,'tr-lab-sala')
   close(p);p.locator('#authButton').click();p.get_by_role('button',name='Sair da conta',exact=True).click();verify(visible(p,'#signInGoogle'),'logout');verify(p.locator('[data-entry]').count()==0,'leak');verify(not errors,errors);steps.append('isolation + logout')
   if i==1 and round=='diagnostic':p.screenshot(path=str(out/'teacher-mobile.png'))
   if i==6 and round=='diagnostic':

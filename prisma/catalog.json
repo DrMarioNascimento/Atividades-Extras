@@ -1651,7 +1651,7 @@
       "status": "ready",
       "url": "https://atividades-extras.drmarionascimento.com.br/fisiologia/ion-race/",
       "description": "Competição por acertos e tempo em estímulos de excitabilidade.",
-      "source": "Lab-RA",
+      "source": "Atividades Extras",
       "mode": "sala"
     },
     {
@@ -1666,7 +1666,22 @@
       "status": "ready",
       "url": "https://atividades-extras.drmarionascimento.com.br/fisiologia/chaveamento-muscular/",
       "description": "Competição por equipes com repescagem e limite de tempo.",
-      "source": "Lab-RA",
+      "source": "Atividades Extras",
+      "mode": "sala"
+    },
+    {
+      "id": "tr-lab-sala",
+      "title": "TR Lab — Tempo de Reação em Sala",
+      "topic": "muscular",
+      "courses": [
+        "ef",
+        "fisio"
+      ],
+      "kind": "atividade",
+      "status": "ready",
+      "url": "https://atividades-extras.drmarionascimento.com.br/fisiologia/tr-lab/?professor=1",
+      "description": "Configure o protocolo, acompanhe os blocos e compare os tempos da turma. Relatórios individuais e coletivos.",
+      "source": "Atividades Extras",
       "mode": "sala"
     },
     {
@@ -1681,7 +1696,7 @@
       "status": "ready",
       "url": "https://atividades-extras.drmarionascimento.com.br/fisiologia/construa-o-osso/",
       "description": "Construção e preservação do osso; modos Construtor e Arena.",
-      "source": "Lab-RA",
+      "source": "Atividades Extras",
       "mode": "sala"
     },
     {

@@ -91,3 +91,34 @@ No PRISMA, em Educação Física e Fisioterapia, selecione Sistema muscular para
 A conta Google docente autorizada em `config/mestres` cria e retoma salas na coleção `jogos` do Firebase de Atividades Extras. Alunos usam o convite por QR ou código, apelido e figurinha. Os 40 emojis são exclusivos até o 40º ingresso. Mantenha o painel aberto até a entrega das reflexões. Projete somente o telão. O CSV contém respostas privadas.
 
 Os jogos compartilham `fisiologia/var/` e usam a fonte e o gerador de QR locais de `fisiologia/ion-race/`, com licenças nessa pasta. Para repetir a bateria de motor, execute `node fisiologia/var/verificar.mjs` na raiz.
+
+## TR Lab e atividades de Fisiologia na Sala de Aula
+
+O livro **Sala de Aula** abre as atividades em grupo, separadas por assunto. Os links abaixo usam as cópias independentes deste repositório.
+
+| Unidade | Assunto | Acessos |
+| --- | --- | --- |
+| 1 | Fisiologia celular | [Íon Race](../fisiologia/ion-race/) |
+| 2 | Excitabilidade e Sistema Muscular | [Chaveamento Muscular](../fisiologia/chaveamento-muscular/), [VAR do Músculo](../fisiologia/var-musculo/) e [TR Lab](../fisiologia/tr-lab/) |
+| 3 | Sistema Osteoarticular | [OSTEON](../fisiologia/construa-o-osso/) |
+| 4 | Sistema cardiovascular | [VAR do Coração](../fisiologia/var-coracao/) |
+| 5 | Sistema respiratório | [VAR do Fôlego](../fisiologia/var-folego/) |
+
+### Como conduzir o TR Lab
+
+1. Entre no Prisma com sua conta docente. Selecione **Sala de Aula → Excitabilidade e Sistema Muscular → TR Lab**. A atividade reaproveita a conta docente do Prisma.
+2. Selecione **Configurar nova sessão**. Escolha tarefa, modalidades, apresentação, protocolo e forma de resposta. Para comparar estudantes com o mesmo número de tentativas, escolha **Fixo**. Em testes auditivos, use fones. A vibração exige suporte do aparelho e confirmação do participante.
+3. Compartilhe o código de cinco caracteres, o link ou o QR. Se houver um projetor, use **Telão**. Mantenha o painel individual na sua tela. Cada participante entra pelo próprio navegador com apelido e símbolo.
+4. Acompanhe o treino. Selecione **Liberar bloco** para iniciar a coleta. A rede comunica a autorização e cada celular apresenta os estímulos e mede os intervalos localmente. Quem termina o treino após a liberação pode iniciar em seguida. **Pausar** e **Retomar** dependem da conexão de cada aluno.
+5. Confira os recibos antes de avançar ou encerrar. O painel precisa ficar aberto para processar as entregas. Em caso de queda, reabra a sessão e peça ao aluno que volte pelo mesmo navegador. Uma tentativa em curso não é recuperada se a página for fechada. Blocos finalizados aguardam o recibo em uma fila local, quando o armazenamento está disponível.
+6. Toque no card de um participante para examinar cada bloco ou o conjunto. Use **Relatórios** para imprimir ou salvar o PDF coletivo e baixar a planilha Excel com resumo, condições, comparações, participantes e tentativas. Os treinos são identificados e ficam fora dos cálculos principais. O arquivo contém informações individuais e deve ficar com o professor.
+7. Após **Encerrar**, os resultados já recebidos permanecem disponíveis ao docente que criou a sala. Guarde o código para consultar em outro aparelho. O histórico local guarda até 60 códigos por conta. Encerrar não apaga os dados do Firestore.
+
+O telão recebe contagens e, após todos entregarem o bloco, a mediana das medianas individuais quando há pelo menos três resultados completos com TR válido. A medição inclui latências do próprio dispositivo. Use-a para discussão didática e considere as diferenças entre aparelhos, modalidades e formas de resposta.
+
+### Integração e verificação
+
+A sessão usa o projeto de Atividades Extras e o contrato de jogos do Firestore. O professor cria e conduz a sala. Os participantes usam autenticação anônima. Os pedidos seguem para `jogos/{codigo}/pedidos`, os recibos para `visoes`, os registros individuais para `kv` e a projeção para `pub/tr`. O leitor do QR usa o navegador do aluno. A geração do QR ocorre no próprio aplicativo. O modo solo do Lab RA continua separado.
+
+O teste `python prisma/qa/test_tr_lab.py` usa Playwright e Chromium com relógio virtual. A bateria `prisma/qa/test_browser.py` verifica a distribuição das seis entradas, a separação do solo e o destino do botão docente. O ensaio local com os emuladores de Auth e Firestore cobriu 35 participantes, dois blocos, reenvio, reconexão, acesso negado entre participantes e reabertura. Essa simulação usa as regras do repositório. A configuração ativa, o consumo real de cotas e os tempos físicos dos dispositivos exigem verificação em campo.
+
