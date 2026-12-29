@@ -4,7 +4,7 @@
 import * as account from '../../prisma/auth.js'
 import {initializeApp,getApp,getApps} from 'https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js'
 import {getAuth,signInAnonymously} from 'https://www.gstatic.com/firebasejs/12.17.1/firebase-auth.js'
-import {getFirestore,doc,collection,addDoc,onSnapshot,getDocFromServer,writeBatch,serverTimestamp,runTransaction,deleteDoc} from 'https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js'
+import {getFirestore,doc,collection,addDoc,getDocsFromServer,query,orderBy,onSnapshot,getDocFromServer,writeBatch,serverTimestamp,runTransaction,deleteDoc} from 'https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js'
 
 export {account}
 const app = getApp('ae-salas')
@@ -15,6 +15,12 @@ const path = code => 'jogos/'+code
 const ref = (code,k) => doc(db,path(code)+'/kv/'+k)
 const pub = code => doc(db,path(code)+'/pub/tr')
 const room = (code,client=db) => doc(client,path(code))
+// A sessão é privada. Somente o painel mais recente pode comandar a sala.
+const panel=crypto.getRandomValues(new Uint32Array(4)).join('-')
+const visible=({controller,...data},stats)=>({...data,stats})
+function requirePanel(state){
+  if(state?.controller!==panel)throw Error('Esta sala foi retomada em outro painel.')
+}
 const CODE = /^[A-Z0-9]{5}$/
 const isTeacher = uid => {
   if(!uid || getAuth(app).currentUser?.uid!==uid) throw Error('Entre novamente com a conta docente.')
@@ -52,26 +58,59 @@ export async function teacherRoom(uid,code){
   if (!CODE.test(code)) throw Error('Informe os cinco caracteres da sala.')
   const info=(await getDocFromServer(room(code))).data()
   if(!isRoom(info)||info.dono!==uid) throw Error('Sala não encontrada para esta conta.')
-  const state=(await getDocFromServer(ref(code,'session'))).data()
-  if(!state)throw Error('Sala sem protocolo. Crie outra sessão.')
-  return state
+  return runTransaction(db,async tx=>{
+    const key=ref(code,'session'),state=(await tx.get(key)).data()
+    if(!state)throw Error('Sala sem protocolo. Crie outra sessão.')
+    if(state.phase!=='closed'){state.controller=panel;tx.set(key,state)}
+    return state
+  })
 }
-export function command(uid,code,current,action,stats){
+export async function command(uid,code,current,action,stats){
   isTeacher(uid)
+  if(action==='closed'){
+    if(current.phase!=='delivery')throw Error('Finalize a coleta antes de fechar as entregas.')
+    // O relógio comum não interfere na medição de reação do aparelho.
+    const marker=ref(code,'clock')
+    await runTransaction(db,async tx=>{
+      const state=(await tx.get(ref(code,'session'))).data()
+      requirePanel(state)
+      if(current.rev!==state.rev)throw Error('Etapa modificada.')
+      tx.set(marker,{at:serverTimestamp()})
+    })
+    const end=(await getDocFromServer(marker)).data().at.toMillis()
+    const start=current.deliveryAt?.toMillis?.()
+    if(!Number.isFinite(start))throw Error('Aguarde a confirmação do fim da coleta.')
+    const wait=Math.ceil((start+20000-end)/1000)
+    if(wait>0)throw Error('Aguarde mais '+wait+' s para receber os resultados.')
+    // Buscar as partes já gravadas mesmo que o listener ainda não tenha avisado.
+    const drain=drains.get(code)
+    if(!drain)throw Error('Retome o painel para conferir as entregas.')
+    const pending=await drain()
+    if(pending && !confirm(pending+' envio(s) incompleto(s). Fechar mesmo assim?'))return
+  }
   return runTransaction(db,async tx=>{
     const state=(await tx.get(ref(code,'session'))).data()
     if (state.rev!==current.rev||state.phase==='closed') throw Error('O painel mudou. Confira a etapa atual.')
-    const transitions={setup:['run','next','closed'],run:['pause','next','closed'],pause:['run','next','closed']}
+    requirePanel(state)
+    const transitions={setup:['run','next','delivery'],run:['pause','next','delivery'],pause:['run','next','delivery'],delivery:['closed','reopen']}
     if(!transitions[state.phase]?.includes(action))throw Error('A etapa mudou.')
     if (action==='next'){
       if(state.block+1>=state.config.blocks.length) throw Error('Último bloco.')
       state.block++
       state.phase='setup'
       stats={total:stats.total,done:0,ready:0,median:null}
+    }else if(action==='delivery'){
+      state.previous=state.phase
+      state.phase='delivery'
+      state.deliveryAt=serverTimestamp()
+    }else if(action==='reopen'){
+      state.phase=state.previous
+      delete state.previous
+      delete state.deliveryAt
     }else state.phase=action
     state.rev++
     tx.set(ref(code,'session'),state)
-    tx.set(pub(code),{...state,stats})
+    tx.set(pub(code),visible(state,stats))
   })
 }
 // A sala nasce em preparo. Só depois deste comando os pedidos de entrada são aceitos.
@@ -90,7 +129,7 @@ export function openEntry(uid,code,current,stats){
 export async function publish(code,rev,stats){
   await runTransaction(db,async tx=>{
     const s=(await tx.get(ref(code,'session'))).data()
-    if(s.rev===rev && s.phase!=='closed') tx.set(pub(code),{...s,stats})
+    if(s.controller===panel && s.rev===rev && s.phase!=='closed') tx.set(pub(code),visible(s,stats))
   })
 }
 export async function check(code,{readOnly=false}={}){
@@ -176,6 +215,8 @@ async function process(code,refs,uid,m,when,data,session){
     let p=(await tx.get(who)).data()
     const drop=()=>refs.forEach(d=>tx.delete(d))
     if(!state||state.phase==='closed'||m.block>state.block)return drop()
+    requirePanel(state)
+    if(state.phase==='delivery'&&!p)return drop()
     const current=m.block===state.block
     if(m.kind==='join' && !p && current && nameOK(m.name) && state.entry!==false){
       p={uid,name:m.name.trim(),avatar:Number.isInteger(m.avatar)&&m.avatar>=0&&m.avatar<40?m.avatar:0,
@@ -184,7 +225,7 @@ async function process(code,refs,uid,m,when,data,session){
     if(!p)return drop()
     if(m.kind==='result'){
       const b=state.config.blocks[m.block]
-      if(!b || (current && state.phase==='setup') || session.config?.type!==state.config.type || session.blocks[0].id!==b.id)return drop()
+      if(!b || (current && (state.phase==='setup'||(state.phase==='delivery'&&state.previous==='setup'))) || session.config?.type!==state.config.type || session.blocks[0].id!==b.id)return drop()
       if(!p.received[m.block]){
         tx.set(ref(code,'r_'+uid+'_'+m.block),{uid,block:m.block,data})
         p.received[m.block]=m.id
@@ -202,11 +243,14 @@ async function process(code,refs,uid,m,when,data,session){
     drop()
   })
 }
+const drains=new Map()
 export function host(code,uid,onPrivate,fail){
   isTeacher(uid)
   let disposed=false,listen,stopped=false
-  const queues=new Map(),groups=new Map()
+  const queues=new Map(),groups=new Map(),seen=new Set()
   function accept(d){
+    if(disposed||seen.has(d.id))return
+    seen.add(d.id)
     const {uid,j,em}=d.data()
     let m
     try{m=JSON.parse(j)}catch{}
@@ -236,21 +280,52 @@ export function host(code,uid,onPrivate,fail){
       }
       await process(code,refs,uid,m,em?.toMillis?.()||Date.now(),data,s)
     }
-    const job=(queues.get(uid)||Promise.resolve()).then(handle).catch(fail)
+    const job=(queues.get(uid)||Promise.resolve()).then(handle).catch(e=>{
+      // Uma publicação que falhou continua elegível para nova conferência.
+      for(const r of refs)seen.delete(r.id)
+      fail(e)
+    })
     queues.set(uid,job)
   }
+  const requests=collection(db,path(code)+'/pedidos')
+  async function drain(){
+    const snap=await getDocsFromServer(query(requests,orderBy('em')))
+    if(disposed)throw Error('O painel foi encerrado.')
+    for(const d of snap.docs)accept(d)
+    await Promise.all([...queues.values()])
+    if(disposed)throw Error('O painel foi encerrado.')
+    const check=await getDocsFromServer(query(requests,orderBy('em')))
+    const parts=new Set()
+    for(const d of check.docs){
+      let m
+      try{m=JSON.parse(d.data().j)}catch{continue}
+      if(m?.kind!=='result')continue
+      if(!seen.has(d.id)||!snap.docs.some(old=>old.id===d.id))
+        throw Error('Há resultados em trânsito. Confira as entregas e tente de novo.')
+      parts.add(JSON.stringify([d.data().uid,m.id,m.block]))
+    }
+    if(!parts.size && snap.docs.some(d=>{
+      try{return JSON.parse(d.data().j).kind==='result'}catch{return false}
+    }))throw Error('Entregas atualizadas. Confira o painel e confirme o fechamento.')
+    return parts.size
+  }
+  drains.set(code,drain)
   const unsubscribe=onSnapshot(collection(db,path(code)+'/kv'),{includeMetadataChanges:true},snap=>{
     if(disposed||snap.metadata.fromCache||snap.metadata.hasPendingWrites)return
     const state=snap.docs.find(d=>d.id==='session')?.data()
     if(!state)return
+    if(state.phase!=='closed'&&state.controller!==panel){
+      disposed=true;listen?.();fail(Error('Sala retomada em outro painel.'));return
+    }
     if(state.phase==='closed'){stopped=true;listen?.();listen=null}
     else if(!listen&&!stopped){
-      listen=onSnapshot(collection(db,path(code)+'/pedidos'),snap=>{
-        for(const c of snap.docChanges())if(c.type==='added'&&!c.doc.metadata.hasPendingWrites)accept(c.doc)
+      listen=onSnapshot(requests,{includeMetadataChanges:true},snap=>{
+        if(snap.metadata?.fromCache)return
+        for(const d of snap.docs)if(!d.metadata.hasPendingWrites)accept(d)
       },fail)
     }
     onPrivate(state,snap.docs.filter(d=>d.id.startsWith('p_')).map(d=>d.data()),
       snap.docs.filter(d=>d.id.startsWith('r_')).map(d=>({key:d.id,...d.data()})))
   },fail)
-  return ()=>{disposed=true;unsubscribe();listen?.();queues.clear();groups.clear()}
+  return ()=>{disposed=true;if(drains.get(code)===drain)drains.delete(code);unsubscribe();listen?.();queues.clear();groups.clear();seen.clear()}
 }

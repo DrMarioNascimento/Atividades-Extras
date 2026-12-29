@@ -109,13 +109,23 @@ with sync_playwright() as p:
     with T.expect_download(timeout=8000) as d:T.locator('#tavModal [data-t=img]').click()
     print('relatório individual em imagem:',os.path.getsize(d.value.path()),'bytes');T.locator('#tavModal [data-t=volta]').click();T.locator('#tav [data-t=volta]').click();T.wait_for_timeout(300);assert T.locator('#tav').count()==0
     # Como você conduz, só telão: o painel é o que se projeta, então os quadros não mostram a mediana de cada aluno
-    antes=T.locator('#grid').inner_text();T.evaluate("localStorage.setItem('tr-conduz','telao')");T.locator('#invite').click();T.locator('#dismiss').click();T.wait_for_timeout(900);depois=T.locator('#grid').inner_text()
+    antes=T.locator('#grid').inner_text();T.evaluate("localStorage.setItem('tr-conduz','telao')");T.locator('#reportBtn').click();T.locator('#back').click();T.locator('#host').wait_for();T.wait_for_timeout(500);depois=T.locator('#grid').inner_text()
     print('Como você conduz, só telão: botão do telão escondido:',T.locator('#project').is_hidden(),'| mediana individual à vista antes:',' ms' in antes,'| depois:',' ms' in depois)
     assert T.locator('#project').is_hidden() and ' ms' in antes and ' ms' not in depois,(antes,depois)
     T.evaluate("localStorage.setItem('tr-conduz','celular')");T.locator('#invite').click();T.locator('#dismiss').click();T.wait_for_timeout(500)
     T.locator('#reportBtn').click();T.locator('#reports .trr').wait_for();mede(T,'professor · relatório da turma');assert T.locator('#reports').inner_text().count('Teste')>=3
     D=nova(1366,768);D.goto(BASE+'/fisiologia/tr-lab/?professor=1');D.locator('#oldCode').wait_for();mede(D,'professor no computador · sessões');D.locator('#oldCode').fill(code);D.locator('#recover button').click();D.locator('#host').wait_for();D.wait_for_timeout(900);mede(D,'professor no computador · painel');D.locator('#reportBtn').click();D.locator('#reports .trr').wait_for();mede(D,'professor no computador · relatório');D.close()
-    T.locator('#back').click();T.locator('#host').wait_for();T.locator('#finish').click();T.wait_for_timeout(1500)
+    T.locator('#back').click();T.locator('#host').wait_for()
+    # fim da coleta em dois tempos: Finalizar coleta abre o recebimento; Reabrir coleta volta; Encerrar entregas só depois da espera
+    fase=lambda:T.evaluate(f'JSON.parse(localStorage.getItem("tr-fake:{code}")).session.phase')
+    T.locator('#finish').click();T.wait_for_timeout(1200);assert fase()=='delivery',fase();mede(T,'professor · recebendo resultados');mede(B,'telão · recebendo resultados');mede(S[0],'aluno · recebendo resultados')
+    print('recebimento aberto:',T.locator('#finish').inner_text(),'|',T.locator('#run').inner_text(),'|',T.locator('#helpHost').inner_text()[:60])
+    T.locator('#finish').click();T.wait_for_timeout(1200);print('fechar antes dos 20 s é barrado:',fase()=='delivery')
+    assert fase()=='delivery'
+    if T.locator('dialog[open]').count():T.locator('dialog[open] button').last.click();T.wait_for_timeout(300)
+    T.locator('#run').click();T.wait_for_timeout(1200);print('reabrir a coleta volta para:',fase());assert fase()!='delivery'
+    T.evaluate("localStorage.setItem('tr-fake-espera','1500')");T.locator('#finish').click();T.wait_for_timeout(2600);assert fase()=='delivery',fase()
+    T.locator('#finish').click();T.wait_for_timeout(1500)
     if T.locator('dialog[open]').count():mede(T,'professor · confirmar encerramento');T.locator('dialog[open] button').last.click();T.wait_for_timeout(1200)
     est=T.evaluate(f'JSON.parse(localStorage.getItem("tr-fake:{code}")).session.phase');mede(T,'professor · sala encerrada');mede(B,'telão · sala encerrada');mede(S[0],'aluno · sala encerrada')
     print('confirmações pedidas ao professor:',AVISOS)

@@ -11,9 +11,19 @@ export async function create(uid,config){const code=makeCode(),initial={config,b
 export async function teacherRoom(uid,code){const d=ler(code);if(!d)throw Error('Sala não encontrada para esta conta.');return d.session}
 export async function command(uid,code,current,action,stats){const d=ler(code),state=d.session
   if(state.rev!==current.rev||state.phase==='closed')throw Error('O painel mudou. Confira a etapa atual.')
-  const transitions={setup:['run','next','closed'],run:['pause','next','closed'],pause:['run','next','closed']}
+  // mesmo desenho da rede real: finalizar a coleta abre o recebimento (20 s no mínimo), que pode ser reaberto ou fechado
+  const ESPERA=Number(globalThis.localStorage?.getItem('tr-fake-espera')??20000)
+  if(action==='closed'){
+    if(state.phase!=='delivery')throw Error('Finalize a coleta antes de fechar as entregas.')
+    const wait=Math.ceil((state.deliveryAt+ESPERA-Date.now())/1000)
+    if(wait>0)throw Error('Aguarde mais '+wait+' s para receber os resultados.')
+  }
+  const transitions={setup:['run','next','delivery'],run:['pause','next','delivery'],pause:['run','next','delivery'],delivery:['closed','reopen']}
   if(!transitions[state.phase]?.includes(action))throw Error('A etapa mudou.')
-  if(action==='next'){if(state.block+1>=state.config.blocks.length)throw Error('Último bloco.');state.block++;state.phase='setup';stats={total:stats.total,done:0,ready:0,median:null}}else state.phase=action
+  if(action==='next'){if(state.block+1>=state.config.blocks.length)throw Error('Último bloco.');state.block++;state.phase='setup';stats={total:stats.total,done:0,ready:0,median:null}}
+  else if(action==='delivery'){state.previous=state.phase;state.phase='delivery';state.deliveryAt=Date.now()}
+  else if(action==='reopen'){state.phase=state.previous;delete state.previous;delete state.deliveryAt}
+  else state.phase=action
   state.rev++;d.pub={...state,stats};gravar(code,d)}
 export async function openEntry(uid,code,current,stats){const d=ler(code),state=d.session;if(state.rev!==current.rev||state.phase==='closed')throw Error('O painel mudou. Confira a etapa atual.');state.entry=true;state.rev++;d.pub={...state,stats};gravar(code,d)}
 export async function publish(code,rev,stats){const d=ler(code),s=d.session;if(s.rev===rev&&s.phase!=='closed'){d.pub={...s,stats};gravar(code,d)}}

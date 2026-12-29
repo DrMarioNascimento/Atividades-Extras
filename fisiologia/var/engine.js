@@ -43,7 +43,7 @@ export function enter(s,id,m,t){
  s.people[k]={k,name,icon,last:t,team:-1,history:[]}
 }
 function set(s,phase,t){
- s.phase=phase;s.seq++;s.start=t;s.limit=1000*(s.cfg.time[steps.indexOf(phase)]||0);s.paused=false
+ s.intervals=[];s.opened=t;s.phase=phase;s.seq++;s.start=t;s.limit=1000*(s.cfg.time[steps.indexOf(phase)]||0);s.paused=false
  for(const p of all(s)){delete p.pick;delete p.rejected}
 }
 function begin(s,t){
@@ -72,9 +72,17 @@ export function choices(s,p){
  if(['read','prepare'].includes(phase))return s.perm.map((i,j)=>[j,card(s).a[i]])
  return []
 }
+// O voto pode ser lido depois de uma pausa. Conferir o intervalo em que
+// chegou ao servidor, preservando a duração e o modo daquela etapa.
+function inVotingWindow(s,t){
+ if(!Number.isFinite(t))return false
+ if(!s.paused&&t>=(s.opened??s.start))return manual(s)||left(s,t)>=0
+ return !!s.intervals?.some(i=>t>=i.from&&t<=i.to&&(i.manual||t-i.origin<=i.limit))
+}
 export function answer(s,id,m,t){
  const p=s.people[idFor(id)]
- if(!p||s.seq!==m.seq||p.pick!=null||t<s.start||(!manual(s)&&left(s,t)<0)||!choices(s,p).some(([v])=>v===m.key))return false
+ if(!p||s.seq!==m.seq||p.pick!=null||!inVotingWindow(s,t))return false
+ if(!choices(s.paused?{...s,paused:false}:s,p).some(([v])=>v===m.key))return false
  p.pick=m.key;return true
 }
 // Sempre recalcular a partir dos vereditos, inclusive ao trocar ou retirar o cartão.
@@ -160,7 +168,14 @@ export function control(s,cmd,t,arg){
   s.penalty=pen
   return true
  }
- if(cmd==='pause'){if(s.paused)s.start+=t-s.stop;else s.stop=t;s.paused=!s.paused;return true}
+ if(cmd==='pause'){
+  if(s.paused){s.start+=t-s.stop;s.opened=t}
+  else {
+   if(active(s))(s.intervals??=[]).push({from:s.opened??s.start,to:t,origin:s.start,limit:s.limit,manual:manual(s)})
+   s.stop=t
+  }
+  s.paused=!s.paused;return true
+ }
  if(cmd==='time'){
   if(s.phase==='act'&&arg<0&&s.limit<=30000)return false
   s.limit=Math.max(s.phase==='act'?30000:1000,Math.max(elapsed(s,t),s.limit)+arg*1000);return true

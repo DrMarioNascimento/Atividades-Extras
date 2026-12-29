@@ -1814,9 +1814,9 @@
       "kind": "jogo",
       "status": "experimental",
       "url": "https://lab-ra.dragongames.dev.br/mosaico-alostase/",
-      "description": "Cortisol, glicemia e sono; protótipo individual.",
+      "description": "Cortisol, glicemia e sono. O modo Sala está em teste.",
       "source": "Lab-RA",
-      "mode": "individual"
+      "mode": "individual e sala experimental"
     },
     {
       "id": "mosaico-alostase-fi",
@@ -1828,9 +1828,9 @@
       "kind": "jogo",
       "status": "experimental",
       "url": "https://lab-ra.dragongames.dev.br/mosaico-alostase/",
-      "description": "Cortisol, glicemia e sono; integração fisiológica.",
+      "description": "Integração entre cortisol, glicemia e sono. O modo Sala está em teste.",
       "source": "Lab-RA",
-      "mode": "individual"
+      "mode": "individual e sala experimental"
     },
     {
       "id": "alostase",
@@ -1931,7 +1931,7 @@
       "url": "https://etica.drmarionascimento.com.br/limiar-etica/um-dia/?professor",
       "description": "Decisões e consequências sem respostas direcionadas.",
       "source": "Ética Interativa",
-      "mode": "turma · Google / QR"
+      "mode": "individual"
     },
     {
       "id": "casos1",
@@ -1987,7 +1987,8 @@
       "url": "https://comite-etica.drmarionascimento.com.br/",
       "description": "Deliberação em turma.",
       "source": "Projeto independente",
-      "mode": "turma · Google / QR"
+      "mode": "sala",
+      "access": "Google / QR"
     },
     {
       "id": "vila-etica",
@@ -2001,7 +2002,8 @@
       "url": "https://etica.drmarionascimento.com.br/mosaico-vila-etica/",
       "description": "Famílias, bens comuns, regras e negociação.",
       "source": "Ética Interativa",
-      "mode": "turma · Google / QR"
+      "mode": "sala",
+      "access": "Google / QR"
     },
     {
       "id": "deriva-etica",

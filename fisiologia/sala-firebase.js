@@ -412,11 +412,19 @@ async function entrarEquipe() {
     if (r.aberta === false && !antes.exists()) return volta('Sala fechada. Aguarde o professor liberar a entrada.');
     const usados = await emojisUsados(c);
     if (usados.includes(entrada.avatar)) { marcarUsados(); return volta('Esse emoji já foi escolhido. Escolha outro.'); }
-    if (antes.exists()) await updateDoc(ref, { nome, avatar: entrada.avatar, atualizadoEmMs: Date.now(), vistoMs: Date.now() });
-    else await setDoc(ref, { nome, avatar: entrada.avatar, entrouMs: Date.now(), atualizadoEmMs: Date.now(), vistoMs: Date.now(), status: 'aguardando', fase: 0, caso: '', casoTitulo: '', tentativas: 0, falhas: 0, motivo: '' });
+    const perfil = { nome, avatar: entrada.avatar, vistoMs: Date.now() };
+    const inicial = { ...perfil, entrouMs: Date.now(), atualizadoEmMs: Date.now(), status: 'aguardando', fase: 0, caso: '', casoTitulo: '', tentativas: 0, falhas: 0, motivo: '' };
+    // Duas abas com o mesmo UID jamais reinicializam um placar já existente.
+    const registrar = async tx => {
+      const atual = await tx.get(ref);
+      if (atual.exists()) { await tx.update(ref, perfil); return { ...atual.data(), ...perfil }; }
+      await tx.set(ref, inicial);
+      return inicial;
+    };
+    const dados = await transacaoEquipe(registrar);
     code = c; role = 'equipe'; guardar(c);
     history.replaceState(null, '', location.pathname + (ENSAIO ? '?' + extras().toString() : ''));
-    iniciarEquipe({ ...(antes.exists() ? antes.data() : {}), nome, avatar: entrada.avatar }, true);
+    iniciarEquipe(dados, true);
   } catch (e) { volta(e?.message || 'Não foi possível entrar.'); }
 }
 
@@ -430,7 +438,7 @@ async function retomar(c) {
     if (!snap.exists() || snap.data().ativa !== true) { guardar(''); return false; }
     if (snap.data().lab !== LAB) return false;
     if (snap.data().mestreUid === u.uid) { code = c; role = 'mestre'; tv = false; ouvirMestre(true); return true; }
-    const eq = await getDoc(equipeRef(c, u.uid));
+    const eq = await (MF.getDocFromServer || getDoc)(equipeRef(c, u.uid));
     if (!eq.exists()) return false;
     code = c; role = 'equipe'; guardar(c);
     iniciarEquipe(eq.data(), false);
@@ -810,10 +818,13 @@ function iniciarEquipe(dados, primeira) {
   }, () => encerradaEquipe());
   clearInterval(batidaId); batidaId = setInterval(batida, 20000);
   observarLab();
+  abrirFila(dados);
   if (!primeira && !BOT) {
     const salva = recuperarPartida(chavePartida, dados, iniciarOriginal);
     if (salva) {
       tentativas = salva.tentativas;
+      ultimoStatus = salva.tentativas === dados.tentativas ? dados.status : '';
+      falhas = Math.max(falhas, salva.falhas || 0);
       inicioMs = salva.inicioMs;
       if (salva.tentativas === dados.tentativas && salva.fase === dados.fase && salva.status === dados.status) {
         ultimoEnvio = JSON.stringify([estadoDaTela(), tentativas]);
@@ -851,6 +862,7 @@ function estadoDaSala() {
 
 async function batida() {
   if (role !== 'equipe' || banido || !auth.currentUser) return;
+  if (filaEquipe?.itens.length) processarFila(filaEquipe);
   try { await updateDoc(equipeRef(code, auth.currentUser.uid), { vistoMs: Date.now() }); } catch {}
 }
 
@@ -859,7 +871,9 @@ function encerradaEquipe() {
   pararRelogio();
   pausarRelogio(false);
   clearTimeout(envioTimer);
-  try { sessionStorage.removeItem(chavePartida); } catch {}
+  clearTimeout(filaEquipe?.timer);
+  filaEquipe = null;
+  try { sessionStorage.removeItem(chavePartida); sessionStorage.removeItem(chavePartida + '.envios'); } catch {}
   chavePartida = '';
   paraTudo(); guardar('');
   role = '';
@@ -937,31 +951,93 @@ function estadoDaTela() {
 
 function salvarEstado() {
   if (role !== 'equipe' || BOT || !chavePartida) return;
-  salvarPartida(chavePartida, { ...estadoDaTela(), tentativas, inicioMs });
+  salvarPartida(chavePartida, { ...estadoDaTela(), tentativas, inicioMs, falhas });
+}
+const finalizada = e => e.status === 'concluiu' || e.status === 'falhou';
+const transacaoEquipe = fn => ENSAIO
+  ? fn({ get: getDoc, set: setDoc, update: updateDoc })
+  : MF.runTransaction(db, fn);
+let filaEquipe = null;
+function salvarFila(f) {
+  try { sessionStorage.setItem(f.chave, JSON.stringify(f.itens)); } catch {}
+}
+function abrirFila(dados) {
+  clearTimeout(filaEquipe?.timer);
+  const f = filaEquipe = { chave: chavePartida + '.envios', ref: equipeRef(code, auth.currentUser.uid), itens: [], ocupado: false, timer: 0 };
+  if (BOT) return;
+  try {
+    const anteriores = JSON.parse(sessionStorage.getItem(f.chave) || '[]');
+    f.itens = anteriores.filter(e => e.tentativas > tentativas ||
+      (e.tentativas === tentativas && e.inicioMs === dados.inicioMs && !finalizada(dados)));
+  } catch {}
+  const ultimo = f.itens.at(-1);
+  if (ultimo) {
+    tentativas = ultimo.tentativas; inicioMs = ultimo.inicioMs; ultimoStatus = ultimo.status;
+    falhas = Math.max(falhas, ultimo.falhas || 0);
+    processarFila(f);
+  }
+}
+async function processarFila(f) {
+  if (!f || f.ocupado || f.desatualizada || f !== filaEquipe || banido || role !== 'equipe') return;
+  f.ocupado = true;
+  try {
+    while (f === filaEquipe && f.itens.length && !banido) {
+      const registro = f.itens[0];
+      const remoto = await transacaoEquipe(async tx => {
+        const atual = (await tx.get(f.ref)).data();
+        if (!atual) throw new Error('Equipe não encontrada.');
+        const mesmo = atual.tentativas === registro.tentativas;
+        // Uma aba antiga não pode regredir a fase, refazer o fechamento de um
+        // cadeado, nem sobrescrever a mesma tentativa iniciada por outra aba.
+        if (atual.tentativas > registro.tentativas ||
+            (mesmo && (finalizada(atual) || atual.fase > registro.fase ||
+              (atual.inicioMs && atual.inicioMs !== registro.inicioMs)))) return atual;
+        const gravado = { ...registro, falhas: (atual.falhas || 0) + Number(registro.status === 'falhou') };
+        await tx.update(f.ref, gravado);
+        return gravado;
+      });
+      if (f !== filaEquipe) return;
+      f.itens.shift(); salvarFila(f);
+      falhas = Math.max(falhas, remoto.falhas || 0);
+      if (remoto.tentativas > tentativas || (remoto.tentativas === tentativas &&
+          (remoto.inicioMs !== inicioMs || (finalizada(remoto) && remoto.status !== ultimoStatus)))) {
+        f.desatualizada = true;
+        instalarBotao(true).textContent = rotuloEquipe + ' · recarregue para retomar';
+        return;
+      }
+    }
+    if (f === filaEquipe && !f.desatualizada) instalarBotao(false).textContent = rotuloEquipe;
+  } catch (err) {
+    if (f !== filaEquipe) return;
+    console.warn('Sala: progresso pendente', err);
+    instalarBotao(true).textContent = rotuloEquipe + ' · aguardando envio';
+    clearTimeout(f.timer);
+    f.timer = setTimeout(() => processarFila(f), 3000);
+  } finally { f.ocupado = false; }
 }
 function enviar() {
-  salvarEstado();
   clearTimeout(envioTimer);
-  envioTimer = setTimeout(async () => {
-    if (role !== 'equipe' || banido || !code || !auth.currentUser) return;
-    const e = estadoDaTela();
-    const chave = JSON.stringify([e, tentativas]);
-    if (chave === ultimoEnvio) return;
-    /* Cada passagem para "falhou" é um cadeado que fechou; conta uma vez. */
-    const novaFalha = e.status === 'falhou' && ultimoStatus !== 'falhou';
-    const campos = { ...e, tentativas, falhas: falhas + (novaFalha ? 1 : 0), atualizadoEmMs: Date.now() };
-    if (inicioMs) campos.inicioMs = inicioMs;
-    campos.fimMs = (e.status === 'concluiu' || e.status === 'falhou') ? Date.now() : null;
-    try {
-      await updateDoc(equipeRef(code, auth.currentUser.uid), campos);
-      ultimoEnvio = chave; ultimoStatus = e.status; falhas = campos.falhas;
-      instalarBotao(false).textContent = rotuloEquipe;
-    } catch (err) {
-      /* Não calar: a equipe precisa saber que o professor não está vendo. */
-      console.warn('Sala: progresso não enviado', err);
-      instalarBotao(true).textContent = rotuloEquipe + ' · sem envio';
-    }
-  }, 350);
+  const f = filaEquipe;
+  if (role !== 'equipe' || BOT || banido || !f || f.desatualizada || !code || !auth.currentUser) return;
+  const e = estadoDaTela();
+  if (!tentativas || e.status === 'aguardando') return;
+  const chave = JSON.stringify([e, tentativas]);
+  if (chave === ultimoEnvio || finalizada({status: ultimoStatus})) return;
+  const terminal = finalizada(e);
+  if (e.status === 'falhou') falhas++;
+  ultimoStatus = e.status;
+  salvarEstado();
+  const campos = { ...e, tentativas, inicioMs, falhas, atualizadoEmMs: Date.now(), fimMs: terminal ? Date.now() : null };
+  const publicar = () => {
+    if (f !== filaEquipe || f.desatualizada) return;
+    ultimoEnvio = chave;
+    f.itens.push(campos);
+    salvarFila(f);
+    processarFila(f);
+  };
+  // Só a exibição intermediária aguarda a janela de 350 ms.
+  if (terminal) publicar();
+  else envioTimer = setTimeout(publicar, 350);
 }
 
 let observando = false, iniciarOriginal;
@@ -976,8 +1052,14 @@ function observarLab() {
   if (typeof init === 'function') {
     window.initLabSession = function (...args) {
       aplicarConfig();
+      // Capturar o encerramento até se o reinício vier antes do MutationObserver.
+      if (role === 'equipe' && filaEquipe?.desatualizada) {
+        alert('A partida avançou em outra aba. Recarregue para retomar a versão atual.');
+        return;
+      }
+      if (role === 'equipe' && finalizada(estadoDaTela())) enviar();
       const r = init.apply(this, args);
-      if (role === 'equipe') { tentativas += 1; inicioMs = Date.now(); ultimoStatus = ''; aplicarConfig(); enviar(); }
+      if (role === 'equipe') { tentativas += 1; inicioMs = Math.max(inicioMs + 1, Date.now()); ultimoStatus = ''; aplicarConfig(); enviar(); }
       return r;
     };
   }
