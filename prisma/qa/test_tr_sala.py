@@ -100,6 +100,19 @@ with sync_playwright() as p:
     S[0].wait_for_timeout(1500)
     for i,pg in enumerate(S):mede(pg,'aluno · depois da coleta')
     mede(T,'professor · painel, coleta concluída');mede(B,'telão · coleta concluída')
+    # Turma · relatórios: um cartão por aluno, CSV e relatório individual
+    T.locator('#turmaBtn').click();T.locator('#tav .tav-cartao').first.wait_for();mede(T,'professor · turma ao vivo')
+    assert T.locator('#tav .tav-cartao').count()==3,T.locator('#tav').inner_text()
+    with T.expect_download(timeout=8000) as d:T.locator('#tav [data-t=csv]').click()
+    linhas=open(d.value.path(),encoding='utf-8-sig').read().strip().splitlines();assert len(linhas)==4,linhas;print('Turma · relatórios: 3 cartões, CSV com',len(linhas)-1,'alunos |',linhas[0][:110])
+    T.locator('#tav .tav-cartao').first.click();T.locator('#tavModal .tav-caixa').wait_for();mede(T,'professor · relatório de um aluno')
+    with T.expect_download(timeout=8000) as d:T.locator('#tavModal [data-t=img]').click()
+    print('relatório individual em imagem:',os.path.getsize(d.value.path()),'bytes');T.locator('#tavModal [data-t=volta]').click();T.locator('#tav [data-t=volta]').click();T.wait_for_timeout(300);assert T.locator('#tav').count()==0
+    # Como você conduz, só telão: o painel é o que se projeta, então os quadros não mostram a mediana de cada aluno
+    antes=T.locator('#grid').inner_text();T.evaluate("localStorage.setItem('tr-conduz','telao')");T.locator('#invite').click();T.locator('#dismiss').click();T.wait_for_timeout(900);depois=T.locator('#grid').inner_text()
+    print('Como você conduz, só telão: botão do telão escondido:',T.locator('#project').is_hidden(),'| mediana individual à vista antes:',' ms' in antes,'| depois:',' ms' in depois)
+    assert T.locator('#project').is_hidden() and ' ms' in antes and ' ms' not in depois,(antes,depois)
+    T.evaluate("localStorage.setItem('tr-conduz','celular')");T.locator('#invite').click();T.locator('#dismiss').click();T.wait_for_timeout(500)
     T.locator('#reportBtn').click();T.locator('#reports .trr').wait_for();mede(T,'professor · relatório da turma');assert T.locator('#reports').inner_text().count('Teste')>=3
     D=nova(1366,768);D.goto(BASE+'/fisiologia/tr-lab/?professor=1');D.locator('#oldCode').wait_for();mede(D,'professor no computador · sessões');D.locator('#oldCode').fill(code);D.locator('#recover button').click();D.locator('#host').wait_for();D.wait_for_timeout(900);mede(D,'professor no computador · painel');D.locator('#reportBtn').click();D.locator('#reports .trr').wait_for();mede(D,'professor no computador · relatório');D.close()
     T.locator('#back').click();T.locator('#host').wait_for();T.locator('#finish').click();T.wait_for_timeout(1500)

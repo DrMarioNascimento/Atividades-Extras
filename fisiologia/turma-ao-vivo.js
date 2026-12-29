@@ -38,7 +38,7 @@
 #tavModal h3{margin:4px 0 2px;font-size:21px}
 #tavModal .tav-det{text-align:left;margin:10px 0 4px}
 #tavModal .tav-det div{padding:8px 0;border-bottom:1px solid rgba(15,46,36,.12);font-size:15px;overflow-wrap:anywhere}
-#tavModal .tav-det b{display:block;font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;opacity:.7}
+#tavModal .tav-det b{display:block;font-size:12px;letter-spacing:.07em;text-transform:uppercase;opacity:.7}
 #tavModal .tav-btn{width:100%;margin-top:8px}
 #tavPrint{display:none}
 @media print{body.tav-print>*:not(#tavPrint){display:none!important}body.tav-print #tavPrint{display:block!important;padding:18px;font-family:Georgia,serif;color:#111;background:#fff}#tavPrint h1{font-size:20px;margin:0 0 4px}#tavPrint h2{font-size:16px;margin:18px 0 4px}#tavPrint table{width:100%;border-collapse:collapse;margin-top:6px}#tavPrint td{border-bottom:1px solid #bbb;padding:6px 4px;font-size:13px;vertical-align:top}#tavPrint td:first-child{font-weight:700;width:42%}#tavPrint .it{break-inside:avoid}#tavPrint small{color:#555}}`;
@@ -120,7 +120,9 @@
     const el = document.getElementById('tav'); if (!el || !cfg) return;
     const itens = lista();
     el.querySelector('.tav-conta').textContent = `${itens.length} ${un(itens.length)}${cfg.encerrada ? ' · atividade encerrada' : ' · ao vivo'}`;
-    el.querySelector('.tav-grade').innerHTML = itens.length ? itens.map((i, n) => `<button type="button" class="tav-cartao" data-n="${n}"><div class="av">${esc(i.avatar || '👤')}</div><div class="nm">${esc(i.nome)}</div>${i.situacao ? `<span class="st">${esc(i.situacao)}</span>` : ''}${i.resumo ? `<div class="rs">${esc(i.resumo)}</div>` : ''}</button>`).join('') : `<div class="tav-vazia">Ninguém na sala ainda.<br><small>Os cartões aparecem quando alguém entra com o código.</small></div>`;
+    // só redesenha quando algo mudou: redesenhar a cada 2 s fazia o toque num cartão se perder
+    const html = itens.length ? itens.map((i, n) => `<button type="button" class="tav-cartao" data-n="${n}"><div class="av">${esc(i.avatar || '👤')}</div><div class="nm">${esc(i.nome)}</div>${i.situacao ? `<span class="st">${esc(i.situacao)}</span>` : ''}${i.resumo ? `<div class="rs">${esc(i.resumo)}</div>` : ''}</button>`).join('') : `<div class="tav-vazia">Ninguém na sala ainda.<br><small>Os cartões aparecem quando alguém entra com o código.</small></div>`;
+    if (html !== el._tavHtml) { el._tavHtml = html; el.querySelector('.tav-grade').innerHTML = html; }
   }
 
   function fechar() {
