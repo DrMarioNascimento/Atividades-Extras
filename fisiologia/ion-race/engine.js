@@ -81,17 +81,26 @@ export function enter(s,uid,msg,now){
 export const active=s=>s.phase==='side'||s.phase==='volume'
 export const elapsed=(s,t)=>s.spent+(s.paused?0:Math.max(0,t-s.began))
 export const left=(s,t)=>Math.max(0,s.limit-elapsed(s,t))
+// Intervalos ativos desta pergunta. O carimbo do servidor precede a entrega
+// ao painel, que pode já ter pausado e retomado a sala.
+function timeOfPick(s,at){
+  if(!Number.isFinite(at))return null
+  if(!s.paused&&at>=s.began)return elapsed(s,at)
+  const span=s.intervals?.find(x=>at>=x.from&&at<=x.to)
+  return span?span.spent+at-span.from:null
+}
 export function answer(s,uid,msg,at){
+  const ms=timeOfPick(s,at)
   const p=s.people[idFor(uid)]
-  if(!p||p.out||!active(s)||s.paused||at<s.began||at<p.since||elapsed(s,at)>s.limit||!Number.isInteger(msg.pick))return false
+  if(!p||p.out||!active(s)||ms===null||at<p.since||ms>s.limit||!Number.isInteger(msg.pick))return false
   const t=task(s,p)
   if(msg.key!==t.key||p.log[t.key]||!t.options[msg.pick])return false
-  p.log[t.key]={pick:msg.pick,ms:elapsed(s,at)}
-  p.last=at
+  p.log[t.key]={pick:msg.pick,ms}
+  p.last=Math.max(p.last,at)
   return true
 }
 function phase(s,to,now,seconds=0){
-  s.phase=to;s.began=now;s.paused=false;s.spent=0;s.limit=seconds*1000;s.seq++
+  s.intervals=[];s.phase=to;s.began=now;s.paused=false;s.spent=0;s.limit=seconds*1000;s.seq++
 }
 export function control(s,cmd,now,arg){
   if(s.phase==='end')return false
@@ -127,7 +136,10 @@ export function control(s,cmd,now,arg){
     if(cmd!=='start'||!roster(s).length||roster(s).some(p=>!p.atom))return false
     s.open=false;s.r=0;phase(s,'read',now,s.cfg.read);return true
   }
-  if(cmd==='pause'&&!s.paused){s.spent=elapsed(s,now);s.paused=true;return true}
+  if(cmd==='pause'&&!s.paused){
+    if(active(s))(s.intervals??=[]).push({from:s.began,to:now,spent:s.spent})
+    s.spent=elapsed(s,now);s.paused=true;return true
+  }
   if(cmd==='resume'&&s.paused){s.began=now;s.paused=false;return true}
   if(cmd!=='next'||s.paused)return false
   if(active(s))s.done.push(task(s,roster(s)[0]).key)

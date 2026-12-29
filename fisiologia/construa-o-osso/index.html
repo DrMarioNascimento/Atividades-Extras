@@ -5874,6 +5874,7 @@ button,select{min-height:44px!important}
       phase: s.phase,
       paused: s.paused,
       revision: s.revision,
+      planRevision: p.planRevision || 0,
       room: {
         mode: s.mode,
         gameMode: getGameMode(s),
@@ -6232,6 +6233,9 @@ window.OsteonNet = (() => {
       if (!r.exists() || r.data().jogo !== GAME) throw Error('Sala do Construa o Osso não encontrada.');
       return r.data();
     }
+    // A autoridade pertence apenas à aba que criou ou retomou esta sala.
+    const panelId = crypto.getRandomValues(new Uint32Array(4)).join('-');
+    const waiting = new Map();
     async function requireMaster() {
       let u = user();
       if (
@@ -6290,6 +6294,7 @@ window.OsteonNet = (() => {
       }
       if (!c) throw Error('Não foi possível reservar um código.');
       let b = fs.writeBatch(db);
+      s.panelId = panelId;
       setProjection(b, c, s);
       await b.commit();
       return c;
@@ -6298,9 +6303,15 @@ window.OsteonNet = (() => {
       let u = await requireMaster(),
         r = await info(c);
       if (r.dono !== u.uid) throw Error('Esta sala pertence a outra conta.');
-      let x = await fs.getDoc(ref(root(c) + '/kv/estado'));
-      if (!x.exists()) throw Error('Sala sem estado inicial; crie outra sala.');
-      return parse(x.data().j);
+      const target = ref(root(c) + '/kv/estado');
+      return fs.runTransaction(db, async tr => {
+        const x = await tr.get(target);
+        if (!x.exists()) throw Error('Sala sem estado inicial. Crie outra sala.');
+        const state = parse(x.data().j);
+        state.panelId = panelId;
+        tr.set(target, { j: JSON.stringify(state), em: fs.serverTimestamp() });
+        return state;
+      });
     }
     // Agrupe planos que chegam juntos. Cada pedido ainda recebe sua própria
     // confirmação e uma rejeição não elimina o plano válido de outro aluno.
@@ -6317,6 +6328,7 @@ window.OsteonNet = (() => {
           throw Error('Sala inválida ou sem autorização.');
         if (!state.exists()) throw Error('Estado não encontrado.');
         const old = parse(state.data().j);
+        if (old?.panelId !== panelId) throw Error('A sala foi retomada em outro painel.');
         let s = E.copy(old);
         let dirty = false;
         if (!ids.length) {
@@ -6328,7 +6340,7 @@ window.OsteonNet = (() => {
           if (!doc.exists()) continue;
           const id = ids[index], data = doc.data();
           const candidate = E.copy(s);
-          const error = fn(candidate, data)?.error || '';
+          const error = fn(candidate, data, id)?.error || '';
           if (!error) {
             s = candidate;
             dirty = true;
@@ -6350,7 +6362,11 @@ window.OsteonNet = (() => {
       let p =
         root(c) +
         (kind === 'host' ? '/kv/estado' : kind === 'public' ? '/pub/estado' : '/visoes/' + user().uid);
-      return fs.onSnapshot(ref(p), (x) => cb(x.exists() ? parse(x.data().j) : null), fail);
+      return fs.onSnapshot(ref(p), { includeMetadataChanges: true }, (x) => {
+        // Ao retomar, não confundir o painel salvo no cache com uma nova sessão.
+        if (x.metadata.fromCache || x.metadata.hasPendingWrites) return;
+        cb(x.exists() ? parse(x.data().j) : null);
+      }, fail);
     }
     function requests(c, cb, fail) {
       return fs.onSnapshot(
@@ -6366,12 +6382,21 @@ window.OsteonNet = (() => {
     async function send(c, tipo, j) {
       await identify();
       await info(c);
-      let id = await fs.addDoc(col(root(c) + '/pedidos'), {
-        uid: user().uid,
-        tipo,
-        j: JSON.stringify(j),
-        em: fs.serverTimestamp()
-      });
+      // Após um timeout, ouvir o recibo do pedido que já chegou ao banco.
+      // Uma correção de plano tem conteúdo ou revisão diferente.
+      const payload = JSON.stringify(j);
+      const key = 'ost-pendente:' + c + ':' + user().uid + ':' + (j.a?.type || tipo);
+      let cached = waiting.get(key);
+      try { cached ||= JSON.parse(sessionStorage.getItem(key)); } catch {}
+      if (!cached || cached.payload !== payload || !/^[A-Za-z0-9]{20}$/.test(cached.id)) {
+        const sent = await fs.addDoc(col(root(c) + '/pedidos'), {
+          uid: user().uid, tipo, j: payload, em: fs.serverTimestamp()
+        });
+        cached = { payload, id: sent.id };
+        waiting.set(key, cached);
+        try { sessionStorage.setItem(key, JSON.stringify(cached)); } catch {}
+      }
+      const id = cached;
       return new Promise((resolve, reject) => {
         let off = () => {},
           timer = setTimeout(() => {
@@ -6384,6 +6409,10 @@ window.OsteonNet = (() => {
             if (!x.exists()) return;
             clearTimeout(timer);
             off();
+            if (waiting.get(key)?.id === id.id) waiting.delete(key);
+            try {
+              if (JSON.parse(sessionStorage.getItem(key))?.id === id.id) sessionStorage.removeItem(key);
+            } catch {}
             let d = x.data();
             d.ok ? resolve(true) : reject(Error(d.erro || 'Pedido rejeitado.'));
           },
@@ -6424,6 +6453,11 @@ window.OsteonNet = (() => {
     }
     return {
       real: true,
+      async drain(c, fn) {
+        const q = fs.query(col(root(c) + '/pedidos'), fs.orderBy('em'));
+        const batch = (await fs.getDocsFromServer(q)).docs.map(d => d.id);
+        while (batch.length) await mutate(c, fn, batch.splice(0, 8));
+      },
       user,
       info,
       identify,
@@ -6940,7 +6974,7 @@ window.OsteonNet = (() => {
           <input type="number" id="expected" inputmode="numeric" required step="1" min="${arena ? 6 : 3}" max="48"
             value="${esc(expected)}" aria-describedby="timeEstimate">
         </label>
-        <label for="roundSeconds">Tempo por missão
+        <label for="roundSeconds">Tempo sugerido por missão (o professor encerra)
           <select id="roundSeconds">${times
             .map(([n, name]) => `<option value="${n}" ${n === +seconds ? 'selected' : ''}>${name}</option>`)
             .join('')}
@@ -7097,6 +7131,11 @@ window.OsteonNet = (() => {
         'host',
         (s) => {
           if (!s) return;
+          if (net.real && s.panelId && host?.panelId && host.panelId !== s.panelId) {
+            stop();
+            status('Sala retomada em outro painel. Use o novo painel para conduzir.', true);
+            return;
+          }
           host = s;
           watchPresence();
           renderHost();
@@ -7149,8 +7188,37 @@ window.OsteonNet = (() => {
     queue = p.catch(() => {});
     return p;
   }
+  function applyRequest(s, p, requestId) {
+    try {
+      if (!p || typeof p.uid !== 'string') return { error: 'Pedido inválido.' };
+      let j = JSON.parse(p.j || '{}');
+      if (p.tipo === 'entrar') {
+        let err = E.addPlayer(s, p.uid, String(j.nome || ''), j.sticker);
+        return err ? { error: err } : null;
+      }
+      if (p.tipo === 'aluno') {
+        const plan = j.a?.type === 'plan';
+        const player = s.players[p.uid];
+        if (plan && requestId && player) {
+          if (player.planRequest === requestId) return null;
+          if ((j.a.baseRevision ?? 0) !== (player.planRevision || 0))
+            return { error: 'O plano mudou. Confira a última versão e envie sua revisão.' };
+        }
+        let err = E.command(s, p.uid, j.a);
+        if (plan && requestId && !err) {
+          const current = s.players[p.uid];
+          current.planRevision = (current.planRevision || 0) + 1;
+          current.planRequest = requestId;
+        }
+        return err ? { error: err } : null;
+      }
+      return { error: 'Tipo desconhecido.' };
+    } catch {
+      return { error: 'Pedido malformado.' };
+    }
+  }
   let nextBatch = null;
-  function processRequest(id) {
+  function processRequest(id, retry = 0) {
     const connection = net, room = code;
     if (connection.real && nextBatch && nextBatch.length < 8) {
       nextBatch.push(id);
@@ -7164,27 +7232,16 @@ window.OsteonNet = (() => {
       try {
         await connection.mutate(
           room,
-          (s, p) => {
-            try {
-              if (!p || typeof p.uid !== 'string') return { error: 'Pedido inválido.' };
-              let j = JSON.parse(p.j || '{}');
-              if (p.tipo === 'entrar') {
-                let err = E.addPlayer(s, p.uid, String(j.nome || ''), j.sticker);
-                return err ? { error: err } : null;
-              }
-              if (p.tipo === 'aluno') {
-                let err = E.command(s, p.uid, j.a);
-                return err ? { error: err } : null;
-              }
-              return { error: 'Tipo desconhecido.' };
-            } catch {
-              return { error: 'Pedido malformado.' };
-            }
-          },
+          applyRequest,
           connection.real ? batch : id
         );
       } catch (e) {
-        toast('Pedido não processado: ' + N.err(e), true);
+        if (connection.real && retry < 3 && ['aborted','unavailable','deadline-exceeded'].includes(e.code)) {
+          setTimeout(() => {
+            if (connection === net && room === code && role === 'host')
+              batch.forEach(key => processRequest(key, retry + 1));
+          }, 800 * (retry + 1));
+        } else toast('Pedido não processado: ' + N.err(e), true);
       }
     });
   }
@@ -8018,7 +8075,7 @@ window.OsteonNet = (() => {
       });
       if (v.teamData.pactInfo) commands.push({ type: 'pact', choice: draft.pact });
     }
-    let a = { type: 'plan', round: v.round, commands };
+    let a = { type: 'plan', round: v.round, baseRevision: v.planRevision || 0, commands };
     if (role === 'solo') {
       if (!firstRun) baseline = E.copy(solo);
       let error = E.command(solo, 'solo', a);
@@ -8156,7 +8213,7 @@ window.OsteonNet = (() => {
       }
       let sec = Math.max(0, Math.ceil((d ? d - now : r) / 1000));
       x.textContent =
-        (d ? '' : 'PAUSA ') +
+        (d ? (sec ? 'Referência ' : 'Aguarde o professor · ') : 'PAUSA ') +
         String(Math.floor(sec / 60)).padStart(2, '0') +
         ':' +
         String(sec % 60).padStart(2, '0');
@@ -8344,6 +8401,11 @@ window.OsteonNet = (() => {
             )
           )
             break;
+          if (net.real) {
+            const connection = net, room = code;
+            await enq(() => connection.drain(room, applyRequest));
+            if (connection !== net || room !== code || role !== 'host') break;
+          }
           await mutate((s) => {
             E.resolve(s);
             s.deadline = null;
@@ -8696,7 +8758,7 @@ window.OsteonNet = (() => {
             commands.push({ type: 'build', piece: 'pass', zone: 'diafise', extra: null });
             if (pv.teamData.pactInfo) commands.push({ type: 'pact', choice: 'network' });
           }
-          await net.send(code, 'aluno', { a: { type: 'plan', round: pv.round, commands } }).catch(() => (lastPlan = -1));
+          await net.send(code, 'aluno', { a: { type: 'plan', round: pv.round, baseRevision: pv.planRevision || 0, commands } }).catch(() => (lastPlan = -1));
         }
         const h = $('help');
         if (h?.open) h.close();

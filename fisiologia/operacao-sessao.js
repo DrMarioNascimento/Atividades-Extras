@@ -73,7 +73,10 @@ export function recuperarPartida(chave, remoto, iniciar) {
   try { dados = JSON.parse(sessionStorage.getItem(chave)); } catch { return false; }
   if (!dados || !['andamento', 'concluiu'].includes(dados.status) ||
       dados.tentativas < remoto.tentativas ||
-      (dados.tentativas === remoto.tentativas && (dados.fase < remoto.fase || remoto.status === 'falhou'))) return false;
+      (dados.tentativas === remoto.tentativas && (
+        dados.fase < remoto.fase || remoto.status === 'falhou' ||
+        (remoto.status === 'concluiu' && dados.status !== 'concluiu') ||
+        (remoto.inicioMs && dados.inicioMs !== remoto.inicioMs)))) return false;
   if (![...$('case-select').options].some(o => o.value === dados.caso)) return false;
   $('case-select').value = dados.caso;
   $('timer-select').value = dados.timer;

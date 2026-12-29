@@ -103,23 +103,35 @@ export async function host(c,uid,onState,fail){
   function schedule(ms=100){if(!wakeup&&!closed)wakeup=setTimeout(()=>{wakeup=null;flush()},ms)}
   function command(cmd,arg,auto=false){
     if(closed)return
-    if(commands.some(q=>q.cmd===cmd&&q.arg===arg))return
+    if(commands.some(q=>q.cmd===cmd&&q.arg===arg&&q.seq===state.seq))return
     commands.push({cmd,arg,seq:state.seq,auto})
     schedule(0)
   }
   async function flush(){
     if(closed||running||(!commands.length&&!inbox.size))return
     running=true
-    const packets=Array.from(inbox.values()).sort((a,b)=>a.at-b.at).slice(0,90)
-    const action=commands[0]
+    const pending=commands[0]
     try{
+      // O corte considera a fila confirmada, mesmo se o listener estiver atrasado.
+      // Não avance enquanto houver outro lote. Presenças não substituem escolhas.
+      if(pending){
+        const snapshot=await fs.getDocsFromServer(confirmed)
+        if(closed)return
+        for(const item of snapshot.docs)remember(item)
+      }
+      const packets=[...inbox.values()].sort((a,b)=>a.at-b.at).slice(0,90)
+      const action=inbox.size<=90?pending:null
       const updated=await fs.runTransaction(db,async t=>{
-        const d=(await t.get(ref)).data()
+        const [saved,...reads]=await Promise.all([t.get(ref),...packets.map(p=>t.get(p.ref))])
+        const d=saved.data()
         if(d?.session!==session)throw Error('O painel foi retomado em outra aba.')
         const s=decode(d),views=new Map()
         let changed=false,shared=false
-        for(const {ref:req,data,at} of packets){
-          t.delete(req)
+        for(const read of reads){
+          if(!read.exists())continue // notificação antiga ou tentativa já consumida
+          const data=read.data(),at=data.em?.toMillis?.()
+          t.delete(read.ref)
+          if(typeof data.uid!=='string'||!data.uid||data.uid.includes('/'))continue
           const id=data.uid,k=E.idFor(id),p=s.people[k]
           let msg
           try{msg=decode(data)}catch{continue}
@@ -137,7 +149,7 @@ export async function host(c,uid,onState,fail){
           }else if(msg.cmd==='pick'&&p&&!p.out){
             const sent=E.answer(s,id,msg,at)
             if(sent)changed=shared=true
-            views.set(id,sent?p:{...p,rejected:String(msg.key).slice(0,6)})
+            views.set(id,sent||p.pick!=null?p:{...p,rejected:String(msg.key).slice(0,6)})
           }
         }
         if(action&&action.seq===s.seq){
@@ -175,16 +187,21 @@ export async function host(c,uid,onState,fail){
     }finally{running=false;if(inbox.size||commands.length)schedule(50)}
   }
   const q=fs.collection(db,root(c)+'/pedidos')
+  const confirmed=fs.query(q,fs.orderBy('em'))
+  function remember(item){
+    const at=item.data().em?.toMillis?.()
+    if(Number.isFinite(at))inbox.set(item.id,{ref:item.ref,at})
+  }
   stop=fs.onSnapshot(q,snap=>{
     for(const change of snap.docChanges()){
+      // Remoção local pode ser revertida quando uma transação falha.
       if(change.type==='removed')continue
-      const d=change.doc.data()
-      if(d.em)inbox.set(change.doc.id,{ref:change.doc.ref,data:d,at:d.em.toMillis()})
+      remember(change.doc)
     }
     schedule()
   },fail)
   const monitor=fs.onSnapshot(ref,s=>{
-    if(!s.metadata.fromCache&&s.data()?.session!==session&&!closed){
+    if(!s.metadata.fromCache&&!s.metadata.hasPendingWrites&&s.data()?.session!==session&&!closed){
       closed=true;stop();fail(Error('O painel foi retomado em outra aba.'))
     }
   },fail)

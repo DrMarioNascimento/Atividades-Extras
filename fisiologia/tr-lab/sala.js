@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id)
 // grade padrão de 40 símbolos das salas do Prisma (a mesma do Íon Race), sem o sapo
 const icons=['🦊','🐨','🦉','🐙','🦁','🐼','🐝','🐯','🐱','🐰','🐻','🐧','🦋','🐢','🐬','🦈','🦅','🐘','🦒','🐵','🦄','🐞','🦜','🐳','🔬','🧬','🦴','💪','⚡','🧠','🫀','🫁','🧪','🚀','🌟','🔥','🏆','⚽','🏀','🍀']
 const labels={waiting:'Na sala',training:'Em treino',ready:'Preparado',running:'Em coleta',paused:'Em pausa',offline:'Sem sinal recente',unsupported:'Verificar aparelho',skipped:'Sem vibração no aparelho',done:'Concluído'}
-const phaseText={setup:'Preparação e treino',run:'Bloco liberado',pause:'Coleta pausada',closed:'Sessão encerrada'}
+const phaseText={setup:'Preparação e treino',run:'Bloco liberado',pause:'Coleta pausada',delivery:'Recebendo resultados',closed:'Sessão encerrada'}
 const modes={TRS:'Reação simples',TRD:'Discriminação',TRE:'Escolha',CPT:'Atenção sustentada'}
 const params=new URLSearchParams(location.search)
 let page='landing',net,netPromise,uid,teacher,code,state,people=[],rows=[],cache=new Map(),release=[],timer,announce,noticeTimer
@@ -221,6 +221,13 @@ function drawHost(){
   const unavailable=people.length>0&&people.every(p=>['unsupported','skipped','offline','done'].includes(status(p)))
   $('next').hidden=closed||block+1===config.blocks.length||(phase==='setup'&&!unavailable)
   $('next').disabled=!s.done&&!unavailable
+  const delivery=phase==='delivery'
+  $('finish').textContent=delivery?'Encerrar entregas':'Finalizar coleta'
+  if(delivery){
+    $('run').textContent='Reabrir coleta'
+    $('run').disabled=false
+    $('next').hidden=$('invite').hidden=true
+  }
   $('reportBtn').disabled=!rows.length
   $('grid').replaceChildren(...people.map(p=>{
     const st=status(p),progress=st==='done'?100:p.block===block?p.progress:0
@@ -234,7 +241,8 @@ function drawHost(){
     const bar=document.createElement('progress');bar.max=100;bar.value=progress;bar.setAttribute('aria-label','Progresso')
     b.append(who,info,bar);b.title=who.textContent+' · '+info.textContent;return b
   }))
-  $('helpHost').textContent=closed?'Sala encerrada. O código permite consultar os relatórios novamente.':!people.length?'Abra o código e o QR para receber os participantes.':phase==='setup'?'Aguarde o treino e libere o bloco. Toque no card para consultar resultados.':'Mantenha esta página aberta. Só avance depois de confirmar as entregas.'
+  $('helpHost').textContent=delivery?
+    'Recebimento aberto por pelo menos 20 s. Pendências de entrega neste bloco — '+(people.filter(p=>!['done','skipped'].includes(status(p))).map(p=>p.name).join(', ')||'nenhuma')+'. Confira os resultados antes de encerrar.':closed?'Sala encerrada. O código permite consultar os relatórios novamente.':!people.length?'Abra o código e o QR para receber os participantes.':phase==='setup'?'Aguarde o treino e libere o bloco. Toque no card para consultar resultados.':'Mantenha esta página aberta. Só avance depois de confirmar as entregas.'
 }
 function person(p){
   const box=$('personBody'),title=document.createElement('h2'),hint=document.createElement('p')
@@ -261,13 +269,14 @@ async function change(action){
   const s=stats()
   if(action==='run'&&state.phase==='setup'&&s.ready<s.total&&!confirm('Há participantes em preparação. Liberar agora? Quem terminar o treino depois começará em seguida.'))return
   if(action==='next'&&s.done<s.total&&!confirm('Ainda faltam entregas. Avançar vai interromper testes em andamento. Continuar?'))return
+  if(action==='delivery'&&!confirm('Finalizar a coleta? Os testes serão pausados e ainda será possível entregar resultados. O encerramento exige uma segunda confirmação após 20 s.'))return
   if(action==='closed'&&!confirm((s.done<s.total||state.block+1<state.config.blocks.length?'Há entregas ou blocos pendentes. ':'')+'Encerrar a sessão e fechar o envio de resultados? Os relatórios recebidos continuarão disponíveis.'))return
   changing=true
   try{await net.command(teacher,code,state,action,s)}catch(e){problem(e)}finally{changing=false}
 }
-on('run',()=>change(state.phase==='run'?'pause':'run'))
+on('run',()=>change(state.phase==='delivery'?'reopen':state.phase==='run'?'pause':'run'))
 on('next',()=>change('next'))
-on('finish',()=>change('closed'))
+on('finish',()=>change(state.phase==='delivery'?'closed':'delivery'))
 on('project',()=>window.open('?telao='+code,'_blank','noopener,noreferrer'))
 function showQR(){
   $('roomCode').textContent=code;$('shareURL').textContent=link()
@@ -287,7 +296,7 @@ async function board(c){
       const {total,ready,done,median,fora}=s.stats
       $('boardTitle').textContent=s.config.blocks[s.block].title
       $('boardPhase').textContent='Bloco '+(s.block+1)+' · '+phaseText[s.phase]
-      document.querySelector('.qr').hidden=s.phase==='closed'
+      document.querySelector('.qr').hidden=['delivery','closed'].includes(s.phase)
       $('publicStats').innerHTML='<strong>'+total+'</strong> '+(fora?'neste bloco':'na sala')+' · <strong>'+ready+'</strong> '+(ready===1?'pronto':'prontos')+'<br><strong>'+done+'</strong> '+(done===1?'finalizado':'finalizados')+(fora?' · <strong>'+fora+'</strong> sem vibração':'')+(median==null?'':'<br>Mediana da turma · <strong>'+median+' ms</strong>')
     }
     draw(initial)
@@ -329,7 +338,7 @@ function permit(){
   if(state.phase==='run'&&student.stage==='ready'){
     student.stage='running';setStatus('running');send('go')
   }else if(['running','paused'].includes(student.stage)){
-    if(state.phase==='pause')send('pause')
+    if(state.phase==='pause'||state.phase==='delivery')send('pause')
     if(state.phase==='run')send('resume')
   }
 }
@@ -412,6 +421,8 @@ function drawStudent(){
   }else if(s.stage==='unsupported'){
     title='Confira o aparelho';info=s.reason
     actions.append(button('Verificar novamente',()=>{s.stage='waiting';drawStudent()}))
+  }else if(phase==='delivery'){
+    info='A coleta parou. Ainda é possível enviar resultados pendentes.'
   }else if(s.stage==='waiting'){
     actions.append(button('Preparar e treinar',()=>{
       s.stage='training';setStatus('training')
@@ -455,6 +466,10 @@ $('studentForm').onsubmit=async e=>{
   try{
     await connect();uid=await net.identify();state=await net.check(c,{readOnly:true});code=c
     const s=student={name,avatar,index:state.block,stage:'waiting',confirmed:false,received:{},saved:new Map(),sending:new Set(),sent:0,progress:0}
+    if(state.phase==='delivery'){
+      const ack=await net.ownReceipt(c)
+      if(!ack||ack.uid!==uid||ack.name!==name)throw Error('Coleta concluída. Somente participantes já inscritos podem reenviar resultados.')
+    }
     if(state.phase==='closed'){
       // Apenas consulta local após a entrega. Não abre uma nova inscrição.
       const closed=()=>Error('Esta sala já foi encerrada.')
@@ -462,6 +477,10 @@ $('studentForm').onsubmit=async e=>{
       if(!ack||ack.uid!==uid||ack.name!==name)throw closed()
       s.received=ack.received||{}
       for(const [key,id] of Object.entries(s.received))restoreReport(Number(key),id)
+      for(let i=0;i<=state.block;i++)if(!s.received[i]){
+        const stored=await pending('get',i).catch(()=>null)
+        if(stored?.config?.participant===name)s.saved.set(i,stored)
+      }
       if(!s.saved.size)throw closed()
       s.confirmed=true;s.avatar=ack.avatar;s.stage='done'
       show('student',leaveStudent);drawStudent()
