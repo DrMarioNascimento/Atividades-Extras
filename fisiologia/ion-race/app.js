@@ -226,6 +226,16 @@ function barredList(){
   if(!b.length)return ''
   return `<section class="stack"><h3>Retirados da sala</h3>${b.map(([id,p])=>`<div class="line"><span class="grow">${ava(p)}</span>${btn('readmit','Liberar volta','ghost',`data-key="${h(id)}"`)}</div>`).join('')}</section>`
 }
+function abrirTurma(){
+  if(!window.TurmaAoVivo||!S)return
+  const fim=S.phase==='end'||!!S.ranking
+  window.TurmaAoVivo.abrir({titulo:'Íon Race',sala:c||'',encerrada:fim,itens:()=>E.roster(S).map(p=>{
+    const sc=E.score(S,p),pos=E.rank(S).find(r=>r.lane===p.lane)?.place
+    const st=p.out?'Retirado':fim?'Concluiu':clock()-p.last>60000?'Sem sinal':'Na sala'
+    return {nome:p.name,avatar:E.icons[p.icon],situacao:st,resumo:sc.total?`${sc.hits} de ${sc.total} ${sc.total===1?'ponto':'pontos'}`:'Aguardando a largada',
+      linhas:[['Pontos',`${sc.hits} de ${sc.total}`],['Erros',String(sc.sent-sc.hits)],['Sem resposta',String(sc.total-sc.sent)],['Tempo médio de envio',seconds(sc.avg)],['Colocação',pos?pos+'º lugar':'—']]}
+  })})
+}
 function privateList(){
   const lobby=S.phase==='lobby'
   return `<div class="scroll">${Object.entries(S.people).map(([id,p])=>{
@@ -236,7 +246,7 @@ function privateList(){
     ${p.out?'':btn('remove','×','ghost danger',`data-key="${h(id)}" aria-label="Expulsar ${h(p.name)} da sala"`)}</div>`
   }).join('')}</div>`
 }
-const exitControls=()=>`<div class="row">${btn('quit','Sair sem encerrar','ghost')}${btn('finish','Encerrar aula','ghost danger')}</div>`
+const exitControls=()=>`<div class="row">${btn('turma','Turma · relatórios','primary')}${btn('quit','Sair sem encerrar','ghost')}${btn('finish','Encerrar aula','ghost danger')}</div>`
 function hostPanel(){
   const q=E.round(S),n=E.roster(S).filter(p=>E.active(S)&&p.log[E.task(S,p).key]).length
   return `<div class="two"><div class="stack"><section class="panel stack">
@@ -339,7 +349,7 @@ function balance(){
   return `<div class="stack results">${summary}<div class="two"><div class="stack"><h2>Classificação</h2><small>Mais pontos, depois menor tempo médio de envio. Empates exatos dividem posição.</small>${rankBoard(s)}</div>
    <div class="stack"><h2>Mais erros da turma</h2>${top.map(a=>`<div class="slab"><b class="yellow">${a.r+1}. ${E.round(s,a.r).title}</b> · ${a.errors} ${a.errors===1?'erro':'erros'} em ${a.n} envios <small>· ${a.missing} ${a.missing===1?'omissão':'omissões'}</small><div class="progress"><i style="width:${100*a.errors/a.n}%"></i></div><p>${E.round(s,a.r).why}</p></div>`).join('')||'<p>Nenhum erro registrado.</p>'}
     ${s.done.length?reflect:''}</div></div>
-   ${teacher?`<div class="row">${btn('csv','Exportar resultados (.csv)','primary')}${btn('another','Nova sala')}${homeLink('Sair do painel')}</div>`:homeLink('Fechar telão')}</div>`
+   ${teacher?`<div class="row">${btn('turma','Turma · relatórios','primary')}${btn('csv','Exportar resultados (.csv)')}${btn('another','Nova sala')}${homeLink('Sair do painel')}</div>`:homeLink('Fechar telão')}</div>`
 }
 function render(){
   if(!S||!['player','host','screen'].includes(mode))return
@@ -425,6 +435,7 @@ document.addEventListener('click',async e=>{
     case 'start':case 'gate':case 'pause':case 'resume':case 'draw':case 'swap':
       b.disabled=true;host.command(a,k);setTimeout(()=>{if(b.isConnected)b.disabled=false},1400);break
     case 'csv':exportFile();break
+    case 'turma':abrirTurma();break
     }
   }catch(err){fail(err)}
 })
