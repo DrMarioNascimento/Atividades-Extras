@@ -34,6 +34,7 @@
 <section id="teacher" class="center" hidden><div class="panel wide">
  <p class="kicker">Painel do professor</p><h1>Sessões da turma</h1>
  <p>Escolha uma tarefa, configure os estímulos e libere cada bloco após o treino.</p>
+ <label>Como você conduz<select id="conduz" style="display:block;width:100%;max-width:100%;min-height:44px;margin-top:6px;font:inherit;border-radius:10px;padding:8px"><option value="celular">Só celular — a turma não vê a sua tela</option><option value="telao">Só telão — este aparelho está projetado</option><option value="ambos">Celular + telão — você conduz no celular e abre o telão em outra tela</option></select></label>
  <button class="primary" id="configure">Configurar nova sessão</button>
  <form id="recover" class="line"><input id="oldCode" placeholder="Código" autocomplete="off" aria-label="Código de sala anterior" maxlength="5" required minlength="5"><button>Reabrir pelo código</button></form>
  <div id="history"></div><p class="sub">O histórico deste navegador guarda os códigos. Em outro aparelho, use o código e a mesma conta.</p>
@@ -51,7 +52,7 @@
  <div class="row"><div><p class="kicker" id="hostKicker"></p><h1 id="hostTitle"></h1><p id="details" class="sub"></p></div>
   <div class="actions"><button id="invite">Código e QR</button><button id="project">Telão ↗</button><button id="turmaBtn">Turma · relatórios</button><button id="reportBtn">Relatórios</button></div>
  </div>
- <div class="row bar"><div class="numbers" id="numbers"></div><div class="actions"><button class="primary" id="run">Liberar bloco</button><button id="next">Próximo bloco</button><button id="finish" class="danger">Encerrar</button></div></div>
+ <div class="row bar"><div class="numbers" id="numbers"></div><div class="actions"><button class="primary" id="openEntry" hidden>Liberar entrada</button><button class="primary" id="run">Liberar bloco</button><button id="next">Próximo bloco</button><button id="finish" class="danger">Encerrar</button></div></div>
  <div id="grid"></div><p id="helpHost" class="sub"></p>
 </section>
 <section id="student" class="center" hidden><div class="panel"><p class="kicker" id="studentKicker"></p><h1 id="sTitle"></h1><p id="sInfo"></p>

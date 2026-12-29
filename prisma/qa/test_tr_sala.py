@@ -65,6 +65,14 @@ with sync_playwright() as p:
     mede(T,'professor · painel, sala vazia')
     # telão
     B=nova(1366,768);B.goto(BASE+'/fisiologia/tr-lab/?telao='+code);B.locator('#board').wait_for();mede(B,'telão · aguardando')
+    # sala em preparo: quem tenta entrar é barrado; depois o professor libera a entrada
+    C=nova(390,844);C.goto(BASE+'/fisiologia/tr-lab/?sala='+code);C.locator('#joinBtn').wait_for();C.locator('#name').fill('Cedo demais');C.locator('#joinBtn').click();C.wait_for_timeout(1200)
+    print('entrada barrada em preparo:','em preparo' in C.inner_text('body').lower());C.close()
+    print('telão em preparo:','preparo' in B.inner_text('#boardTitle').lower())
+    mede(T,'professor · sala em preparo');print('Liberar bloco escondido:',T.locator('#run').is_hidden());T.locator('#openEntry').click();T.wait_for_timeout(900)
+    print('entrada liberada:',T.locator('#openEntry').is_hidden(),'| Liberar bloco à vista:',T.locator('#run').is_visible())
+    print('Como você conduz, celular + telão: botão do telão à vista:',T.locator('#project').is_visible())
+    T.evaluate("localStorage.setItem('tr-conduz','celular')");T.locator('#invite').click();T.locator('#dismiss').click();T.wait_for_timeout(300)
     # alunos
     S=[]
     for i,(w,h) in enumerate([(390,844),(320,568),(430,932)]):
@@ -80,6 +88,7 @@ with sync_playwright() as p:
         f.locator('#readyPosition').click();f.locator('#start').click();f.wait_for_function('screen==="intro"');mede(pg,'aluno · instrução');f.locator('#train').click()
     S[0].wait_for_timeout(1500);mede(S[0],'aluno · treino em curso');responde(S,'intro');mede(S[1],'aluno · treino feito, aguardando o professor')
     T.wait_for_timeout(1200);mede(T,'professor · painel, alunos prontos')
+    print('Como você conduz, só celular: botão do telão escondido:',T.locator('#project').is_hidden())
     T.locator('#run').click();S[0].wait_for_timeout(1500)
     for pg in S:quadro(pg).wait_for_function('screen==="test"',timeout=15000)
     mede(S[1],'aluno · coleta em curso');mede(T,'professor · coleta em curso');mede(B,'telão · coleta em curso')

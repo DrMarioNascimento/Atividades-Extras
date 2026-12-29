@@ -100,6 +100,10 @@ function teacherMenu(){
   $('history').replaceChildren(...historyList().map(h=>button(h.code+'  ·  '+modes[h.type]+'  ·  '+new Date(h.at).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}),()=>openRoom(h.code))))
 }
 $('recover').onsubmit=e=>{e.preventDefault();openRoom(clean($('oldCode').value))}
+// Como você conduz: fica guardado neste aparelho.
+const conduz=()=>{try{return localStorage.getItem('tr-conduz')||'ambos'}catch{return 'ambos'}}
+$('conduz').value=conduz()
+$('conduz').onchange=e=>{try{localStorage.setItem('tr-conduz',e.target.value)}catch{}}
 on('configure',()=>frame({tr:'configure'}))
 function closeFrame(){
   currentFrame?.remove();currentFrame=null;initMessage=null
@@ -216,6 +220,10 @@ function drawHost(){
   $('details').textContent='Bloco '+(block+1)+' de '+config.blocks.length+' · '+modes[config.type]+' · '+({fixed:config.type==='CPT'?config.cptTrials+' apresentações':config.fixed+' ciclos',duration:config.limit/60+' min',adaptive:'Adaptativo'})[config.protocol]
   $('numbers').innerHTML='<span><strong>'+s.total+'</strong>'+(s.fora?'neste bloco':'na sala')+'</span><span><strong>'+s.ready+'</strong>'+(s.ready===1?'pronto':'prontos')+'</span><span><strong>'+s.done+'</strong>'+(s.done===1?'finalizado':'finalizados')+'</span>'+(s.fora?'<span><strong>'+s.fora+'</strong>sem vibração</span>':'')
   for(const id of ['run','invite','finish','project'])$(id).hidden=closed
+  const preparo=state.entry===false&&!closed
+  $('openEntry').hidden=!preparo
+  if(preparo)$('run').hidden=true
+  if(conduz()!=='ambos')$('project').hidden=true
   $('run').textContent=phase==='run'?'Pausar':phase==='pause'?'Retomar':'Liberar bloco'
   $('run').disabled=phase==='setup'&&!s.ready||!!s.total&&s.done===s.total
   const unavailable=people.length>0&&people.every(p=>['unsupported','skipped','offline','done'].includes(status(p)))
@@ -229,12 +237,12 @@ function drawHost(){
     b.dataset.s=st
     const who=document.createElement('span');who.className='who';who.textContent=icons[p.avatar]+' '+p.name
     const info=document.createElement('small')
-    const ms=result?summary(result.session).median:null
+    const ms=result&&conduz()!=='telao'?summary(result.session).median:null
     info.textContent=st==='done'?(result&&result.session.status!=='concluida'?'Parcial':'Concluído')+(ms==null?'':' · '+Math.round(ms)+' ms'):labels[st]+(st==='running'?' · '+progress+'%':'')
     const bar=document.createElement('progress');bar.max=100;bar.value=progress;bar.setAttribute('aria-label','Progresso')
     b.append(who,info,bar);b.title=who.textContent+' · '+info.textContent;return b
   }))
-  $('helpHost').textContent=closed?'Sala encerrada. O código permite consultar os relatórios novamente.':!people.length?'Abra o código e o QR para receber os participantes.':phase==='setup'?'Aguarde o treino e libere o bloco. Toque no card para consultar resultados.':'Mantenha esta página aberta. Só avance depois de confirmar as entregas.'
+  $('helpHost').textContent=state.entry===false&&!closed?'Sala em preparo. Mostre o código e o QR e toque em Liberar entrada quando a turma puder entrar.':closed?'Sala encerrada. O código permite consultar os relatórios novamente.':!people.length?'Abra o código e o QR para receber os participantes.':phase==='setup'?'Aguarde o treino e libere o bloco. Toque no card para consultar resultados.':'Mantenha esta página aberta. Só avance depois de confirmar as entregas.'
 }
 function person(p){
   const box=$('personBody'),title=document.createElement('h2'),hint=document.createElement('p')
@@ -274,6 +282,11 @@ async function change(action){
   try{await net.command(teacher,code,state,action,s)}catch(e){problem(e)}finally{changing=false}
 }
 on('run',()=>change(state.phase==='run'?'pause':'run'))
+on('openEntry',async()=>{
+  if(changing)return
+  changing=true
+  try{await net.openEntry(teacher,code,state,stats())}catch(e){problem(e)}finally{changing=false}
+})
 on('next',()=>change('next'))
 on('finish',()=>change('closed'))
 on('project',()=>window.open('?telao='+code,'_blank','noopener,noreferrer'))
@@ -293,7 +306,7 @@ async function board(c){
     const draw=s=>{
       if(!s)return
       const {total,ready,done,median,fora}=s.stats
-      $('boardTitle').textContent=s.config.blocks[s.block].title
+      $('boardTitle').textContent=s.entry===false&&s.phase!=='closed'?'Sala em preparo · a entrada abre em instantes':s.config.blocks[s.block].title
       $('boardPhase').textContent='Bloco '+(s.block+1)+' · '+phaseText[s.phase]
       document.querySelector('.qr').hidden=s.phase==='closed'
       $('publicStats').innerHTML='<strong>'+total+'</strong> '+(fora?'neste bloco':'na sala')+' · <strong>'+ready+'</strong> '+(ready===1?'pronto':'prontos')+'<br><strong>'+done+'</strong> '+(done===1?'finalizado':'finalizados')+(fora?' · <strong>'+fora+'</strong> sem vibração':'')+(median==null?'':'<br>Mediana da turma · <strong>'+median+' ms</strong>')
@@ -462,6 +475,7 @@ $('studentForm').onsubmit=async e=>{
   opening=true;reset();loading('Verificando a sala…')
   try{
     await connect();uid=await net.identify();state=await net.check(c,{readOnly:true});code=c
+    if(state.entry===false)throw Error('Sala em preparo. Aguarde o professor liberar a entrada e toque em Entrar de novo.')
     const s=student={name,avatar,index:state.block,stage:'waiting',confirmed:false,received:{},saved:new Map(),sending:new Set(),sent:0,progress:0}
     if(state.phase==='closed'){
       // Apenas consulta local após a entrega. Não abre uma nova inscrição.

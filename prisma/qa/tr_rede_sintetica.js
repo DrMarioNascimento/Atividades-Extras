@@ -7,7 +7,7 @@ const meu=()=>{let u=sessionStorage.getItem('tr-fake-uid');if(!u){u='u'+Math.ran
 export const account={subscribe(cb){setTimeout(()=>cb({state:'teacher',uid:'prof'}),30);return()=>{}},async enter(){},async leave(){}}
 export const makeCode=()=>'TQA'+String(Math.floor(Math.random()*90+10))
 export async function identify(){return meu()}
-export async function create(uid,config){const code=makeCode(),initial={config,block:0,phase:'setup',rev:1,created:Date.now()};gravar(code,{session:initial,pub:{...initial,stats:{total:0,ready:0,done:0,median:null}},p:{},r:{},visoes:{},partes:{}});return code}
+export async function create(uid,config){const code=makeCode(),initial={config,block:0,phase:'setup',rev:1,created:Date.now(),entry:false};gravar(code,{session:initial,pub:{...initial,stats:{total:0,ready:0,done:0,median:null}},p:{},r:{},visoes:{},partes:{}});return code}
 export async function teacherRoom(uid,code){const d=ler(code);if(!d)throw Error('Sala não encontrada para esta conta.');return d.session}
 export async function command(uid,code,current,action,stats){const d=ler(code),state=d.session
   if(state.rev!==current.rev||state.phase==='closed')throw Error('O painel mudou. Confira a etapa atual.')
@@ -15,6 +15,7 @@ export async function command(uid,code,current,action,stats){const d=ler(code),s
   if(!transitions[state.phase]?.includes(action))throw Error('A etapa mudou.')
   if(action==='next'){if(state.block+1>=state.config.blocks.length)throw Error('Último bloco.');state.block++;state.phase='setup';stats={total:stats.total,done:0,ready:0,median:null}}else state.phase=action
   state.rev++;d.pub={...state,stats};gravar(code,d)}
+export async function openEntry(uid,code,current,stats){const d=ler(code),state=d.session;if(state.rev!==current.rev||state.phase==='closed')throw Error('O painel mudou. Confira a etapa atual.');state.entry=true;state.rev++;d.pub={...state,stats};gravar(code,d)}
 export async function publish(code,rev,stats){const d=ler(code),s=d.session;if(s.rev===rev&&s.phase!=='closed'){d.pub={...s,stats};gravar(code,d)}}
 export async function check(code,{readOnly=false}={}){if(!CODE.test(code))throw Error('Informe os cinco caracteres da sala.');const d=ler(code);if(!d)throw Error('Sala do TR Lab não encontrada.');if(!readOnly&&d.pub.phase==='closed')throw Error('Esta sala já foi encerrada.');return d.pub}
 function vigia(pega,fn){let ant;const t=setInterval(()=>{const v=pega(),j=JSON.stringify(v);if(v!==undefined&&v!==null&&j!==ant){ant=j;fn(JSON.parse(j))}},120);return()=>clearInterval(t)}

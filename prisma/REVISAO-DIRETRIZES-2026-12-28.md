@@ -46,3 +46,10 @@ Componente único: `fisiologia/turma-ao-vivo.js`. Abre pelo botão **Turma · re
 Entrada: o Chaveamento passou a dizer **Copiar link**; o TR Lab ganhou o botão roxo **🔒 Só o Professor tem a chave**. Chaveamento e VAR já tinham a retirada de aluno com volta liberada.
 
 Pendente no TR Lab: escolha **Como você conduz** e **Liberar entrada** (pedem mudança na sala, não só na tela).
+
+## TR Lab da sala: "Como você conduz" e "Liberar entrada" (29/12/2026)
+
+- **Como você conduz**, na tela "Sessões da turma": só celular, só telão ou celular + telão. Fica guardado no aparelho. Em "só celular" e "só telão" o botão "Telão ↗" some. Em "só telão", os cartões dos alunos não mostram a mediana individual, porque a tela está projetada.
+- **Liberar entrada**: a sala nasce em preparo. Quem tenta entrar recebe o aviso de sala em preparo, o telão mostra o mesmo aviso e "Liberar bloco" só aparece depois de liberar. Salas criadas antes desta mudança seguem abertas.
+- Sem mudança nas regras do banco: o estado novo usa os mesmos documentos que só o professor grava.
+- O teste da sala (`prisma/qa/test_tr_sala.py`) ganhou estes passos e passa sem achados.

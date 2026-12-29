@@ -38,7 +38,7 @@ export async function create(uid,config){
       return true
     })
     if (!ok) continue
-    const initial={config,block:0,phase:'setup',rev:1,created:Date.now()}
+    const initial={config,block:0,phase:'setup',rev:1,created:Date.now(),entry:false}
     const batch=writeBatch(db)
     batch.set(ref(code,'session'),initial)
     batch.set(pub(code),{...initial,stats:{total:0,ready:0,done:0,median:null}})
@@ -69,6 +69,19 @@ export function command(uid,code,current,action,stats){
       state.phase='setup'
       stats={total:stats.total,done:0,ready:0,median:null}
     }else state.phase=action
+    state.rev++
+    tx.set(ref(code,'session'),state)
+    tx.set(pub(code),{...state,stats})
+  })
+}
+// A sala nasce em preparo. Só depois deste comando os pedidos de entrada são aceitos.
+// Salas antigas, sem o campo entry, seguem abertas.
+export function openEntry(uid,code,current,stats){
+  isTeacher(uid)
+  return runTransaction(db,async tx=>{
+    const state=(await tx.get(ref(code,'session'))).data()
+    if(state.rev!==current.rev||state.phase==='closed') throw Error('O painel mudou. Confira a etapa atual.')
+    state.entry=true
     state.rev++
     tx.set(ref(code,'session'),state)
     tx.set(pub(code),{...state,stats})
@@ -164,7 +177,7 @@ async function process(code,refs,uid,m,when,data,session){
     const drop=()=>refs.forEach(d=>tx.delete(d))
     if(!state||state.phase==='closed'||m.block>state.block)return drop()
     const current=m.block===state.block
-    if(m.kind==='join' && !p && current && nameOK(m.name)){
+    if(m.kind==='join' && !p && current && nameOK(m.name) && state.entry!==false){
       p={uid,name:m.name.trim(),avatar:Number.isInteger(m.avatar)&&m.avatar>=0&&m.avatar<40?m.avatar:0,
         block:m.block,progress:0,status:'waiting',received:{},last:when}
     }
