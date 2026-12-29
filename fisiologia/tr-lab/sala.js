@@ -6,6 +6,8 @@ const labels={waiting:'Na sala',training:'Em treino',ready:'Preparado',running:'
 const phaseText={setup:'Preparação e treino',run:'Bloco liberado',pause:'Coleta pausada',delivery:'Recebendo resultados',closed:'Sessão encerrada'}
 const modes={TRS:'Reação simples',TRD:'Discriminação',TRE:'Escolha',CPT:'Atenção sustentada'}
 const params=new URLSearchParams(location.search)
+const SIM=params.has('sim')
+if(SIM)window.__TR_SIM_U=params.get('u')||''   // cada tela do simulador é uma pessoa diferente
 let page='landing',net,netPromise,uid,teacher,code,state,people=[],rows=[],cache=new Map(),release=[],timer,announce,noticeTimer
 let currentFrame,initMessage,backAction,avatar=0,screenTicket=0,subscribeTeacher,statsSent=''
 let student=null, opening=false
@@ -34,7 +36,8 @@ const loading=msg=>{$('loadMessage').textContent=msg;show('loading')}
 const online=()=>{$('net').hidden=navigator.onLine}
 online()
 async function connect(){
-  if(!netPromise)netPromise=import('./network.js').catch(e=>{netPromise=null;throw e})
+  // /simulador: sala de ensaio guardada neste navegador, sem Firebase e sem conta (ver simulador/rede.js)
+  if(!netPromise)netPromise=import(SIM?'./simulador/rede.js':'./network.js').catch(e=>{netPromise=null;throw e})
   net=await netPromise
 }
 const clean=s=>s.trim().toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5)
