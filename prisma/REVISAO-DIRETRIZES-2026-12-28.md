@@ -57,3 +57,13 @@ Pendente no TR Lab: escolha **Como você conduz** e **Liberar entrada** (pedem m
 ## "Só telão" nos três VAR (29/12/2026)
 
 "Como você conduz" passa a ter as mesmas três opções em todas as atividades de sala: só celular, só telão e celular + telão. Nos VAR, em "só telão" a sala nasce aberta e o link "Abrir telão" some, como em "só celular". Conferido no simulador do VAR do Coração: as três opções aparecem, o texto de ajuda muda e a sala nasce com a entrada aberta.
+
+
+## Conferência de 29/12/2026 (tarde)
+
+- **Chaveamento Muscular, fim do campeonato.** Campeonato levado até o fim no simulador (12 participantes, três equipes). Na tela final o botão Turma · relatórios abre os 12 cartões com a situação "Concluiu", acertos, respostas e colocação da equipe; CSV e imagem do relatório individual gerados.
+- **TR Lab da sala.** O teste da sala (`prisma/qa/test_tr_sala.py`) passou a cobrir o botão Turma · relatórios (três cartões, CSV e imagem) e o modo Só telão (o botão do telão some e os quadros deixam de mostrar a mediana de cada aluno). O relatório mostrava "Bloco 0" no primeiro bloco: corrigido para "Bloco 1".
+- **Turma ao vivo.** Os cartões eram redesenhados a cada dois segundos, e um toque podia se perder nesse instante. Agora só redesenham quando algo muda. Rótulos do relatório individual subiram para 12 px.
+- **VAR, Só telão.** Conferido no código: o link "Abrir telão" não aparece em Só celular nem em Só telão; a sala só nasce fechada em Celular + telão.
+
+Não conferido: aparelho real (iPhone), sala real e Firebase real.
