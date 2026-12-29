@@ -60,7 +60,7 @@ function settings(){
  const saved=localStorage.getItem(last)||''
  page(box(`<div class="spread"><h2>Preparar a partida</h2>${btn('logout','Sair da conta')}</div>
  <form id="config" class="stack"><div class="cols"><label>Limite de alunos<input id="seats" type="number" min="4" max="70" value="35" required></label><label>Times<select id="n">${[7,6,5,4,3,2].map(n=>'<option>'+n+'</option>').join('')}</select></label>
- <label>Como você conduz<select id="display"><option value="celular">Só celular</option><option value="ambos" selected>Celular + telão</option></select></label>
+ <label>Como você conduz<select id="display"><option value="celular">Só celular</option><option value="telao">Só telão</option><option value="ambos" selected>Celular + telão</option></select></label>
  <label>Ritmo<select id="preset"><option>Rápido</option><option selected>Confortável</option><option>Ampliado</option><option>Personalizado</option></select></label>
  <label>Avanço das fases<select id="auto"><option value="manual">Manual · primeira aula</option><option value="timed">Automático</option><option value="guided">Manual só no VAR</option></select></label></div>
  <div class="hint" id="displayHelp"></div>
@@ -75,7 +75,7 @@ function settings(){
 }
 const times=()=>[...document.querySelectorAll('.time')]
 function estimate(){
- $('#displayHelp').textContent=$('#display').value==='celular'?'Você comanda pelo celular, sem telão. A sala já nasce aberta. O QR e o código ficam no seu celular.':'Você comanda pelo celular e a turma vê o telão. A sala nasce fechada. Abra o telão e toque em Liberar entrada.'
+ $('#displayHelp').textContent=$('#display').value==='celular'?'Você comanda pelo celular, sem telão. A sala já nasce aberta. O QR e o código ficam no seu celular.':$('#display').value==='telao'?'Esta tela é o painel e o telão. A sala já nasce aberta. O QR e o código aparecem aqui para projetar.':'Você comanda pelo celular e a turma vê o telão. A sala nasce fechada. Abra o telão e toque em Liberar entrada.'
  $('#guidance').textContent=({manual:'Você avança cada fase. O relógio é uma sugestão. A turma continua interagindo depois do zero.',timed:'O relógio encerra cada fase. Você pode pausar, dar mais tempo ou voltar ao manual.',guided:'Avanço automático até a revisão do VAR. Só você inicia o próximo lance.'})[$('#auto').value]+' A frase e os votos só aparecem aos defensores depois da encenação (sugestão de 40 s).'
 
  const a=times().map(x=>+x.value),seconds=240+a[0]+Number($('#n').value)*a.slice(1).reduce((a,b)=>a+b,0)
@@ -93,7 +93,7 @@ function fit(){
  $('#preset').selectedIndex=3;estimate()
 }
 const link=()=>base+'?sala='+code
-const screenLink=()=>SIM||s?.cfg.display==='celular'?'':'<a class="btn" target="_blank" rel="noopener" href="?telao='+code+'">Abrir telão ↗</a>'
+const screenLink=()=>SIM||s?.cfg.display==='celular'||s?.cfg.display==='telao'?'':'<a class="btn" target="_blank" rel="noopener" href="?telao='+code+'">Abrir telão ↗</a>'
 function invite(){
  qr ||= codeSVG(link())
  return '<div class="center stack">'+tag(title+' · Código da sala')+'<div class="digits">'+code+'</div>'+qr+(role==='host'?row(btn('copy','Copiar link')+screenLink()):'')+'</div>'

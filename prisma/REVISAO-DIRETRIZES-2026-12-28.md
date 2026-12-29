@@ -53,3 +53,7 @@ Pendente no TR Lab: escolha **Como você conduz** e **Liberar entrada** (pedem m
 - **Liberar entrada**: a sala nasce em preparo. Quem tenta entrar recebe o aviso de sala em preparo, o telão mostra o mesmo aviso e "Liberar bloco" só aparece depois de liberar. Salas criadas antes desta mudança seguem abertas.
 - Sem mudança nas regras do banco: o estado novo usa os mesmos documentos que só o professor grava.
 - O teste da sala (`prisma/qa/test_tr_sala.py`) ganhou estes passos e passa sem achados.
+
+## "Só telão" nos três VAR (29/12/2026)
+
+"Como você conduz" passa a ter as mesmas três opções em todas as atividades de sala: só celular, só telão e celular + telão. Nos VAR, em "só telão" a sala nasce aberta e o link "Abrir telão" some, como em "só celular". Conferido no simulador do VAR do Coração: as três opções aparecem, o texto de ajuda muda e a sala nasce com a entrada aberta.
