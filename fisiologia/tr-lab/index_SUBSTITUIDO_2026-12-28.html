@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071729"><meta name="referrer" content="no-referrer">
+<title>TR Lab · Sala de Aula</title>
+<link rel="icon" href="marca.svg"><link rel="stylesheet" href="sala.css"><link rel="stylesheet" href="reports.css">
+<script src="../qr.js" defer></script><script type="module" src="./sala.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><img src="marca.svg" width="46" height="46" alt=""><div><strong>TR Lab</strong><small>Sala de Aula</small></div></div>
+  <div class="tools"><span id="net" hidden>Sem conexão</span><button id="back" hidden>Voltar</button>
+    <button id="full" aria-label="Tela cheia" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg></button>
+  </div>
+</header>
+<main>
+<section id="landing" class="center">
+ <div class="panel hero">
+  <div class="dial"><img src="marca.svg" width="118" height="118" alt=""></div>
+  <p class="kicker">Fisiologia humana · Unidade 2</p>
+  <h1>Tempo de reação</h1>
+  <p class="intro">Do estímulo à resposta, em milissegundos.</p>
+  <div class="actions"><button class="primary" id="joinMenu">Entrar na sala</button>
+    <button id="teachMenu">Painel do professor</button></div>
+  <a class="link" href="../../prisma/">Voltar ao Prisma</a>
+ </div>
+</section>
+<section id="login" class="center" hidden><div class="panel">
+ <p class="kicker">Acesso docente</p><h1>Painel do professor</h1>
+ <p id="loginStatus" role="status">Conferindo sua conta…</p>
+ <button class="primary" id="google" hidden>Entrar com Google</button>
+ <button id="change" hidden>Trocar de conta</button>
+</div></section>
+<section id="teacher" class="center" hidden><div class="panel wide">
+ <p class="kicker">Painel do professor</p><h1>Sessões da turma</h1>
+ <p>Escolha uma tarefa, configure os estímulos e libere cada bloco após o treino.</p>
+ <button class="primary" id="configure">Configurar nova sessão</button>
+ <form id="recover" class="line"><input id="oldCode" placeholder="Código" autocomplete="off" aria-label="Código de sala anterior" maxlength="5" required minlength="5"><button>Reabrir pelo código</button></form>
+ <div id="history"></div><p class="sub">O histórico deste navegador guarda os códigos. Em outro aparelho, use o código e a mesma conta.</p>
+ <div class="line"><a class="link" href="../../prisma/">Voltar ao Prisma</a><button id="signOut">Sair da conta</button></div>
+</div></section>
+<section id="join" class="center" hidden><form id="studentForm" class="panel">
+ <p class="kicker">Participante</p><h1>Entrar na sala</h1>
+ <label>Código da sala<input id="code" required autocomplete="off" maxlength="5" minlength="5" placeholder="5 caracteres"></label>
+ <label>Apelido ou código pessoal<input autocomplete="off" id="name" required maxlength="32" placeholder="Ex. Coral 12" pattern="[^&lt;&gt;]+"></label>
+ <fieldset><legend>Escolha seu símbolo</legend><div id="icons"></div></fieldset>
+ <p class="sub">Use um apelido. O professor receberá suas tentativas e resultados. O telão mostra apenas dados coletivos.</p>
+ <button class="primary" id="joinBtn">Entrar</button>
+</form></section>
+<section id="host" hidden>
+ <div class="row"><div><p class="kicker" id="hostKicker"></p><h1 id="hostTitle"></h1><p id="details" class="sub"></p></div>
+  <div class="actions"><button id="invite">Código e QR</button><button id="project">Telão ↗</button><button id="reportBtn">Relatórios</button></div>
+ </div>
+ <div class="row bar"><div class="numbers" id="numbers"></div><div class="actions"><button class="primary" id="run">Liberar bloco</button><button id="next">Próximo bloco</button><button id="finish" class="danger">Encerrar</button></div></div>
+ <div id="grid"></div><p id="helpHost" class="sub"></p>
+</section>
+<section id="student" class="center" hidden><div class="panel"><p class="kicker" id="studentKicker"></p><h1 id="sTitle"></h1><p id="sInfo"></p>
+ <div id="studentActions" class="stack"></div></div></section>
+<section id="board" hidden><div class="projection"><div><p class="kicker">Tempo de reação · Turma</p><h1 id="boardTitle"></h1>
+ <div id="boardPhase"></div><div id="publicStats"></div></div>
+ <div class="qr"><div id="bigQR"></div><strong id="bigCode"></strong><p>Aponte a câmera para entrar</p></div></div></section>
+<section id="reports" hidden><div id="reportContent"></div></section>
+<section id="loading" class="center" hidden><div class="panel"><p class="kicker">TR Lab</p><h2 id="loadMessage" role="status">Conectando…</h2></div></section>
+</main>
+<div id="stage" hidden></div>
+<dialog id="qr"><p class="kicker">Convite da turma</p><h2 id="roomCode"></h2><div id="qrImage"></div><p id="shareURL"></p><div class="actions"><button id="copy">Copiar link</button><button class="primary" id="dismiss">Fechar</button></div></dialog>
+<dialog id="person"><div id="personBody"></div><button id="hidePerson">Fechar</button></dialog>
+<div id="toast" role="status" hidden></div>
+<footer>Prof. Dr. Mário César Nascimento © · TR Lab</footer>
+</body></html>
