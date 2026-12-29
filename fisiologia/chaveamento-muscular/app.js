@@ -205,7 +205,7 @@ function waitsHTML(ids){
 function link(screen=false){const u=new URL('./',location.href);u.search=screen?'telao='+code:'sala='+code;return u.href}
 function invite(screen=false){
  qr||=codeSVG(link()).replace('<svg','<svg class="qr" role="img" aria-label="QR de entrada da sala"')
- return `<div class="invite center">${eyebrow('Código da sala')}<div class="digits">${code}</div>${qr}<small>Aponte a câmera ou digite o código.</small>${screen?'':`<div class="invite-actions stack tight">${button('copy','Copiar convite','small')}<a class="btn ghost small" href="${link(true)}" target="_blank" rel="noopener">Abrir telão ↗</a></div>`}</div>`
+ return `<div class="invite center">${eyebrow('Código da sala')}<div class="digits">${code}</div>${qr}<small>Aponte a câmera ou digite o código.</small>${screen?'':`<div class="invite-actions stack tight">${button('copy','Copiar link','small')}<a class="btn ghost small" href="${link(true)}" target="_blank" rel="noopener">Abrir telão ↗</a></div>`}</div>`
 }
 function rosterHTML(){
  return `<div class="roster" data-scroll="roster">${Object.entries(S.people).map(([id,p])=>`<div class="person-row"><div class="person-name">${avatar(p)}<div class="online ${clock()-p.last>60000?'absent':''}">${p.out?'Retirado':clock()-p.last>60000?'Sem sinal recente':'Na sala'}</div></div>${S.phase==='lobby'&&!p.out?`<select aria-label="Equipe de ${h(p.name)}" data-person="${id}"><option value="">A sortear</option>${S.teams.map(t=>`<option value="${t.id}" ${t.id===p.team?'selected':''}>${h(t.name)}</option>`).join('')}</select>`:teamTag(p.team)}${!p.out?button('remove','×','icon-button',`data-key="${id}" aria-label="Retirar ${h(p.name)} da sessão"`):button('readmit','Liberar volta','ghost small',`data-key="${id}"`)}</div>`).join('')||'<p class="small">Os alunos aparecerão aqui após entrar.</p>'}</div>`
@@ -236,8 +236,18 @@ function matchesHTML(matches=projection().matches){
  return `<div class="match"><small>${h(m.label||(m.from===1&&m.to===2?'Disputa do título':m.from===m.to-1?'Disputa de '+m.from+'º–'+m.to+'º':'Faixa '+m.from+'º–'+m.to+'º'))}</small><div class="pair ${m.winner===m.a?'win':''}"><span>${h(a?.name)} ${m.winner===m.a?'✓':''}</span><span class="score">${score(m.scoreA)}</span></div>${b?`<div class="vs">VERSUS</div><div class="pair ${m.winner===m.b?'win':''}"><span>${h(b.name)} ${m.winner===m.b?'✓':''}</span><span class="score">${score(m.scoreB)}</span></div>`:`<p class="small">${m.winner?'Avanço sem confronto':'Aguarda esta rodada'} · sem pontos ou omissões.</p>`}${m.reason?`<small>${h(m.reason)}${m.reactionA?.complete&&m.reactionB?.complete?'<br>'+ms(m.reactionA.mean)+' × '+ms(m.reactionB.mean):''}</small>`:''}</div>`
  }).join('')}</div>`
 }
+function abrirTurma(){
+ if(!window.TurmaAoVivo||!S)return
+ const fim=S.phase==='end'
+ window.TurmaAoVivo.abrir({titulo:'Chaveamento Muscular',sala:code,encerrada:fim,itens:()=>Object.values(S.people).map(p=>{
+  const d=E.personal(S,p),t=(S.teams||[]).find(x=>x.id===p.team),pos=d.place??null
+  const st=p.out?'Retirado':fim?'Concluiu':t?'Na equipe':'Na sala'
+  return {nome:p.name,avatar:E.icons[p.icon]||'🔬',situacao:st,resumo:t?t.name+(d.total?' · '+d.hits+' de '+d.total:''):'Aguardando o sorteio',
+   linhas:[['Equipe',t?.name||'—'],['Acertos',d.hits+' de '+d.total],['Respondidas',String(d.answered)],['Sem resposta',String(d.missing)],['Colocação da equipe',pos?pos+'º lugar':'Não definida']]}
+ })})
+}
 function controls(){
- return `<section class="tools panel stack"><div class="between">${eyebrow('Professor')}${button('room','Sala','small')}</div><div class="stack tight">${button(S.paused?'resume':'pause',S.paused?'Retomar':'Pausar','ghost',timeExpired()?'disabled':'')}${button('next',S.phase==='stage'?'Iniciar próxima rodada →':S.phase==='feedback'?'Continuar →':'Encerrar esta fase →','primary',S.paused||timeExpired()?'disabled':'')}</div><small>${S.phase==='question'?'Encerrar a fase fecha o envio de quem está disputando.':S.phase==='stage'?'Confira os resultados e inicie os próximos confrontos.':'Acompanhe as explicações antes de avançar.'}${E.hasTimeLimit(S)?' Pausar interrompe a fase; o tempo da partida continua.':''}</small></section>`
+ return `<section class="tools panel stack"><div class="between">${eyebrow('Professor')}${button('turma','Turma · relatórios','small')}${button('room','Sala','small')}</div><div class="stack tight">${button(S.paused?'resume':'pause',S.paused?'Retomar':'Pausar','ghost',timeExpired()?'disabled':'')}${button('next',S.phase==='stage'?'Iniciar próxima rodada →':S.phase==='feedback'?'Continuar →':'Encerrar esta fase →','primary',S.paused||timeExpired()?'disabled':'')}</div><small>${S.phase==='question'?'Encerrar a fase fecha o envio de quem está disputando.':S.phase==='stage'?'Confira os resultados e inicie os próximos confrontos.':'Acompanhe as explicações antes de avançar.'}${E.hasTimeLimit(S)?' Pausar interrompe a fase; o tempo da partida continua.':''}</small></section>`
 }
 function bar(stat){
  const total=stat.total||0
@@ -285,7 +295,7 @@ function endHTML(){
  if(tab==='review')content=mode==='player'?`<div class="stack">${summaryMetrics(p||{hits:0,answered:0,missing:0,total:0})}<div class="details-list">${p?.records.map(recordHTML).join('')||'<p>Sem decisões registradas nesta sessão.</p>'}</div></div>`:
  `<div class="details-list">${s.stats.map(a=>`<details data-key="${a.key}"><summary>${h(a.topic)} · etapa ${a.stage+1} · ${a.hits}/${a.n} acertos${a.questionInterrupted?' · interrompida':''}</summary><div><h3 style="line-height:1.35">${h(a.prompt)}</h3>${bar(a)}${a.questionInterrupted?'<p class="small interruption">Pergunta interrompida pelo limite da partida. Respostas confirmadas no prazo foram preservadas.</p>':''}<p style="margin-top:15px">${h(a.explanation)}</p></div></details>`).join('')||'<p>Sem questões encerradas.</p>'}</div>`
  return `<section class="panel stack"><div class="end-hero"><div>${eyebrow(s.reason)}<h1>${rank?'Equipe '+h(rank.name):'Sessão encerrada'}</h1><p>${rank?'Campeã desta sala. Consulte os confrontos e as decisões que construíram o resultado.':'A partida foi encerrada sem completar a classificação.'}</p></div><div class="badge"><span class="trophy" aria-hidden="true">${rank?'🏆':'◷'}</span></div></div>${E.hasTimeLimit(s)&&s.startedAt!=null?`<p class="rule-note">Tempo utilizado: <strong>${clockText(s.timeLimitMs-E.durationLeft(s,clock()))}</strong> de ${clockText(s.timeLimitMs)}.${s.finishKind==='time'?' O limite foi atingido. Apenas colocações determinadas por rodadas concluídas foram confirmadas.':''}</p>`:''}<div class="tabs" role="group" aria-label="Consultar resultados">${tabs.map(([id,title])=>button('tab',title,'ghost',`data-key="${id}" aria-pressed="${tab===id}"`)).join('')}</div>${content}
- <div class="row">${mode==='host'?button('csv','Exportar resultados (.csv)')+button('new','Nova sala','primary'):''}${back()}${button('sources','Fontes','ghost small')}</div><small>Resultados da sessão: não são nota automática, diagnóstico ou medida isolada de aprendizagem.</small></section>`
+ <div class="row">${mode==='host'?button('turma','Turma · relatórios','primary')+button('csv','Exportar resultados (.csv)')+button('new','Nova sala'):''}${back()}${button('sources','Fontes','ghost small')}</div><small>Resultados da sessão: não são nota automática, diagnóstico ou medida isolada de aprendizagem.</small></section>`
 }
 function durationHTML(s){
  if(!E.hasTimeLimit(s)||s.deadlineAt==null)return ''
@@ -495,6 +505,7 @@ document.addEventListener('click',async event=>{
   }
   else if(act==='tab'){tab=key;render()}
   else if(act==='csv'){download()}
+  else if(act==='turma'){abrirTurma()}
   else if(act==='new'){host?.close();host=null;S=null;setup()}
   else if(act==='soundTest'){await audioReady();tone();notify('O som de teste foi acionado. Se não ouviu, confira o volume ou avise o professor.')}
   else if(act==='reactStart'){await startReaction()}

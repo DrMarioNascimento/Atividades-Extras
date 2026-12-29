@@ -211,10 +211,10 @@ function referee(state){
 }
 function controls(state){
  const f=s.phase
- if(f==='formation')return row(btn('next','Iniciar eleição','primary')+btn('reset','Voltar ao sorteio')+screenLink()+btn('quit','Sair sem encerrar'))+formation(state)
- if(f==='end')return row(btn('csv','Exportar CSV')+btn('back','Nova partida')+btn('logout','Sair da conta'))
+ if(f==='formation')return row(btn('next','Iniciar eleição','primary')+btn('reset','Voltar ao sorteio')+btn('turma','Turma · relatórios')+screenLink()+btn('quit','Sair sem encerrar'))+formation(state)
+ if(f==='end')return row(btn('turma','Turma · relatórios','primary')+btn('csv','Exportar CSV')+btn('back','Nova partida')+btn('logout','Sair da conta'))
  return row(btn('pause',s.paused?'Retomar':'Pausar','primary')+(f==='act'&&s.limit<=30000?'':btn('minus','−10 s'))+btn('plus','+15 s')+btn('minute','+1 min')+(!s.paused?btn('next',phaseButton[f],'primary'):'')+btn('mode',s.cfg.manual?'Ativar automático':'Ativar manual','',s.cfg.manual?'timed':'manual'))+
- row((['theme','read','prepare'].includes(f)?btn('swap','Passar ao suplente'):'')+(f==='feedback'&&state.pool.length>=s.cfg.n-s.round+2?btn('redo','Anular e repor'):'')+screenLink()+btn('quit','Sair sem encerrar')+btn('end','Encerrar partida'))+
+ row((['theme','read','prepare'].includes(f)?btn('swap','Passar ao suplente'):'')+(f==='feedback'&&state.pool.length>=s.cfg.n-s.round+2?btn('redo','Anular e repor'):'')+btn('turma','Turma · relatórios')+screenLink()+btn('quit','Sair sem encerrar')+btn('end','Encerrar partida'))+
  referee(state)+roster(state)+'<details><summary>Sala · '+code+' · participantes e convite</summary>'+invite()+teams()+'</details>'
 }
 function verdict(n){return n===1?'Gol':n===0?'Bola Fora':'Sem decisão'}
@@ -302,6 +302,16 @@ function render(state){
  if(admin)reportState=state
  if(admin)signals()
 }
+function abrirTurma(){
+ if(!window.TurmaAoVivo||!reportState)return
+ window.TurmaAoVivo.abrir({titulo:title,sala:code,encerrada:s.phase==='end',itens:()=>Object.values(reportState.people).map(p=>{
+  const t=s.teams?.[p.team],hist=p.history||[],resp=hist.filter(h=>h.answer!=null),fim=s.phase==='end'
+  const st=p.out?'Vaga reservada':fim?'Concluiu':t?'No time':'Na sala'
+  const fig=E.icons[p.icon]||'👤',nm=String(p.name||'').startsWith(fig)?String(p.name).slice(fig.length).trim():p.name
+  return {nome:nm,avatar:fig,situacao:st,resumo:t?t.name+(resp.length?' · '+resp.filter(h=>h.hit).length+' de '+resp.length:''):'Aguardando o sorteio',
+   linhas:[['Time',t?.name||'—'],['Lances jogados',String(hist.length)],['Acertos',resp.filter(h=>h.hit).length+' de '+resp.length],['Vezes no ataque',String(hist.filter(h=>h.host).length)],['Pontos do time',t&&t.score!=null?String(t.score):'—'],['Reflexão final',p.exit?.length===3?'Entregue':fim?'Pendente':'—']]}
+ })})
+}
 function csv(){
  const rows=[['Apelido','Time','Lance','Tema','Papel','Previsão ou voto','Sugestão','Gabarito','Acertou','Pontos líquidos do time','Caso individual','Respostas','Pergunta','Frase defendida','Veredito','Cartão do atacante','Desconto do time','Motivo','Pontos do ataque anulados','Bônus do time defensor']]
  for(const p of Object.values(reportState.people)){
@@ -365,6 +375,7 @@ app.onclick=async e=>{
  case 'logout':await N.signOut();location.href=home0;return
  case 'copy':await navigator.clipboard.writeText(link());return tell('Link copiado.')
  case 'csv':return csv()
+ case 'turma':return abrirTurma()
  case 'accept':case 'retry':return host.command(a,v)
  case 'option':if(!pending){draft=+v;render();if(innerWidth<700)document.querySelector('[data-a=send]')?.scrollIntoView({block:'nearest'})}return
  case 'send':{
