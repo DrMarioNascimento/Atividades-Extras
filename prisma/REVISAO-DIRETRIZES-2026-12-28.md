@@ -30,3 +30,19 @@ Modelo: Laboratório do Pesquisador, Instrumentos de Coleta. Mudança num arquiv
 - Nada foi mexido no login do professor nem nas regras do banco. O relatório é montado no aparelho de quem conduz.
 
 Conferido no simulador de aula com 8 equipes simuladas (Operação Água em Trânsito): CSV, imagem, PDF e balanço final, sem erro de página. Não conferido em sala real nem em iPhone.
+
+## Turma ao vivo nos jogos de sala (29/12/2026)
+
+Componente único: `fisiologia/turma-ao-vivo.js`. Abre pelo botão **Turma · relatórios**, no painel do professor, durante a partida e no fim. Mostra um cartão por participante; o toque abre o relatório, com **Exportar imagem**, **Salvar em PDF** e **← Voltar à turma**. No topo, **Salvar em PDF** e **Exportar CSV** da turma. Enquanto a partida corre, a grade se atualiza sozinha.
+
+| Jogo | O que o relatório de cada pessoa traz | Conferido no simulador de aula |
+|---|---|---|
+| Íon Race | Pontos, erros, sem resposta, tempo médio de envio, colocação | Durante e no fim, 12 participantes |
+| Chaveamento Muscular | Equipe, acertos, respondidas, sem resposta, colocação da equipe | Durante. O fim não foi alcançado (campeonato longo) |
+| VAR do Músculo, do Coração e do Fôlego | Time, lances jogados, acertos, vezes no ataque, pontos do time, reflexão final | VAR do Coração, durante e no fim, 14 participantes |
+| OSTEON | Equipe, rodadas jogadas, equilíbrio na última rodada, metas cumpridas, selos, última missão | Durante e na quinta missão, 8 participantes |
+| TR Lab da sala | Blocos recebidos e, por bloco, mediana, respostas válidas e erros | O teste da sala passou sem erro de página; o botão novo não foi acionado no teste |
+
+Entrada: o Chaveamento passou a dizer **Copiar link**; o TR Lab ganhou o botão roxo **🔒 Só o Professor tem a chave**. Chaveamento e VAR já tinham a retirada de aluno com volta liberada.
+
+Pendente no TR Lab: escolha **Como você conduz** e **Liberar entrada** (pedem mudança na sala, não só na tela).

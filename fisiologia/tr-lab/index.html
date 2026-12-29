@@ -4,7 +4,7 @@
 <meta name="theme-color" content="#071729"><meta name="referrer" content="no-referrer">
 <title>TR Lab · Sala de Aula</title>
 <link rel="icon" href="marca.svg"><link rel="stylesheet" href="sala.css"><link rel="stylesheet" href="reports.css">
-<script src="../qr.js" defer></script><script type="module" src="./sala.js"></script>
+<script src="../qr.js" defer></script><script src="../turma-ao-vivo.js" defer></script><script type="module" src="./sala.js"></script>
 </head>
 <body>
 <header class="top">
@@ -21,7 +21,7 @@
   <h1>Tempo de reação</h1>
   <p class="intro">Nesta atividade você vive o papel de quem mede o próprio tempo de reação. Do estímulo à resposta, em milissegundos.</p>
   <div class="actions"><button class="primary" id="joinMenu">Entrar na sala</button>
-    <button id="teachMenu">Painel do professor</button></div>
+    <button id="teachMenu" style="background:linear-gradient(180deg,#8b5cf6,#6d28d9);color:#fff;border-color:#4c1d95;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 4px 0 #4c1d95,0 8px 14px rgba(0,0,0,.25)">🔒 Só o Professor tem a chave</button></div>
   <a class="link" href="../../prisma/">Voltar ao Prisma</a>
  </div>
 </section>
@@ -49,7 +49,7 @@
 </form></section>
 <section id="host" hidden>
  <div class="row"><div><p class="kicker" id="hostKicker"></p><h1 id="hostTitle"></h1><p id="details" class="sub"></p></div>
-  <div class="actions"><button id="invite">Código e QR</button><button id="project">Telão ↗</button><button id="reportBtn">Relatórios</button></div>
+  <div class="actions"><button id="invite">Código e QR</button><button id="project">Telão ↗</button><button id="turmaBtn">Turma · relatórios</button><button id="reportBtn">Relatórios</button></div>
  </div>
  <div class="row bar"><div class="numbers" id="numbers"></div><div class="actions"><button class="primary" id="run">Liberar bloco</button><button id="next">Próximo bloco</button><button id="finish" class="danger">Encerrar</button></div></div>
  <div id="grid"></div><p id="helpHost" class="sub"></p>

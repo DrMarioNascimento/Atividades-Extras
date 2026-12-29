@@ -3478,7 +3478,7 @@ summary{min-height:44px;box-sizing:border-box;padding-block:11px;cursor:pointer}
 button,select{min-height:44px!important}
 .mobile-model,.iconbutton,.topbar button{min-height:44px!important;min-width:44px!important;flex:0 0 auto}
 .footer a{display:inline-flex;align-items:center;min-height:44px;padding-inline:6px}
-</style></head><body><header class="topbar" id="bar"></header><main id="app" class="page"></main><footer class="footer">© Prof. Mário César Nascimento, PhD · Fisiologia Interativa · Fisiologia Humana · Unidade III · Game Design Solutions · PRISMA<br>Modelo didático: as unidades, taxas e pontuações são abstrações de jogo, não medidas clínicas. <a href="../../prisma/">Voltar ao PRISMA</a></footer><div id="toast" class="banner" role="status" hidden></div><dialog id="inspect"><form method="dialog"><b>Estado atual do osso</b><button>Fechar</button></form><section></section></dialog><dialog id="help"><div class="eyebrow">Guia da expedição</div><h2>Uma arquitetura que vive.</h2><p><strong>Nesta atividade você vive o papel de uma equipe que constrói e preserva um osso vivo.</strong></p><ul><li>Cada pessoa tem uma função. Escolha sua carta e combine a peça com a equipe.</li><li>Responda à carta de evidência e veja o osso mudar a cada missão.</li><li>Na aba “E se…?”, troque uma decisão e descubra o que mudaria.</li></ul><p>Repare: uma boa decisão para um indicador pode piorar outro. Descubra quando isso acontece.</p><details><summary>Regras completas</summary><p>Em percursos de 1 a 14 missões, cada equipe recebe funções complementares. Escolha uma carta por função, combine a peça com os colegas e responda à carta de evidência. O representante encaixa a peça no osso. O professor resolve a rodada, revela as consequências e avança.</p><p>Osteoblastos produzem osteoide. Os kits reservam íons de cálcio e fosfato para mineralizar a matriz. Eles representam recursos do jogo. Osteoclastos reabsorvem tecido e liberam minerais. A carga adequada, perfusão, medula e proteção articular também importam.</p><p>Duas metas cumpridas na mesma missão rendem um selo. Na aba “E se…?”, troque uma decisão da sua função depois da rodada. </p><p><b>Objetivo integrado</b> · Conclua o percurso com pelo menos 65 pontos, 60% dos selos e 60% de acertos nas evidências. Se houver fratura, complete o reparo. As grandezas usam unidades de jogo (u.j.).</p><p>Escolha sua carta, converse no Conselho da equipe e registre sua hipótese. Só o representante faz o encaixe e vota no pacto. Até a resolução, é possível corrigir o plano e reenviar.</p><p>Em certas missões, cada grupo decide em segredo entre um encaixe extra garantido e dois se pelo menos dois terços aderirem à rede. Os materiais ainda são necessários.</p><p>No Construtor, compare o osso com o estado inicial. Na Arena, o professor pode habilitar disputas dentro da chave ou divisão. A classificação considera o total, depois arquitetura, equilíbrio mineral e evidências. Todos seguem até o fim.</p></details><button id="helpClose" class="primary">Entendi</button></dialog><script>
+</style></head><body><header class="topbar" id="bar"></header><main id="app" class="page"></main><footer class="footer">© Prof. Mário César Nascimento, PhD · Fisiologia Interativa · Fisiologia Humana · Unidade III · Game Design Solutions · PRISMA<br>Modelo didático: as unidades, taxas e pontuações são abstrações de jogo, não medidas clínicas. <a href="../../prisma/">Voltar ao PRISMA</a></footer><script src="../turma-ao-vivo.js"></script><div id="toast" class="banner" role="status" hidden></div><dialog id="inspect"><form method="dialog"><b>Estado atual do osso</b><button>Fechar</button></form><section></section></dialog><dialog id="help"><div class="eyebrow">Guia da expedição</div><h2>Uma arquitetura que vive.</h2><p><strong>Nesta atividade você vive o papel de uma equipe que constrói e preserva um osso vivo.</strong></p><ul><li>Cada pessoa tem uma função. Escolha sua carta e combine a peça com a equipe.</li><li>Responda à carta de evidência e veja o osso mudar a cada missão.</li><li>Na aba “E se…?”, troque uma decisão e descubra o que mudaria.</li></ul><p>Repare: uma boa decisão para um indicador pode piorar outro. Descubra quando isso acontece.</p><details><summary>Regras completas</summary><p>Em percursos de 1 a 14 missões, cada equipe recebe funções complementares. Escolha uma carta por função, combine a peça com os colegas e responda à carta de evidência. O representante encaixa a peça no osso. O professor resolve a rodada, revela as consequências e avança.</p><p>Osteoblastos produzem osteoide. Os kits reservam íons de cálcio e fosfato para mineralizar a matriz. Eles representam recursos do jogo. Osteoclastos reabsorvem tecido e liberam minerais. A carga adequada, perfusão, medula e proteção articular também importam.</p><p>Duas metas cumpridas na mesma missão rendem um selo. Na aba “E se…?”, troque uma decisão da sua função depois da rodada. </p><p><b>Objetivo integrado</b> · Conclua o percurso com pelo menos 65 pontos, 60% dos selos e 60% de acertos nas evidências. Se houver fratura, complete o reparo. As grandezas usam unidades de jogo (u.j.).</p><p>Escolha sua carta, converse no Conselho da equipe e registre sua hipótese. Só o representante faz o encaixe e vota no pacto. Até a resolução, é possível corrigir o plano e reenviar.</p><p>Em certas missões, cada grupo decide em segredo entre um encaixe extra garantido e dois se pelo menos dois terços aderirem à rede. Os materiais ainda são necessários.</p><p>No Construtor, compare o osso com o estado inicial. Na Arena, o professor pode habilitar disputas dentro da chave ou divisão. A classificação considera o total, depois arquitetura, equilíbrio mineral e evidências. Todos seguem até o fim.</p></details><button id="helpClose" class="primary">Entendi</button></dialog><script>
 /* OSTEON — Construa o Osso. Motor didático puro. Prof. Mário César Nascimento. */
 (function (root, factory) {
   const e = factory();
@@ -7599,7 +7599,7 @@ window.OsteonNet = (() => {
             )
             .join(
               ''
-            )}</div></details>${finish ? btn('Exportar relatório da turma', 'export', 'gold') : btn('Encerrar aula', 'end', 'danger')}</section></div>`
+            )}</div></details>${btn('Turma · relatórios', 'turma', finish ? 'gold' : '')}${finish ? btn('Exportar relatório da turma', 'export') : btn('Encerrar aula', 'end', 'danger')}</section></div>`
         : ''
     }`;
     tick();
@@ -8173,6 +8173,22 @@ window.OsteonNet = (() => {
       window.prompt('Copie este link', u);
     }
   }
+  function abrirTurma() {
+    if (!host || !window.TurmaAoVivo) return;
+    window.TurmaAoVivo.abrir({
+      titulo: 'OSTEON — Construa o Osso', sala: code, encerrada: host.phase === 'finished',
+      itens: () => Object.values(host.players || {}).filter((p) => p.id !== 'solo').map((p) => {
+        let t = p.team === null || p.team === undefined ? null : host.teams[p.team], h = t ? t.history || [] : [], u = h[h.length - 1];
+        let st = !p.active ? 'Retirado' : host.phase === 'finished' ? 'Concluiu' : t ? 'Na equipe' : 'Na sala';
+        return {
+          nome: p.name, avatar: p.sticker || '🦴', situacao: st,
+          resumo: t ? t.name + (u ? ' · equilíbrio ' + u.score : '') : 'Aguardando o sorteio',
+          linhas: [['Equipe', t ? t.name : '—'], ['Rodadas jogadas', String(h.length)], ['Equilíbrio na última rodada', u ? String(u.score) : '—'],
+            ['Metas cumpridas', String(h.reduce((a, x) => a + (x.goals || 0), 0))], ['Selos', String(h.filter((x) => x.seal).length)], ['Última missão', u ? u.title : '—']]
+        };
+      })
+    });
+  }
   function exportReport() {
     if (!host) return;
     let p = host,
@@ -8527,6 +8543,9 @@ window.OsteonNet = (() => {
           break;
         case 'export':
           exportReport();
+          break;
+        case 'turma':
+          abrirTurma();
           break;
       }
     } catch (e) {

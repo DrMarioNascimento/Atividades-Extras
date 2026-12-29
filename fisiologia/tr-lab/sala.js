@@ -255,6 +255,14 @@ function reports(){
   renderReports($('reportContent'),rows,r=>report(r.session),{code,partial:state.phase!=='closed',title:'Tempo de reação · '+modes[state.config.type]})
 }
 on('reportBtn',()=>{show('reports',()=>{show('host',teacherMenu);drawHost()});reports()})
+on('turmaBtn',()=>{
+  if(!window.TurmaAoVivo)return
+  window.TurmaAoVivo.abrir({titulo:'TR Lab · Tempo de reação',sala:code||'',encerrada:state?.phase==='closed',itens:()=>people.map(p=>{
+    const meus=rows.filter(r=>r.uid===p.uid),st=status(p)
+    const linhas=meus.map(r=>{const m=summary(r.session);return ['Bloco '+r.block,(m.median==null?'sem mediana':Math.round(m.median)+' ms de mediana')+' · '+m.valid+' de '+m.n+' válidas · '+m.errors+' erro(s)'+(r.session.status!=='concluida'?' · parcial':'')]})
+    return {nome:p.name,avatar:icons[p.avatar]||'👤',situacao:labels[st]||'Na sala',resumo:meus.length?meus.length+' bloco(s) recebido(s)':'Sem bloco recebido',linhas:[['Blocos recebidos',String(meus.length)],...linhas]}
+  })})
+})
 let changing=false
 async function change(action){
   if(changing)return
