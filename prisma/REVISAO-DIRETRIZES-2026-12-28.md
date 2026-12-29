@@ -18,3 +18,15 @@ Pontos em aberto:
 - O erro nas Operações de caso obriga a reiniciar, o que já limita a tentativa e erro.
 - Nada foi mexido no acesso do professor nem nas regras do banco.
 - Simuladores e escapes públicos do catálogo ficam em outros repositórios e não entraram nesta revisão.
+
+## Painel final do professor nas Operações (29/12/2026)
+
+Modelo: Laboratório do Pesquisador, Instrumentos de Coleta. Mudança num arquivo só, `fisiologia/sala-firebase.js`, que serve as 16 Operações.
+
+- Painel ao vivo: botão **Exportar CSV** da turma.
+- Cartão da equipe: abre o relatório, com **Exportar imagem**, **Salvar em PDF** e **← Voltar à turma**. Entrou o tempo da equipe.
+- Aula encerrada: o balanço virou a mesma grade de cartões, com **Salvar em PDF** e **Exportar CSV** da turma inteira e o relatório de cada equipe.
+- Preparo da sala: o rótulo passou a ser **Como você conduz**.
+- Nada foi mexido no login do professor nem nas regras do banco. O relatório é montado no aparelho de quem conduz.
+
+Conferido no simulador de aula com 8 equipes simuladas (Operação Água em Trânsito): CSV, imagem, PDF e balanço final, sem erro de página. Não conferido em sala real nem em iPhone.

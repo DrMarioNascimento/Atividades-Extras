@@ -152,6 +152,8 @@ function css() {
 .ae-qr{width:220px;height:220px;margin:4px auto 10px;border-radius:12px;background:#fff;border:1.5px solid var(--line);padding:8px}
 .ae-qr svg{display:block;width:100%;height:100%}
 .ae-link{font-size:12px;color:var(--ink-soft);word-break:break-all;margin:6px 0 4px;font-family:var(--mono);line-height:1.35}
+#aePrint{display:none}
+@media print{body.ae-print>*:not(#aePrint){display:none!important}body.ae-print #aePrint{display:block!important;padding:18px;font-family:Georgia,serif;color:#111}#aePrint h1{font-size:20px;margin:0 0 4px}#aePrint h2{font-size:16px;margin:18px 0 4px}#aePrint table{width:100%;border-collapse:collapse;margin-top:6px}#aePrint td{border-bottom:1px solid #bbb;padding:6px 4px;font-size:13px;vertical-align:top}#aePrint td:first-child{font-weight:700;width:42%}#aePrint .eq{break-inside:avoid}#aePrint small{color:#555}}
 .ae-det{text-align:left;font-size:14.5px;margin-top:10px}
 .ae-det div{padding:8px 0;border-bottom:1px solid rgba(15,46,36,.1)}
 .ae-det b{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);display:block}
@@ -266,7 +268,7 @@ function telaProfessor(user, msg = '') {
   pintar(`${marca('Área restrita', 'Conduzir a aula')}
 <div class="ae-section">
   <div class="ae-card"><span class="ae-eyebrow">Sessão ao vivo · ${esc(TITULO)}</span><p>Crie uma sessão para a turma. As equipes entram pelo QR Code ou pelo código, e o painel mostra cada equipe e os cadeados abertos e fechados.</p>
-    <label class="ae-label" for="aeDisplay">Como você vai conduzir</label>
+    <label class="ae-label" for="aeDisplay">Como você conduz</label>
     <select class="ae-select" id="aeDisplay"><option value="ambos">Celular + telão</option><option value="telao">Só telão</option><option value="celular">Só celular</option></select>
     <p class="ae-muted" id="aeDisplayAjuda" style="font-size:12.5px;margin:8px 0 0"></p></div>
   ${msg ? `<div class="ae-erro">${esc(msg)}</div>` : ''}
@@ -511,6 +513,7 @@ function painel() {
       <button class="ae-btn ae-gold ae-sm" id="aeBtnAbrir" hidden>Liberar entrada</button>
       ${tv ? '' : '<button class="ae-btn ae-secondary ae-sm" id="aeBtnQr">Código · QR</button><button class="ae-btn ae-secondary ae-sm" id="aeBtnTv">Abrir telão</button>'}
       <button class="ae-btn ae-secondary ae-sm" id="aeBtnCfg">Configurar</button>
+      <button class="ae-btn ae-secondary ae-sm" id="aeBtnCsv">Exportar CSV</button>
       <button class="ae-btn ae-secondary ae-sm" id="aeBtnPausa">⏸ Pausar</button>
       <button class="ae-btn ae-danger ae-sm" id="aeBtnEncerrar">Encerrar aula</button>
       <button class="ae-btn ae-secondary ae-sm" id="aeBtnSair">Sair sem encerrar</button>
@@ -533,6 +536,7 @@ function painel() {
     if ($('aeBtnTv')) $('aeBtnTv').onclick = () => window.open(telaoUrl(code), '_blank');
     if ($('aeBtnLab')) $('aeBtnLab').onclick = fecharGate;
     $('aeBtnCfg').onclick = modalConfig;
+    $('aeBtnCsv').onclick = () => exportarCsv(visiveis());
     $('aeBtnAbrir').onclick = alternarEntrada;
     $('aeBtnPausa').onclick = alternarPausa;
     $('aeBtnEncerrar').onclick = encerrar;
@@ -647,22 +651,85 @@ function modalConfig() {
   };
 }
 
-function modalEquipe(e) {
-  if (!e) return;
+/* ---------- Relatório da equipe e da turma (modelo do Laboratório do Pesquisador) ---------- */
+function duracao(e) {
+  if (!e.inicioMs) return '—';
+  const seg = Math.max(0, Math.round(((e.fimMs || Date.now()) - e.inicioMs) / 1000));
+  return Math.floor(seg / 60) + ' min ' + String(seg % 60).padStart(2, '0') + ' s';
+}
+function linhasEquipe(e) {
   const fase = Math.min(CADEADOS, e.fase || 0);
-  const linhas = [
+  return [
     ['Situação', ROTULO[e.status] || 'Aguardando'],
     ['Cadeados', `${fase} aberto(s) · ${CADEADOS - fase} fechado(s)`],
     ['Caso', e.casoTitulo || '—'],
-    ['Tentativas', e.tentativas || 0],
-    ['Vezes que o cadeado fechou', e.falhas || 0],
+    ['Tentativas', String(e.tentativas || 0)],
+    ['Vezes que o cadeado fechou', String(e.falhas || 0)],
+    ['Tempo', duracao(e)],
     ...(e.motivo ? [['Último diagnóstico', e.motivo]] : [])
   ];
+}
+function nomeArquivo(t) { return String(t || 'equipe').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'equipe'; }
+function baixar(nome, blob) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nome;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+function exportarCsv(itens) {
+  const cab = ['Equipe', 'Figurinha', 'Situação', 'Caso', 'Cadeados abertos', 'Cadeados no total', 'Tentativas', 'Vezes que o cadeado fechou', 'Tempo', 'Último diagnóstico'];
+  const cel = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  const lin = itens.map(e => [e.nome || 'Equipe', e.avatar || '', ROTULO[e.status] || 'Aguardando', e.casoTitulo || '', Math.min(CADEADOS, e.fase || 0), CADEADOS, e.tentativas || 0, e.falhas || 0, duracao(e), e.motivo || ''].map(cel).join(';'));
+  baixar('turma-' + nomeArquivo(TITULO) + '-' + code + '.csv', new Blob(['\ufeff' + [cab.map(cel).join(';'), ...lin].join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+}
+function quebrar(ctx, texto, larg) {
+  const out = []; let atual = '';
+  String(texto).split(/\s+/).forEach(p => { const t = atual ? atual + ' ' + p : p; if (ctx.measureText(t).width > larg && atual) { out.push(atual); atual = p; } else atual = t; });
+  if (atual) out.push(atual); return out;
+}
+function imagemEquipe(e) {
+  const L = 720, linhas = linhasEquipe(e), cv = document.createElement('canvas'), ctx = cv.getContext('2d');
+  ctx.font = '26px Georgia, serif';
+  const blocos = linhas.map(([k, v]) => [k, quebrar(ctx, v, L - 96)]);
+  const alt = 250 + blocos.reduce((s, [, l]) => s + 44 + l.length * 34, 0) + 90;
+  cv.width = L * 2; cv.height = alt * 2; ctx.scale(2, 2);
+  ctx.fillStyle = '#fbf7ec'; ctx.fillRect(0, 0, L, alt);
+  ctx.fillStyle = '#0f2e24'; ctx.fillRect(0, 0, L, 76);
+  ctx.fillStyle = '#f4d58d'; ctx.font = '600 15px Arial, sans-serif'; ctx.fillText('OPERAÇÕES DE SALA · SALA ' + code, 36, 32);
+  ctx.fillStyle = '#ffffff'; ctx.font = '700 22px Georgia, serif'; ctx.fillText(quebrar(ctx, TITULO, L - 72)[0] || '', 36, 60);
+  ctx.font = '64px serif'; ctx.fillText(e.avatar || '👥', 36, 160);
+  ctx.fillStyle = '#0f2e24'; ctx.font = '700 34px Georgia, serif'; ctx.fillText(quebrar(ctx, e.nome || 'Equipe', L - 180)[0] || '', 128, 150);
+  let y = 214;
+  blocos.forEach(([k, ls]) => {
+    ctx.fillStyle = '#5d6b63'; ctx.font = '700 14px Arial, sans-serif'; ctx.fillText(k.toUpperCase(), 48, y); y += 30;
+    ctx.fillStyle = '#16241d'; ctx.font = '26px Georgia, serif'; ls.forEach(t => { ctx.fillText(t, 48, y); y += 34; });
+    ctx.strokeStyle = 'rgba(15,46,36,.14)'; ctx.beginPath(); ctx.moveTo(48, y - 14); ctx.lineTo(L - 48, y - 14); ctx.stroke(); y += 14;
+  });
+  ctx.fillStyle = '#5d6b63'; ctx.font = '14px Arial, sans-serif';
+  ctx.fillText('Prof. Dr. Mário César Nascimento © · ' + new Date().toLocaleDateString('pt-BR'), 48, alt - 34);
+  cv.toBlob(b => { if (b) baixar('relatorio-' + nomeArquivo(e.nome) + '-' + code + '.png', b); }, 'image/png');
+}
+function htmlEquipe(e) {
+  return `<div class="eq"><h2>${esc(e.avatar || '👥')} ${esc(e.nome || 'Equipe')}</h2><table>${linhasEquipe(e).map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}</table></div>`;
+}
+function imprimir(itens) {
+  document.getElementById('aePrint')?.remove();
+  const d = document.createElement('div'); d.id = 'aePrint';
+  d.innerHTML = `<h1>${esc(TITULO)}</h1><small>Operações de sala · sala ${esc(code)} · ${new Date().toLocaleDateString('pt-BR')} · ${itens.length} equipe(s)</small>${itens.map(htmlEquipe).join('')}<p><small>Prof. Dr. Mário César Nascimento ©</small></p>`;
+  document.body.appendChild(d); document.body.classList.add('ae-print');
+  const limpa = () => { document.body.classList.remove('ae-print'); d.remove(); window.removeEventListener('afterprint', limpa); };
+  window.addEventListener('afterprint', limpa); setTimeout(limpa, 60000);
+  window.print();
+}
+function modalEquipe(e, fim = false) {
+  if (!e) return;
+  const dono = role === 'mestre' || fim;
   modal(`<div style="font-size:44px;line-height:1">${esc(e.avatar || '👥')}</div><h3>${esc(e.nome || 'Equipe')}</h3>
-<div class="ae-det">${linhas.map(([k, v]) => `<div><b>${esc(k)}</b>${esc(v)}</div>`).join('')}</div>
+<div class="ae-det">${linhasEquipe(e).map(([k, v]) => `<div><b>${esc(k)}</b>${esc(v)}</div>`).join('')}</div>
+${dono ? '<button class="ae-btn ae-gold" id="aeEqImg">Exportar imagem</button><button class="ae-btn ae-secondary" id="aeEqPdf">Salvar em PDF</button>' : ''}
 ${role === 'mestre' ? '<button class="ae-btn ae-danger" id="aeEqExpulsar">Expulsar da sala</button>' : ''}
-<button class="ae-btn ae-secondary" id="aeEqFechar">Fechar</button>`);
+<button class="ae-btn ae-secondary" id="aeEqFechar">← Voltar à turma</button>`);
   $('aeEqFechar').onclick = () => fecharModal();
+  if ($('aeEqImg')) $('aeEqImg').onclick = () => imagemEquipe(e);
+  if ($('aeEqPdf')) $('aeEqPdf').onclick = () => imprimir([e]);
   if ($('aeEqExpulsar')) $('aeEqExpulsar').onclick = () => expulsar(e);
 }
 
@@ -685,15 +752,21 @@ function sairSemEncerrar() {
   inicio('Você saiu do painel. A aula ' + c + ' continua aberta.');
 }
 function mostrarBalanco(itens) {
-  const linhas = itens.map(e => {
+  const concl = itens.filter(e => e.status === 'concluiu').length;
+  const cartoes = itens.map((e, i) => {
     const fase = Math.min(CADEADOS, e.fase || 0);
-    return `<div class="ae-card"><b>${esc(e.nome)}</b>
-      <p>${esc(e.casoTitulo || 'Sem caso')} · ${esc(ROTULO[e.status] || 'Aguardando')}</p>
-      <p>${fase} de ${CADEADOS} cadeados abertos · Tentativas ${e.tentativas || 0} · Falhas ${e.falhas || 0}</p></div>`;
+    const st = ['andamento', 'concluiu', 'falhou'].includes(e.status) ? e.status : 'entrou';
+    return `<button type="button" class="ae-eq st-${st}" data-i="${i}"><div class="av">${esc(e.avatar || '👥')}</div><div class="nm">${esc(e.nome || 'Equipe')}</div><div class="ph">${esc([e.casoTitulo, ROTULO[e.status] || 'Aguardando'].filter(Boolean).join(' · '))}</div><div class="ph" style="font-weight:700">${fase} de ${CADEADOS} cadeados · ${e.tentativas || 0} tentativa(s)</div></button>`;
   }).join('');
-  pintar(`${marca('Sala ' + code, 'Aula encerrada')}<div class="ae-section">
-    <h2>Balanço da aula</h2>${linhas || '<p>Nenhuma equipe registrada.</p>'}
-    <button class="ae-btn ae-primary ae-block" id="aeInicio">Voltar ao início</button></div>`);
+  pintar(`${marca('Sala ' + code, 'Aula encerrada')}<div class="ae-section"><div class="ae-live">
+    <div class="ae-topbar"><div class="ae-info"><span class="ae-eyebrow" style="margin:0">Balanço da aula</span><span class="ae-count">${itens.length} equipe${itens.length === 1 ? '' : 's'} · ${concl} concluíram</span></div>
+      <div class="ae-tb-actions"><button class="ae-btn ae-gold ae-sm" id="aeFimPdf">Salvar em PDF</button><button class="ae-btn ae-secondary ae-sm" id="aeFimCsv">Exportar CSV</button><button class="ae-btn ae-ghost ae-sm" id="aeInicio">← Início</button></div></div>
+    <p class="ae-muted" style="font-size:13px;margin:8px 0 0">Toque numa equipe para abrir o relatório dela. Depois de sair desta tela, o balanço não fica guardado.</p>
+    <div class="ae-grid-wrap"><div class="ae-grid">${cartoes || '<div class="ae-vazia">Nenhuma equipe registrada.</div>'}</div></div>
+  </div></div>`, true);
+  gate().querySelectorAll('.ae-eq').forEach(c => c.onclick = () => modalEquipe(itens[+c.dataset.i], true));
+  $('aeFimPdf').onclick = () => imprimir(itens);
+  $('aeFimCsv').onclick = () => exportarCsv(itens);
   $('aeInicio').onclick = () => inicio();
 }
 function encerrada() {
