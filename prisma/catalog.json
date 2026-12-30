@@ -1819,6 +1819,20 @@
       "mode": "individual e sala experimental"
     },
     {
+      "id": "mosaico-alostase-escola",
+      "title": "Mosaico Alostase na Escola",
+      "topic": "endocrino",
+      "courses": [
+        "ef"
+      ],
+      "kind": "jogo",
+      "status": "experimental",
+      "url": "https://lab-ra.dragongames.dev.br/mosaico-alostase/escola/",
+      "description": "Uma história na escola, para a Licenciatura: a aula de Educação Física, o treino e o sono aos 13 e aos 16 anos.",
+      "source": "Lab-RA",
+      "mode": "individual"
+    },
+    {
       "id": "mosaico-alostase-fi",
       "title": "Mosaico Alostase",
       "topic": "integrativas",
