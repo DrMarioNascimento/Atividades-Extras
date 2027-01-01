@@ -1,3 +1,4 @@
+import { acompanhar, limparSalas, operacoes } from './inatividade.mjs';
 import { pausarRelogio, pararRelogio, recuperarPartida, salvarPartida } from './operacao-sessao.js';
 const PARAM = new URLSearchParams(location.search);
 /* Ensaio local (?ensaio=1): usa sala-local.js em vez do Firebase; só em localhost ou dentro do /simulador. */
@@ -49,8 +50,18 @@ let entrada = { codigo: '', avatar: '' };
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const salaRef = c => doc(db, 'salas', c);
-const equipeRef = (c, uid) => doc(db, 'salas', c, 'equipes', uid);
+const anteriores = new Set();
+const colecao = c => ENSAIO || anteriores.has(c) ? 'salas' : operacoes[LAB];
+const salaRef = c => doc(db, colecao(c), c);
+async function localizar(c) {
+  if (ENSAIO) return getDoc(salaRef(c));
+  const atual = await MF.getDocFromServer(doc(db, operacoes[LAB], c));
+  if (atual.exists()) { anteriores.delete(c); return atual; }
+  const anterior = await MF.getDocFromServer(doc(db, 'salas', c));
+  if (anterior.exists() && anterior.data().lab === LAB) anteriores.add(c);
+  return anterior;
+}
+const equipeRef = (c, uid) => doc(db, colecao(c), c, 'equipes', uid);
 function gerar() { let s = ''; for (let i = 0; i < 6; i++) s += ALFA[Math.floor(Math.random() * ALFA.length)]; return s; }
 function linkDe(c, lab = LAB) { const u = new URL(lab + '.html', location.href); u.searchParams.set('sala', c); return u.toString(); }
 function guardar(c) { try { c ? localStorage.setItem(GUARDA, c) : localStorage.removeItem(GUARDA); } catch {} }
@@ -260,6 +271,7 @@ async function loginProfessor() {
       return modalProfessor('Esta conta Google não está autorizada.');
     }
   } catch (e) { await signOut(auth).catch(() => {}); return modalProfessor('Não foi possível conferir a autorização: ' + (e?.message || e)); }
+  if (!ENSAIO) await limparSalas(MF, db, user.uid);
   fecharModal();
   telaProfessor(user);
 }
@@ -293,7 +305,7 @@ async function criarSala(user) {
   const display = $('aeDisplay')?.value || 'ambos';
   try {
     let c = '';
-    for (let i = 0; i < 5 && !c; i++) { const t = gerar(); if (!(await getDoc(salaRef(t))).exists()) c = t; }
+    for (let i = 0; i < 5 && !c; i++) { const t = gerar(); if (!anteriores.has(t) && !(await getDoc(salaRef(t))).exists()) c = t; }
     if (!c) throw new Error('Não foi possível gerar um código livre. Tente de novo.');
     await setDoc(salaRef(c), { lab: LAB, titulo: TITULO, mestreUid: user.uid, ativa: true, criadaEm: Date.now(), caso: '', cronometro: 'livre', tempo: 45, display, aberta: display !== 'ambos', banidos: [], pausada: false });
     guardar(c);
@@ -337,7 +349,7 @@ async function conferirCodigo() {
   err.textContent = 'Verificando…';
   try {
     const u = await sessaoAnonima();
-    const snap = await getDoc(salaRef(c));
+    const snap = await localizar(c);
     if (!snap.exists() || snap.data().ativa !== true) { err.textContent = 'Não há sessão ativa com esse código.'; return; }
     const r = snap.data();
     if (r.lab !== LAB) { location.href = linkDe(c, r.lab); return; }
@@ -351,7 +363,7 @@ async function conferirCodigo() {
 
 /* Emojis já escolhidos pelas outras equipes (até 40 não repete; acima disso pode repetir). */
 async function emojisUsados(c) {
-  const [rs, es] = [await getDoc(salaRef(c)), await getDocs(collection(db, 'salas', c, 'equipes'))];
+  const [rs, es] = [await getDoc(salaRef(c)), await getDocs(collection(db, colecao(c), c, 'equipes'))];
   const ban = rs.data()?.banidos || [], eu = auth.currentUser?.uid;
   const usados = es.docs.filter(d => !ban.includes(d.id) && d.id !== eu).map(d => d.data().avatar);
   return usados.length >= UNICOS ? [] : usados;
@@ -434,7 +446,7 @@ async function retomar(c) {
   const u = auth.currentUser;
   if (!u) return false;
   try {
-    const snap = await getDoc(salaRef(c));
+    const snap = await localizar(c);
     if (!snap.exists() || snap.data().ativa !== true) { guardar(''); return false; }
     if (snap.data().lab !== LAB) return false;
     if (snap.data().mestreUid === u.uid) { code = c; role = 'mestre'; tv = false; ouvirMestre(true); return true; }
@@ -470,7 +482,12 @@ function instalarInfo() {
 }
 
 /* ---------- Painel do professor e telão ---------- */
+let pararSinal;
 function ouvirMestre(abrirPainel) {
+  pararSinal?.();
+  if (!ENSAIO && !tv && role === 'mestre') {
+    pararSinal = acompanhar(MF, db, colecao(code) + '/' + code, auth.currentUser.uid, 'mestreUid');
+  }
   unsubRoom?.(); unsubEquipes?.(); unsubTv?.(); clearInterval(tickTv);
   if (!tv) instalarBotao();
   instalarInfo();
@@ -480,11 +497,11 @@ function ouvirMestre(abrirPainel) {
     if (room && room.ativa === false) return encerrada();
     atualizarPainel();
   });
-  unsubEquipes = onSnapshot(collection(db, 'salas', code, 'equipes'), s => {
+  unsubEquipes = onSnapshot(collection(db, colecao(code), code, 'equipes'), s => {
     equipes = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.entrouMs || 0) - (b.entrouMs || 0));
     atualizarPainel();
   }, e => { const g = $('aeGrade'); if (g) g.innerHTML = `<div class="ae-vazia">Não foi possível ler as equipes: ${esc(e.message)}</div>`; });
-  unsubTv = onSnapshot(doc(db, 'salas', code, 'presenca', 'telao'), s => { telaoMs = s.exists() ? (s.data().ms || 0) : 0; atualizarPainel(); }, () => {});
+  unsubTv = onSnapshot(doc(db, colecao(code), code, 'presenca', 'telao'), s => { telaoMs = s.exists() ? (s.data().ms || 0) : 0; atualizarPainel(); }, () => {});
   tickTv = setInterval(atualizarPainel, 10000);
 }
 
@@ -503,7 +520,7 @@ function placar() {
 
 function iniciarBeacon() {
   clearInterval(beatTv);
-  const f = () => setDoc(doc(db, 'salas', code, 'presenca', 'telao'), { ms: Date.now() }).catch(() => {});
+  const f = () => setDoc(doc(db, colecao(code), code, 'presenca', 'telao'), { ms: Date.now() }).catch(() => {});
   f(); beatTv = setInterval(f, 15000);
 }
 
@@ -749,12 +766,13 @@ async function encerrar() {
 }
 
 function paraTudo() {
+  pararSinal?.();
   unsubRoom?.(); unsubEquipes?.(); unsubTv?.(); unsubRoom = unsubEquipes = unsubTv = null;
   clearInterval(tickTv); clearInterval(beatTv); clearInterval(batidaId);
   $('aeSalaBtn')?.remove(); $('aeInfoBtn')?.remove(); $('aeFs')?.remove();
 }
 function sairSemEncerrar() {
-  if (!confirm('Sair sem encerrar? A aula continua aberta e você pode voltar com o mesmo código.')) return;
+  if (!confirm('Sair sem encerrar? A aula continua aberta. Após mais de uma hora sem atividade, será apagada no próximo acesso docente.')) return;
   const c = code;
   paraTudo(); role = ''; tv = false;
   inicio('Você saiu do painel. A aula ' + c + ' continua aberta.');
@@ -1074,8 +1092,8 @@ function iniciarTelao(c) {
   return (async () => {
     try {
       const u = await sessaoAnonima();
-      const s = await getDoc(salaRef(c));
-      if (!s.exists() || s.data().ativa !== true) return inicio('Não há aula ativa com o código ' + c + '.');
+      const s = await localizar(c);
+      if (!s.exists() || s.data().lab !== LAB || s.data().ativa !== true) return inicio('Não há aula ativa com o código ' + c + '.');
       code = c; tv = true;
       role = s.data().mestreUid === u.uid ? 'mestre' : 'telao';
       ouvirMestre(true);
@@ -1087,6 +1105,9 @@ async function boot() {
   css();
   pintar(`${marca('Fisiologia · Operações de sala', TITULO)}<div class="ae-section"><div class="ae-card"><p>Carregando a sala…</p></div></div>`);
   try { await auth.authStateReady(); } catch {}
+  if (!ENSAIO && auth.currentUser?.emailVerified && !auth.currentUser.isAnonymous) {
+    await limparSalas(MF, db, auth.currentUser.uid);
+  }
   const tel = (PARAM.get('telao') || '').trim().toUpperCase();
   if (tel) return iniciarTelao(tel);
   const daUrl = (PARAM.get('sala') || '').trim().toUpperCase();

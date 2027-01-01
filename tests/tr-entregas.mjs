@@ -6,7 +6,7 @@ const src = readFileSync(
   'utf8',
 )
 const code = 'TABCD',
-  k = 'jogos/' + code,
+  k = 'salas-tr-lab/' + code,
   room = k + '/kv/session',
   req = k + '/pedidos',
   groups = new Map()
@@ -45,7 +45,9 @@ const fake = {
   getDocsFromServer: list,
   app: {},
   db,
-  doc: (_, k) => k,
+  doc: (_, ...partes) => partes.join('/'),
+  acompanhar: () => () => {},
+  fs: {},
   collection: (_, k) => k,
   orderBy: (x) => x,
   query: (x) => x,
@@ -72,7 +74,7 @@ const fake = {
 }
 const loader = Function(
   ...Object.keys(fake),
-  src.slice(src.indexOf('const path = code')).replaceAll('export ', '') +
+  src.slice(src.indexOf('const anteriores = new Set()')).replaceAll('export ', '') +
     ';return {host,teacherRoom,command,process}',
 )
 const old = loader(...Object.values(fake)),
@@ -134,3 +136,10 @@ off()
 console.log(
   'TR Lab OK · sessão, relógio, bloco interrompido, reenvio e fechamento',
 )
+
+// O prefixo antigo é aceito somente para sessões do TR Lab.
+db.set('jogos/TLEGA', { jogo: 'tr-lab', dono: 'u' })
+db.set('jogos/TLEGA/kv/session', { phase: 'closed' })
+assert.equal((await N.teacherRoom('u', 'TLEGA')).phase, 'closed')
+db.set('jogos/TZERO', { jogo: 'ion-race', dono: 'u' })
+await assert.rejects(N.teacherRoom('u', 'TZERO'), /não encontrada/)

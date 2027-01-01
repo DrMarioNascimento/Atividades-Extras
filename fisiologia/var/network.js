@@ -31,6 +31,7 @@ export async function teacher(){
     await signOut()
     throw Error('Conta sem autorização para conduzir. Entre com a conta Google docente cadastrada.')
   }
+  if(typeof window !== 'undefined') await import('../inatividade.mjs').then(m => m.limparSalas(fs, db, u.uid))
   return u.uid
 }
 export async function identify(){
@@ -38,7 +39,9 @@ export async function identify(){
   if(!auth.currentUser)await au.signInAnonymously(auth)
   return auth.currentUser.uid
 }
-const root=c=>'jogos/'+c
+const colecao = 'salas-' + game
+const anteriores = new Set()
+const root = codigo => (anteriores.has(codigo) ? 'jogos' : colecao) + '/' + codigo
 export const pub=c=>root(c)+'/pub/var'
 export const view=(c,u)=>root(c)+'/visoes/'+u
 const mem=c=>root(c)+'/kv/var'
@@ -47,8 +50,11 @@ const encode=s=>({j:JSON.stringify(s)})
 const decode=d=>d?.j?JSON.parse(d.j):null
 export async function check(c){
   if(!/^[A-Z0-9]{5}$/.test(c))throw Error('Código incompleto. Confira os cinco caracteres.')
-  const meta=await get(root(c))
+  const atual = await get(colecao + '/' + c)
+  const meta = atual || await get('jogos/' + c)
   if(!meta||meta.jogo!==game)throw Error('Sala desta unidade não encontrada. Confira o código.')
+  if (!atual) anteriores.add(c)
+  else anteriores.delete(c)
   return meta
 }
 export async function request(c,uid,m){
@@ -66,6 +72,7 @@ export async function create(cfg,uid){
     const c=({2:'M',4:'C',5:'F'})[unit]+[...bytes.slice(1)].map(v=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[v%32]).join('')
     const s=E.fresh(cfg,bytes[0])
     const ok=await fs.runTransaction(db,async t=>{
+      if (anteriores.has(c)) return false
       const ref=doc(root(c))
       if((await t.get(ref)).exists())return false
       t.set(ref,{jogo:game,dono:uid,em:nowStamp()})
@@ -205,6 +212,8 @@ export async function host(c,uid,onState,fail){
       closed=true;stop();fail(Error('O painel foi retomado em outra aba.'))
     }
   },fail)
+  if(typeof window !== 'undefined') import('../inatividade.mjs').then(m =>
+    m.acompanhar(fs, db, root(c), uid, 'dono', () => !closed && state.phase !== 'end'))
   const tick=setInterval(()=>{
     if(closed||running||state.paused||['end','lobby','formation'].includes(state.phase))return
     if(E.due(state,clock()))command('next',null,true)

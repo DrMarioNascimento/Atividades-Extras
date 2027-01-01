@@ -6226,11 +6226,16 @@ window.OsteonNet = (() => {
     let user = () => auth.currentUser;
     const ref = (p) => fs.doc(db, ...p.split('/')),
       col = (p) => fs.collection(db, ...p.split('/'));
-    const root = (c) => 'jogos/' + c;
+    const rotina = await import('../inatividade.mjs');
+    const anteriores = new Set();
+    const root = (c) => (anteriores.has(c) ? 'jogos/' : 'salas-osteon/') + c;
     async function info(c) {
       if (!valid(c)) throw Error('Código incompleto ou de outro jogo.');
-      let r = await fs.getDoc(ref(root(c)));
+      const atual = await fs.getDocFromServer(ref('salas-osteon/' + c));
+      const r = atual.exists() ? atual : await fs.getDocFromServer(ref('jogos/' + c));
       if (!r.exists() || r.data().jogo !== GAME) throw Error('Sala do Construa o Osso não encontrada.');
+      if (!atual.exists()) anteriores.add(c);
+      else anteriores.delete(c);
       return r.data();
     }
     // A autoridade pertence apenas à aba que criou ou retomou esta sala.
@@ -6254,6 +6259,7 @@ window.OsteonNet = (() => {
       });
       if (!x.exists() || !Array.isArray(x.data().emails) || !x.data().emails.includes(u.email))
         throw Error('Conta não autorizada para conduzir a sala.');
+      await rotina.limparSalas(fs, db, u.uid);
       return u;
     }
     function setProjection(writer, c, s, writeRoot = false, old = null) {
@@ -6282,6 +6288,7 @@ window.OsteonNet = (() => {
       for (let i = 0; i < 12; i++) {
         let code = randomCode(),
           yes = await fs.runTransaction(db, async (tr) => {
+            if (anteriores.has(code)) return false;
             let snap = await tr.get(ref(root(code)));
             if (snap.exists()) return false;
             tr.set(ref(root(code)), { dono: u.uid, jogo: GAME, em: fs.serverTimestamp() });
@@ -6362,11 +6369,13 @@ window.OsteonNet = (() => {
       let p =
         root(c) +
         (kind === 'host' ? '/kv/estado' : kind === 'public' ? '/pub/estado' : '/visoes/' + user().uid);
-      return fs.onSnapshot(ref(p), { includeMetadataChanges: true }, (x) => {
+      const parar = kind === 'host' ? rotina.acompanhar(fs, db, root(c), user().uid, 'dono') : null;
+      const sair = fs.onSnapshot(ref(p), { includeMetadataChanges: true }, (x) => {
         // Ao retomar, não confundir o painel salvo no cache com uma nova sessão.
         if (x.metadata.fromCache || x.metadata.hasPendingWrites) return;
         cb(x.exists() ? parse(x.data().j) : null);
       }, fail);
+      return () => { parar?.(); sair(); };
     }
     function requests(c, cb, fail) {
       return fs.onSnapshot(

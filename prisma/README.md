@@ -88,7 +88,7 @@ O endereço antigo `/fisiologia/` segue preservado. O PRISMA é adicionado em `/
 
 No PRISMA, em Educação Física e Fisioterapia, selecione Sistema muscular para [VAR do Músculo](https://atividades-extras.drmarionascimento.com.br/fisiologia/var-musculo/), Sistema cardiovascular para [VAR do Coração](https://atividades-extras.drmarionascimento.com.br/fisiologia/var-coracao/) ou Sistema respiratório para [VAR do Fôlego](https://atividades-extras.drmarionascimento.com.br/fisiologia/var-folego/).
 
-A conta Google docente autorizada em `config/mestres` cria e retoma salas na coleção `jogos` do Firebase de Atividades Extras. Alunos usam o convite por QR ou código, apelido e figurinha. Os 40 emojis são exclusivos até o 40º ingresso. Mantenha o painel aberto até a entrega das reflexões. Projete somente o telão. O CSV contém respostas privadas.
+A conta Google docente autorizada em `config/mestres` cria e retoma salas em coleções separadas por jogo no Firebase de Atividades Extras. Alunos usam o convite por QR ou código, apelido e figurinha. Os 40 emojis são exclusivos até o 40º ingresso. Mantenha o painel aberto até a entrega das reflexões. Projete somente o telão. O CSV contém respostas privadas.
 
 Os jogos compartilham `fisiologia/var/` e usam a fonte e o gerador de QR locais de `fisiologia/ion-race/`, com licenças nessa pasta. Para repetir a bateria de motor, execute `node fisiologia/var/verificar.mjs` na raiz.
 

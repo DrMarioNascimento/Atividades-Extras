@@ -29,7 +29,9 @@ export function boot() {
 const doc = path => fs.doc(db, path)
 const get = async path => (await fs.getDocFromServer(doc(path))).data()
 // Salas de jogo do padrão Sala de Aula: coleção própria 'jogos' (as Operações ficam em 'salas').
-const root = code => 'jogos/' + code
+const colecao = 'salas-chaveamento-muscular'
+const anteriores = new Set()
+const root = codigo => (anteriores.has(codigo) ? 'jogos' : colecao) + '/' + codigo
 const mem = code => root(code) + '/kv/chave'
 export const pub = code => root(code) + '/pub/chave'
 export const view = (code, uid) => root(code) + '/visoes/' + uid
@@ -54,6 +56,7 @@ export async function teacher() {
     await au.signOut(auth)
     throw Error('Conta sem autorização para conduzir. Entre com a conta Google docente cadastrada para o Deriva.')
   }
+  if(typeof window !== 'undefined') await import('../inatividade.mjs').then(m => m.limparSalas(fs, db, user.uid))
   return user.uid
 }
 
@@ -66,8 +69,11 @@ export async function identify() {
 export async function check(code) {
   await boot()
   if (!/^[A-Z0-9]{5}$/.test(code)) throw Error('Código incompleto. Confira os cinco caracteres.')
-  const meta = await get(root(code))
+  const atual = await get(colecao + '/' + code)
+  const meta = atual || await get('jogos/' + code)
   if (!meta || meta.jogo !== GAME) throw Error('Sala do Chaveamento Muscular não encontrada. Confira o código.')
+  if (!atual) anteriores.add(code)
+  else anteriores.delete(code)
   return meta
 }
 
@@ -104,6 +110,7 @@ export async function create(cfg, uid) {
     const code = 'C' + [...random.slice(1)].map(n => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n % 32]).join('')
     const state = E.fresh(cfg, random[0])
     const created = await fs.runTransaction(db, async transaction => {
+      if (anteriores.has(code)) return false
       const ref = doc(root(code))
       if ((await transaction.get(ref)).exists()) return false
       transaction.set(ref, { jogo: GAME, dono: uid, em: fs.serverTimestamp() })
@@ -293,6 +300,8 @@ export async function host(code, uid, onState, fail) {
       closed = true; stopInbox(); fail(Error('O painel foi retomado em outra aba.'))
     }
   }, fail)
+  if(typeof window !== 'undefined') import('../inatividade.mjs').then(m =>
+    m.acompanhar(fs, db, root(code), uid, 'dono', () => !closed && state.phase !== 'end'))
   const tick = setInterval(() => {
     if (closed || running) return
     if (prioritizeTimeout()) { if (commands.length) schedule(0); return }

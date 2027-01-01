@@ -1,3 +1,5 @@
+import { acompanhar, acompanharAluno } from '../inatividade.mjs'
+import * as fs from 'https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js'
 // O acesso docente é o do próprio PRISMA. Alunos e telão usam outro app, anônimo.
 // Em /jogos cada sessão tem documentos privados (kv), um painel público (pub)
 // e recibos vinculados ao uid (visoes). O relógio de reação nunca passa por aqui.
@@ -11,7 +13,15 @@ const app = getApp('ae-salas')
 const db = getFirestore(app)
 const guest = getApps().find(a=>a.name==='tr-aluno') || initializeApp(app.options,'tr-aluno')
 const adb = getFirestore(guest), anon = getAuth(guest)
-const path = code => 'jogos/'+code
+const anteriores = new Set()
+const path = code => (anteriores.has(code) ? 'jogos/' : 'salas-tr-lab/') + code
+async function localizar(code, client) {
+  const atual = await getDocFromServer(doc(client,'salas-tr-lab',code))
+  if (atual.exists()) { anteriores.delete(code); return atual.data() }
+  const anterior = (await getDocFromServer(doc(client,'jogos',code))).data()
+  if (isRoom(anterior)) anteriores.add(code)
+  return anterior
+}
 const ref = (code,k) => doc(db,path(code)+'/kv/'+k)
 const pub = code => doc(db,path(code)+'/pub/tr')
 const room = (code,client=db) => doc(client,path(code))
@@ -39,7 +49,7 @@ export async function create(uid,config){
   for (let i=0;i<8;i++){
     const code=makeCode(), main=room(code)
     const ok=await runTransaction(db,async tx=>{
-      if ((await tx.get(main)).exists()) return false
+      if (anteriores.has(code) || (await tx.get(main)).exists()) return false
       tx.set(main,{jogo:'tr-lab',dono:uid,em:serverTimestamp()})
       return true
     })
@@ -56,7 +66,7 @@ export async function create(uid,config){
 export async function teacherRoom(uid,code){
   isTeacher(uid)
   if (!CODE.test(code)) throw Error('Informe os cinco caracteres da sala.')
-  const info=(await getDocFromServer(room(code))).data()
+  const info=await localizar(code,db)
   if(!isRoom(info)||info.dono!==uid) throw Error('Sala não encontrada para esta conta.')
   return runTransaction(db,async tx=>{
     const key=ref(code,'session'),state=(await tx.get(key)).data()
@@ -134,7 +144,7 @@ export async function publish(code,rev,stats){
 }
 export async function check(code,{readOnly=false}={}){
   if (!CODE.test(code)) throw Error('Informe os cinco caracteres da sala.')
-  const meta=(await getDocFromServer(room(code,adb))).data()
+  const meta=await localizar(code,adb)
   if(!isRoom(meta)) throw Error('Sala do TR Lab não encontrada.')
   const state=(await getDocFromServer(doc(adb,path(code)+'/pub/tr'))).data()
   if(!state||(!readOnly&&state.phase==='closed'))throw Error('Esta sala já foi encerrada.')
@@ -145,7 +155,14 @@ function watch(key,fn,fail){
     if(!s.metadata.fromCache&&!s.metadata.hasPendingWrites)fn(s.data())
   },fail)
 }
-export const watchPublic=(code,fn,fail)=>watch(path(code)+'/pub/tr',fn,fail)
+export function watchPublic(code, fn, fail) {
+  const parar = acompanharAluno(fs, adb, path(code), anon.currentUser.uid)
+  const sair = watch(path(code)+'/pub/tr', state => {
+    if (!state || state.phase === 'closed') parar()
+    fn(state)
+  }, fail)
+  return () => { parar(); sair() }
+}
 export async function ownReceipt(code){
   const uid=anon.currentUser?.uid
   if(!CODE.test(code)||!validUID(uid))return null
@@ -246,6 +263,7 @@ async function process(code,refs,uid,m,when,data,session){
 const drains=new Map()
 export function host(code,uid,onPrivate,fail){
   isTeacher(uid)
+  const parar = acompanhar(fs, db, path(code), uid, 'dono')
   let disposed=false,listen,stopped=false
   const queues=new Map(),groups=new Map(),seen=new Set()
   function accept(d){
@@ -327,5 +345,5 @@ export function host(code,uid,onPrivate,fail){
     onPrivate(state,snap.docs.filter(d=>d.id.startsWith('p_')).map(d=>d.data()),
       snap.docs.filter(d=>d.id.startsWith('r_')).map(d=>({key:d.id,...d.data()})))
   },fail)
-  return ()=>{disposed=true;if(drains.get(code)===drain)drains.delete(code);unsubscribe();listen?.();queues.clear();groups.clear();seen.clear()}
+  return ()=>{parar();disposed=true;if(drains.get(code)===drain)drains.delete(code);unsubscribe();listen?.();queues.clear();groups.clear();seen.clear()}
 }

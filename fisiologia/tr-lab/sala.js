@@ -253,7 +253,7 @@ function drawHost(){
     b.append(who,info,bar);b.title=who.textContent+' · '+info.textContent;return b
   }))
   $('helpHost').textContent=state.entry===false&&!closed?'Sala em preparo. Mostre o código e o QR e toque em Liberar entrada quando a turma puder entrar.':delivery?
-    'Recebimento aberto por pelo menos 20 s. Pendências de entrega neste bloco — '+(people.filter(p=>!['done','skipped'].includes(status(p))).map(p=>p.name).join(', ')||'nenhuma')+'. Confira os resultados antes de encerrar.':closed?'Sala encerrada. O código permite consultar os relatórios novamente.':!people.length?'Abra o código e o QR para receber os participantes.':phase==='setup'?'Aguarde o treino e libere o bloco. Toque no card para consultar resultados.':'Mantenha esta página aberta. Só avance depois de confirmar as entregas.'
+    'Recebimento aberto por pelo menos 20 s. Pendências de entrega neste bloco — '+(people.filter(p=>!['done','skipped'].includes(status(p))).map(p=>p.name).join(', ')||'nenhuma')+'. Confira os resultados antes de encerrar.':closed?'Sala encerrada. Exporte os relatórios. Após mais de uma hora sem atividade, o próximo acesso docente apaga a sala.':!people.length?'Abra o código e o QR para receber os participantes.':phase==='setup'?'Aguarde o treino e libere o bloco. Toque no card para consultar resultados.':'Mantenha esta página aberta. Só avance depois de confirmar as entregas.'
 }
 function person(p){
   const box=$('personBody'),title=document.createElement('h2'),hint=document.createElement('p')

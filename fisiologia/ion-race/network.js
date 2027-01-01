@@ -29,6 +29,7 @@ export async function teacher(){
     await signOut()
     throw Error('Conta sem autorização para conduzir. Entre com a conta Google docente cadastrada.')
   }
+  if(typeof window !== 'undefined') await import('../inatividade.mjs').then(m => m.limparSalas(fs, db, u.uid))
   return u.uid
 }
 export async function identify(){
@@ -37,7 +38,9 @@ export async function identify(){
   return auth.currentUser.uid
 }
 // Salas de jogo do padrão de sala de aula: coleção própria 'jogos', separada das salas das Operações.
-const root=c=>'jogos/'+c
+const colecao = 'salas-ion-race'
+const anteriores = new Set()
+const root = codigo => (anteriores.has(codigo) ? 'jogos' : colecao) + '/' + codigo
 export const pub=c=>root(c)+'/pub/ion'
 export const view=(c,u)=>root(c)+'/visoes/'+u
 const mem=c=>root(c)+'/kv/ion'
@@ -46,8 +49,11 @@ const encode=s=>({j:JSON.stringify(s)})
 const decode=d=>d?.j?JSON.parse(d.j):null
 export async function check(c){
   if(!/^[A-Z0-9]{5}$/.test(c))throw Error('Código incompleto. Confira os cinco caracteres.')
-  const meta=await get(root(c))
+  const atual = await get(colecao + '/' + c)
+  const meta = atual || await get('jogos/' + c)
   if(!meta||meta.jogo!=='ion-race')throw Error('Sala do Íon Race não encontrada. Confira o código.')
+  if (!atual) anteriores.add(c)
+  else anteriores.delete(c)
   return meta
 }
 // Presença do telão: o telão carimba a hora; o painel do professor só confere se está recente.
@@ -73,6 +79,7 @@ export async function create(cfg,uid){
     const c='I'+[...bytes.slice(1)].map(v=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[v%32]).join('')
     const s=E.fresh(cfg,bytes[0])
     const ok=await fs.runTransaction(db,async t=>{
+      if (anteriores.has(c)) return false
       const ref=doc(root(c))
       if((await t.get(ref)).exists())return false
       t.set(ref,{jogo:'ion-race',dono:uid,em:nowStamp()})
@@ -199,6 +206,8 @@ export async function host(c,uid,onState,fail){
       closed=true;stop();fail(Error('O painel foi retomado em outra aba.'))
     }
   },fail)
+  if(typeof window !== 'undefined') import('../inatividade.mjs').then(m =>
+    m.acompanhar(fs, db, root(c), uid, 'dono', () => !closed && state.phase !== 'end'))
   const tick=setInterval(()=>{
     if(closed||running||state.paused||['end','lobby'].includes(state.phase))return
     if(state.phase==='feedback'&&!state.cfg.auto)return

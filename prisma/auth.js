@@ -1,3 +1,5 @@
+import { limparSalas } from '../fisiologia/inatividade.mjs';
+import * as fs from 'https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js';
 // Existing Atividades Extras Firebase; no new database or exposed allowlist.
 import { initializeApp, getApps } from 'https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js';
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/12.17.1/firebase-auth.js';
@@ -26,6 +28,8 @@ export function subscribe(callback) {
       const snap=await getDocFromServer(doc(db,'config','mestres'));
       if(n!==epoch)return;
       if(snap.exists()&&Array.isArray(snap.data().emails)&&snap.data().emails.some(e=>typeof e==='string'&&e===user.email)){
+        await limparSalas(fs, db, user.uid);
+        if(n!==epoch)return;
         callback({state:'teacher',uid:user.uid});
       }else callback({state:'denied',message:'Esta conta não está autorizada para condução docente.'});
     }catch(e){if(n===epoch)callback({state:'error',message:'Não foi possível conferir a autorização no servidor. Acesso docente permanece bloqueado.'});}

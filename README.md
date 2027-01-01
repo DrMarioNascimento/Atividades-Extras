@@ -1,5 +1,12 @@
 # PRISMA — Ciência · Arte · Tecnologia | Atividades Extras
 
+## Salas e relatórios temporários
+
+O PRISMA organiza os jogos em coleções próprias. Íon Race, Chaveamento Muscular, OSTEON, TR Lab e as três versões do VAR usam coleções `salas-…`. As Operações de Fisiologia usam `salas-op-…`. A lista docente segue em `config/mestres`. As rotas `jogos` e `salas` permanecem disponíveis para concluir sessões antigas.
+
+No próximo acesso do responsável, o jogo apaga suas salas com mais de uma hora sem atividade e os registros das partidas correspondentes. Uma sessão conectada envia sinais periódicos. Se quiser guardar resultados, exporte os relatórios antes de sair. A verificação usa o próprio navegador e o Firestore, sem serviço agendado.
+
+
 ## TR Lab na Sala de Aula
 
 Em **Sala de Aula → Excitabilidade e Sistema Muscular**, o [TR Lab](https://atividades-extras.drmarionascimento.com.br/fisiologia/tr-lab/?professor=1) permite configurar a coleta por blocos, acompanhar a turma e exportar relatórios individuais e coletivos. O [guia docente](prisma/README.md#tr-lab-e-atividades-de-fisiologia-na-sala-de-aula) descreve os convites por QR, a retomada e os relatórios. A sessão usa o Firebase de Atividades Extras. As cópias de Íon Race, Chaveamento Muscular, OSTEON, VAR do Coração e VAR do Fôlego têm recursos locais e continuam disponíveis nas respectivas unidades.
@@ -118,6 +125,6 @@ Este repositório é disponibilizado para uso educacional e demonstração não 
 
 No PRISMA, em Educação Física e Fisioterapia, selecione Sistema muscular para [VAR do Músculo](https://atividades-extras.drmarionascimento.com.br/fisiologia/var-musculo/), Sistema cardiovascular para [VAR do Coração](https://atividades-extras.drmarionascimento.com.br/fisiologia/var-coracao/) ou Sistema respiratório para [VAR do Fôlego](https://atividades-extras.drmarionascimento.com.br/fisiologia/var-folego/).
 
-A conta Google docente autorizada em `config/mestres` cria e retoma salas na coleção `jogos` do Firebase de Atividades Extras. Alunos usam o convite por QR ou código, apelido e figurinha. Os 40 emojis são exclusivos até o 40º ingresso. Mantenha o painel aberto até a entrega das reflexões. Projete somente o telão. O CSV contém respostas privadas.
+A conta Google docente autorizada em `config/mestres` cria e retoma salas em coleções separadas por jogo no Firebase de Atividades Extras. Alunos usam o convite por QR ou código, apelido e figurinha. Os 40 emojis são exclusivos até o 40º ingresso. Mantenha o painel aberto até a entrega das reflexões. Projete somente o telão. O CSV contém respostas privadas.
 
 Os jogos compartilham `fisiologia/var/` e usam a fonte e o gerador de QR locais de `fisiologia/ion-race/`, com licenças nessa pasta. Para repetir a bateria de motor, execute `node fisiologia/var/verificar.mjs` na raiz.

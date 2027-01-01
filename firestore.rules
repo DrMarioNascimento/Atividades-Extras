@@ -5,54 +5,102 @@ rules_version = '2';
    Equipe: sessão anônima, grava só o próprio documento, e só enquanto a sala está ativa. */
 service cloud.firestore {
   match /databases/{database}/documents {
+    function emLimpeza(d) { return d.get('limpandoEm', null) is timestamp; }
+    function vencida(d) {
+      let criada = d.get('criadaEm', d.get('em', d.get('criadaEmMs', null)));
+      let ultima = d.get('atividadeEm', criada);
+      let limite = request.time.toMillis() - 3600000;
+      return ((ultima is timestamp && ultima.toMillis() < limite) || (ultima is int && ultima < limite))
+        && d.get('encerradaEmMs', 0) < limite && d.get('encerradaEm', 0) < limite;
+    }
+    function transicaoLimpeza() {
+      let d = resource.data;
+      let n = request.resource.data;
+      let mudou = n.diff(d).affectedKeys();
+      return (!emLimpeza(d) && mudou.hasOnly(['limpandoEm']) && n.get('limpandoEm', null) == request.time && vencida(d))
+          || (emLimpeza(d) && mudou.hasOnly(['atividadeEm','limpandoEm']) && !('limpandoEm' in n) && n.atividadeEm == request.time);
+    }
+    function gravacaoNormal() {
+      let d = resource.data;
+      let n = request.resource.data;
+      return !emLimpeza(d) && !('limpandoEm' in n)
+        && (!n.diff(d).affectedKeys().hasAny(['atividadeEm']) || n.atividadeEm == request.time);
+    }
+
     function signedIn() { return request.auth != null; }
     function emailMestre() {
       return signedIn() && request.auth.token.email is string && request.auth.token.email_verified == true
         && exists(/databases/$(database)/documents/config/mestres)
         && request.auth.token.email in get(/databases/$(database)/documents/config/mestres).data.emails;
     }
-    function salaPath(id) { return /databases/$(database)/documents/salas/$(id); }
-    function entradaAberta(id) { return get(salaPath(id)).data.get('aberta', true) == true; }
-    function banida(id, uid) { return uid in get(salaPath(id)).data.get('banidos', []); }
-    function mestre(id) { return signedIn() && exists(salaPath(id)) && get(salaPath(id)).data.mestreUid == request.auth.uid; }
-    function ativa(id) { return exists(salaPath(id)) && get(salaPath(id)).data.ativa == true; }
+    match /config/mestres { allow read: if signedIn(); allow write: if false; }
+    // Cada atividade mantém sua coleção. O nome anterior continua legível para a transição.
+    function mapaAula() {
+      return {
+        'salas-op-alveolo-seguro': 'Operacao-Alveolo-Seguro-Lab',
+        'salas-op-circuito-fechado': 'Operacao-Circuito-Fechado-Lab',
+        'salas-op-fick-em-campo': 'Operacao-Fick-em-Campo-Lab',
+        'salas-op-fisiologia-celular-fase-1': 'Operacao-Fisiologia-Celular-Fase-1',
+        'salas-op-fisiologia-celular-fase-2': 'Operacao-Fisiologia-Celular-Fase-2',
+        'salas-op-matriz-ossea': 'Operacao-Matriz-Ossea-Lab',
+        'salas-op-sistema-muscular': 'Operacao-Sistema-Muscular',
+        'salas-op-digestao': 'Operacao-digestao-Lab',
+        'salas-op-eixos': 'Operacao-eixos-Lab',
+        'salas-op-linfa': 'Operacao-linfa-Lab',
+        'salas-op-pele': 'Operacao-pele-Lab',
+        'salas-op-repro': 'Operacao-repro-Lab',
+        'salas-op-rim': 'Operacao-rim-Lab',
+        'salas-op-snc': 'Operacao-snc-Lab',
+        'salas-op-snp': 'Operacao-snp-Lab',
+        'salas-op-temperatura': 'Operacao-temperatura-Lab'
+      };
+    }
+    function aceitaAula(g) { return g == 'salas' || g in mapaAula(); }
+    function salaPath(grupoAula, id) { return /databases/$(database)/documents/$(grupoAula)/$(id); }
+    function entradaAberta(grupoAula, id) { return get(salaPath(grupoAula, id)).data.get('aberta', true) == true; }
+    function banida(grupoAula, id, uid) { return uid in get(salaPath(grupoAula, id)).data.get('banidos', []); }
+    function mestre(grupoAula, id) { return signedIn() && exists(salaPath(grupoAula, id)) && get(salaPath(grupoAula, id)).data.mestreUid == request.auth.uid; }
+    function ativa(grupoAula, id) { return exists(salaPath(grupoAula, id)) && get(salaPath(grupoAula, id)).data.ativa == true && !emLimpeza(get(salaPath(grupoAula, id)).data); }
     function nomeOk(d) { return d.nome is string && d.nome.size() > 0 && d.nome.size() <= 30; }
     function camposEquipe() { return ['nome','avatar','falhas','entrouMs','atualizadoEmMs','status','fase','caso','casoTitulo','tentativas','motivo','inicioMs','fimMs','vistoMs']; }
 
-    match /config/mestres { allow read: if signedIn(); allow write: if false; }
 
-    match /salas/{id} {
-      allow create: if id.matches('^[A-HJ-NP-Z2-9]{6}$') && emailMestre()
+    function limparAula(grupoAula, id) { return mestre(grupoAula, id) && mestreGoogle() && emLimpeza(get(salaPath(grupoAula, id)).data); }
+    match /{grupoAula}/{id} {
+      allow create: if aceitaAula(grupoAula) && (grupoAula == 'salas' || mapaAula()[grupoAula] == request.resource.data.lab)
+        && id.matches('^[A-HJ-NP-Z2-9]{6}$') && emailMestre()
         && request.resource.data.keys().hasOnly(['lab','titulo','mestreUid','ativa','criadaEm','caso','cronometro','tempo','display','aberta','banidos','pausada'])
         && request.resource.data.mestreUid == request.auth.uid
         && request.resource.data.ativa == true
         && request.resource.data.lab is string;
-      allow get: if signedIn() && (resource == null || resource.data.ativa == true || resource.data.mestreUid == request.auth.uid);
-      allow list: if false;
-      allow update: if mestre(id)
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['caso','cronometro','tempo','ativa','encerradaEm','aberta','banidos','pausada'])
+      allow get: if aceitaAula(grupoAula) && signedIn() && (resource == null || resource.data.ativa == true || resource.data.mestreUid == request.auth.uid);
+      allow list: if aceitaAula(grupoAula) && mestreGoogle() && request.query.limit <= 25 && resource.data.mestreUid == request.auth.uid;
+      allow update: if aceitaAula(grupoAula) && mestre(grupoAula, id) && mestreGoogle() && transicaoLimpeza();
+      allow update: if aceitaAula(grupoAula) && mestre(grupoAula, id) && gravacaoNormal()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['caso','cronometro','tempo','ativa','encerradaEm','aberta','banidos','pausada','atividadeEm'])
         && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['cronometro']) || request.resource.data.cronometro in ['livre','on','off']);
-      allow delete: if false;
+      allow delete: if aceitaAula(grupoAula) && limparAula(grupoAula, id);
 
       match /equipes/{uid} {
-        allow create: if signedIn() && request.auth.uid == uid && ativa(id) && entradaAberta(id) && !banida(id, uid)
+        allow create: if aceitaAula(grupoAula) && signedIn() && request.auth.uid == uid && ativa(grupoAula, id) && entradaAberta(grupoAula, id) && !banida(grupoAula, id, uid)
           && request.resource.data.keys().hasOnly(camposEquipe()) && nomeOk(request.resource.data);
-        allow update: if signedIn() && request.auth.uid == uid && ativa(id) && !banida(id, uid)
+        allow update: if aceitaAula(grupoAula) && signedIn() && request.auth.uid == uid && ativa(grupoAula, id) && !banida(grupoAula, id, uid)
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(camposEquipe()) && nomeOk(request.resource.data);
-        allow get: if signedIn() && (request.auth.uid == uid || mestre(id));
-        allow list: if signedIn();
-        allow delete: if false;
+        allow get: if aceitaAula(grupoAula) && signedIn() && (request.auth.uid == uid || mestre(grupoAula, id));
+        allow list: if aceitaAula(grupoAula) && signedIn();
+        allow delete: if aceitaAula(grupoAula) && limparAula(grupoAula, id);
       }
 
       /* Batida do telão: o painel do professor só libera a entrada quando ele está conectado. */
       match /presenca/{p} {
-        allow read: if signedIn();
-        allow write: if signedIn() && ativa(id) && request.resource.data.keys().hasOnly(['ms']);
+        allow read: if aceitaAula(grupoAula) && signedIn();
+        allow delete: if aceitaAula(grupoAula) && limparAula(grupoAula, id);
+        allow write: if aceitaAula(grupoAula) && signedIn() && ativa(grupoAula, id) && request.resource.data.keys().hasOnly(['ms']);
       }
     }
 
     /* ---- Salas de jogo do padrão "Sala de Aula" (Íon Race, Chaveamento, OSTEON) ----
-       Coleção própria "jogos": não mexe nas salas das Operações (coleção "salas").
+       Uma coleção por jogo. Os códigos anteriores continuam na coleção jogos.
        O "cérebro" da sala roda no navegador de quem conduz (dono). O aluno nunca lê o estado completo:
        lê só a própria visão; o telão lê só a visão pública. */
     function mestreGoogle() {
@@ -60,52 +108,72 @@ service cloud.firestore {
         && request.auth.token.firebase.sign_in_provider == 'google.com'
         && emailMestre();
     }
-    function jogoPath(c) { return /databases/$(database)/documents/jogos/$(c); }
-    function donoJogo(c) { return signedIn() && exists(jogoPath(c)) && get(jogoPath(c)).data.dono == request.auth.uid; }
+    // Cada atividade mantém sua coleção. O nome anterior continua legível para a transição.
+    function mapaJogo() {
+      return {
+        'salas-ion-race': 'ion-race',
+        'salas-chaveamento-muscular': 'chaveamento-muscular',
+        'salas-var-coracao': 'var-coracao',
+        'salas-var-folego': 'var-folego',
+        'salas-osteon': 'osteon-construa-osso-v2',
+        'salas-var-musculo': 'var-musculo',
+        'salas-tr-lab': 'tr-lab'
+      };
+    }
+    function aceitaJogo(g) { return g == 'jogos' || g in mapaJogo(); }
+    function jogoPath(grupoJogo, c) { return /databases/$(database)/documents/$(grupoJogo)/$(c); }
+    function donoJogo(grupoJogo, c) { return signedIn() && exists(jogoPath(grupoJogo, c)) && get(jogoPath(grupoJogo, c)).data.dono == request.auth.uid; }
     function minhaVisao(d) { return d == null || d.data.uid == request.auth.uid; }
 
-    match /jogos/{c} {
-      allow get: if signedIn();
-      allow list: if false;
-      allow create: if mestreGoogle() && c.matches('^[A-Z0-9]{5}$')
+    function jogoAberto(grupoJogo, c) { return exists(jogoPath(grupoJogo, c)) && !emLimpeza(get(jogoPath(grupoJogo, c)).data); }
+    match /{grupoJogo}/{c} {
+      allow get: if aceitaJogo(grupoJogo) && signedIn();
+      allow list: if aceitaJogo(grupoJogo) && mestreGoogle() && request.query.limit <= 25 && resource.data.dono == request.auth.uid;
+      allow create: if aceitaJogo(grupoJogo) && (grupoJogo == 'jogos' || mapaJogo()[grupoJogo] == request.resource.data.jogo)
+        && mestreGoogle() && c.matches('^[A-Z0-9]{5}$')
         && request.resource.data.keys().hasOnly(['jogo','dono','em'])
         && request.resource.data.dono == request.auth.uid
         && request.resource.data.jogo is string && request.resource.data.jogo.size() < 30;
-      allow update: if donoJogo(c) && request.resource.data.dono == resource.data.dono;
-      allow delete: if donoJogo(c);
+      allow update: if aceitaJogo(grupoJogo) && donoJogo(grupoJogo, c) && request.resource.data.dono == resource.data.dono
+        && request.resource.data.em == resource.data.em && request.resource.data.jogo == resource.data.jogo
+        && (gravacaoNormal() || (mestreGoogle() && transicaoLimpeza()));
+      allow delete: if aceitaJogo(grupoJogo) && donoJogo(grupoJogo, c);
 
-      match /kv/{k} { allow read, write: if donoJogo(c); }
+      match /kv/{k} { allow read, delete: if aceitaJogo(grupoJogo) && donoJogo(grupoJogo, c); allow create, update: if aceitaJogo(grupoJogo) && donoJogo(grupoJogo, c) && jogoAberto(grupoJogo, c); }
 
       match /pub/{x} {
-        allow get: if signedIn();
-        allow write: if donoJogo(c);
+        allow get: if aceitaJogo(grupoJogo) && signedIn();
+        allow list, delete: if aceitaJogo(grupoJogo) && donoJogo(grupoJogo, c);
+        allow create, update: if aceitaJogo(grupoJogo) && donoJogo(grupoJogo, c) && jogoAberto(grupoJogo, c);
       }
 
       match /visoes/{aluno} {
-        allow get: if signedIn() && minhaVisao(resource);
-        allow write: if donoJogo(c);
+        allow get: if aceitaJogo(grupoJogo) && signedIn() && minhaVisao(resource);
+        allow list, delete: if aceitaJogo(grupoJogo) && donoJogo(grupoJogo, c);
+        allow create, update: if aceitaJogo(grupoJogo) && donoJogo(grupoJogo, c) && jogoAberto(grupoJogo, c);
       }
 
       match /pedidos/{p} {
-        allow create: if signedIn() && exists(jogoPath(c))
+        allow create: if aceitaJogo(grupoJogo) && signedIn() && jogoAberto(grupoJogo, c)
           && request.resource.data.keys().hasOnly(['uid','tipo','j','em'])
           && request.resource.data.uid == request.auth.uid
           && request.resource.data.tipo in ['entrar','aluno']
           && request.resource.data.j is string && request.resource.data.j.size() < 20000
           && request.resource.data.em == request.time;
-        allow read, delete: if donoJogo(c);
+        allow read, delete: if aceitaJogo(grupoJogo) && donoJogo(grupoJogo, c);
       }
 
       match /respostas/{p} {
-        allow get: if signedIn() && minhaVisao(resource);
-        allow write: if donoJogo(c);
+        allow get: if aceitaJogo(grupoJogo) && signedIn() && minhaVisao(resource);
+        allow list, delete: if aceitaJogo(grupoJogo) && donoJogo(grupoJogo, c);
+        allow create, update: if aceitaJogo(grupoJogo) && donoJogo(grupoJogo, c) && jogoAberto(grupoJogo, c);
       }
 
       match /presenca/{x} {
-        allow get: if donoJogo(c);
-        allow create, update: if signedIn() && exists(jogoPath(c))
+        allow read: if aceitaJogo(grupoJogo) && donoJogo(grupoJogo, c);
+        allow create, update: if aceitaJogo(grupoJogo) && signedIn() && jogoAberto(grupoJogo, c)
           && request.resource.data.keys().hasOnly(['em']) && request.resource.data.em == request.time;
-        allow delete: if donoJogo(c);
+        allow delete: if aceitaJogo(grupoJogo) && donoJogo(grupoJogo, c);
       }
     }
   }
